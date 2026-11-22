@@ -83,7 +83,9 @@ final class InsomniaConfigEditor {
             label("admin_tools.enabled"),
             label("client_hud.enabled"),
             label("web_page.enabled"),
-            label("tutorial.enabled"));
+            label("tutorial.enabled"),
+            // 0.32.0
+            label("rankings.enabled"));
 
     /** The eight single hallucination effects, each a switch under {@code hallucinations.effects} (0.31.0). */
     static final List<String> EFFECTS = List.of("yawn", "footsteps", "creeper", "door", "darkness", "blindness", "shadow", "sight_loss");

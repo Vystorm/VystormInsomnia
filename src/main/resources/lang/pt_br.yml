@@ -393,6 +393,10 @@ setting:
     enabled:
       label: "Tutorial"
       desc: "Tutorial no menu principal do Core; precisa de reinício"
+  rankings:
+    enabled:
+      label: "Rankings"
+      desc: "Rankings de noites dormidas e sonhos para o Vystorm Boards (Core 0.67.0 ou mais recente)"
 hud:
   rested: Descansado
   fatigue: Fadiga {value} % · {stage}
@@ -724,3 +728,10 @@ placeholder:
   rested: "true ou false: o bônus descansado está ativo"
   caffeine_seconds: "Segundos restantes do efeito estimulante; vazio com estimulantes desligados"
   caffeine_doses: "Doses de estimulante desde o último descanso completo"
+rankings:
+  nights:
+    label: "Noites dormidas"
+    description: "Noites em que o jogador dormiu em uma cama até ficar descansado"
+  dreams:
+    label: "Sonhos"
+    description: "Visitas ao Reino dos sonhos"

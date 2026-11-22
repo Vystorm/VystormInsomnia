@@ -117,6 +117,15 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
             stimulants = new StimulantService(config, core, fatigue);
             sleep = new SleepService(config, fatigue, persistence, sleepQuality, rested, stimulants, mobs);
             fatigue.bindSleepService(sleep);
+            try {
+                counts = new at.vystorm.insomnia.service.SleepCounts(api.data().versioned().open(this, api,
+                        at.vystorm.insomnia.service.SleepCounts.FOLDER, at.vystorm.insomnia.service.SleepCounts.FILE,
+                        at.vystorm.insomnia.service.SleepCounts.Data.class, at.vystorm.insomnia.service.SleepCounts.SCHEMA,
+                        java.util.Map.of(), at.vystorm.insomnia.service.SleepCounts.Data::new), config::rankingsEnabled);
+                sleep.counts(counts);
+            } catch (Exception unreadable) {
+                core.high("Nights and dreams are not counted (data/sleep-counts.json could not be opened): " + unreadable);
+            }
             dreams = new DreamService(this, api, config, fatigue, activity, sleep);
             if (dreams.enable()) core.mid("Dream Realm enabled with Core-managed durable visits and rewards");
             visibility = new VisibilityLocks(this);
@@ -176,6 +185,7 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
             } catch (RuntimeException failure) {
                 core.high("Placeholders could not be registered: " + failure);
             }
+            applyRankings();
             if (config.webPageEnabled()) try {
                 InsomniaWeb page = new InsomniaWeb(this, api.web(), messages, fatigue, sleep, rested, config::stageThresholds);
                 page.register();
@@ -282,7 +292,24 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
         if (now >= nextDirtyFlushAt) {
             nextDirtyFlushAt = now + config.dirtyFlushSeconds() * 1000L;
             tickGuard.run("persistence", now, () -> persistence.flushDirty(fatigue.states()));
+            if (counts != null) tickGuard.run("sleep-counts", now, counts::flush);
         }
+    }
+
+    /** Nights slept and dreams (0.32.0); null when data/sleep-counts.json could not be opened. */
+    private at.vystorm.insomnia.service.SleepCounts counts;
+
+    /**
+     * {@code sleep:nights} and {@code sleep:dreams} for Vystorm Boards and placeholders, only on a Core with the
+     * capability {@code placeholder-rankings} (0.67.0); on an older Core nothing happens. At start and after every
+     * reload, so {@code rankings.enabled}, {@code sleep.enabled} and {@code dream.enabled} apply without a restart.
+     */
+    private void applyRankings() {
+        if (api == null || config == null) return;
+        boolean has;
+        try { has = CoreApi.has("placeholder-rankings"); } catch (RuntimeException | LinkageError old) { has = false; }
+        InsomniaPlaceholders.rankings(api.placeholders(), this, has, config.rankingsEnabled(), config.sleepEnabled(), config.dreamEnabled(),
+                counts, messages == null ? null : messages.lang(), core == null ? null : core::high);
     }
 
     /** @throws IllegalArgumentException when the new configuration is invalid; the old one then stays active */
@@ -299,6 +326,7 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
         if (dreams != null) dreams.reload();
         if (accelerator != null) accelerator.apply();
         if (messages != null) messages.reload();
+        applyRankings();
         logConfigWarnings();
         nextDirtyFlushAt = System.currentTimeMillis() + config.dirtyFlushSeconds() * 1000L;
         // Tab completion asks the switches live; a changed switch only needs the players' command lists sent again.
@@ -321,6 +349,10 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
             catch (RuntimeException failure) {
                 if (core != null) core.high("Final persistence flush failed: " + failure.getClass().getSimpleName());
             }
+        }
+        if (counts != null) {
+            try { counts.flush(); }
+            catch (RuntimeException failure) { if (core != null) core.high("Sleep counts not saved: " + failure.getClass().getSimpleName()); }
         }
         getServer().getServicesManager().unregisterAll(this);
         if (core != null) core.mid("Disabled cleanly");

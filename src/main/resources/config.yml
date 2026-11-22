@@ -318,5 +318,11 @@ web_page:
 tutorial:
   enabled: true
 
+# Rankings for Vystorm Boards and placeholders (0.32.0): sleep:nights (bed sleeps until fully rested) and
+# sleep:dreams (Dream Realm visits), counted from 0.32.0 on in data/sleep-counts.json. Needs Vystorm Core 0.67.0 or
+# newer for the rankings themselves. false: no rankings and no counting; the counts already kept stay.
+rankings:
+  enabled: true
+
 # Switched-off commands disappear from tab completion and help at once and answer "This feature is switched off on
 # this server."

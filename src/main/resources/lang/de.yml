@@ -398,6 +398,10 @@ setting:
     enabled:
       label: "Tutorial"
       desc: "Tutorial im Core-Hauptmenü; braucht einen Neustart"
+  rankings:
+    enabled:
+      label: "Ranglisten"
+      desc: "Ranglisten für geschlafene Nächte und Träume in Vystorm Boards (Core 0.67.0 oder neuer)"
 
 # Client-Mod (HUD-Balken und natives Panel)
 hud:
@@ -736,3 +740,10 @@ placeholder:
   rested: "true oder false: der Ausgeruht-Bonus ist aktiv"
   caffeine_seconds: "Restliche Sekunden der Wachmacher-Wirkung; leer bei ausgeschalteten Wachmachern"
   caffeine_doses: "Wachmacher-Dosen seit dem letzten vollen Schlaf"
+rankings:
+  nights:
+    label: "Geschlafene Nächte"
+    description: "Nächte, in denen der Spieler im Bett geschlafen hat, bis er ausgeruht war"
+  dreams:
+    label: "Träume"
+    description: "Besuche in der Traumwelt"

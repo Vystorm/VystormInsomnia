@@ -84,6 +84,23 @@ final class InsomniaPlaceholders {
         return ns;
     }
 
+    /**
+     * Declares {@code sleep:nights} (sleep.enabled on) and {@code sleep:dreams} (dream.enabled on) while
+     * {@code rankings.enabled} is on, and removes them when a reload switched them off. {@code coreHasRankings} is
+     * {@code CoreApi.has("placeholder-rankings")}: without it nothing is declared and {@link InsomniaRankings}, the only
+     * class that mentions Core's ranking types, is never loaded. A refusal (another plugin owns the namespace, an older
+     * Core) is reported and the plugin keeps running.
+     */
+    static void rankings(PlaceholderInterface placeholders, Plugin owner, boolean coreHasRankings, boolean rankingsOn,
+                         boolean sleepOn, boolean dreamOn, at.vystorm.insomnia.service.SleepCounts counts, Lang lang,
+                         java.util.function.Consumer<String> report) {
+        if (!coreHasRankings || placeholders == null || counts == null) return;
+        try {
+            InsomniaRankings.apply(owner, placeholders, rankingsOn && sleepOn, rankingsOn && dreamOn, counts,
+                    key -> lang == null ? key : lang.ref(key));
+        } catch (RuntimeException | LinkageError refused) { if (report != null) report.accept("Rankings not offered: " + refused); }
+    }
+
     private static Object fatigueValue(Source s, UUID player, java.util.function.Function<PlayerFatigueState, Object> value) {
         if (!s.fatigueOn()) return "";
         PlayerFatigueState state = s.state(player);

@@ -393,6 +393,10 @@ setting:
     enabled:
       label: "Обучение"
       desc: "Обучение в главном меню Core; нужен перезапуск"
+  rankings:
+    enabled:
+      label: "Рейтинги"
+      desc: "Рейтинги проспанных ночей и снов для Vystorm Boards (Core 0.67.0 или новее)"
 hud:
   rested: отдохнувший
   fatigue: Усталость {value} % · {stage}
@@ -724,3 +728,10 @@ placeholder:
   rested: "true или false: бонус отдыха активен"
   caffeine_seconds: "Оставшиеся секунды действия стимулятора; пусто при выключенных стимуляторах"
   caffeine_doses: "Дозы стимулятора с последнего полного отдыха"
+rankings:
+  nights:
+    label: "Проспанные ночи"
+    description: "Ночи, когда игрок спал в кровати до полного отдыха"
+  dreams:
+    label: "Сны"
+    description: "Посещения Мира снов"

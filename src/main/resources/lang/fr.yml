@@ -396,6 +396,10 @@ setting:
     enabled:
       label: "Tutoriel"
       desc: "Tutoriel dans le menu principal de Core ; nécessite un redémarrage"
+  rankings:
+    enabled:
+      label: "Classements"
+      desc: "Classements des nuits dormies et des rêves pour Vystorm Boards (Core 0.67.0 ou plus récent)"
 hud:
   rested: Repéré
   fatigue: Fatigue {value} % · {stage}
@@ -729,3 +733,10 @@ placeholder:
   rested: "true ou false : le bonus reposé est actif"
   caffeine_seconds: "Secondes restantes de l'effet stimulant ; vide si les stimulants sont désactivés"
   caffeine_doses: "Doses de stimulant depuis le dernier repos complet"
+rankings:
+  nights:
+    label: "Nuits dormies"
+    description: "Nuits où le joueur a dormi dans un lit jusqu’à être reposé"
+  dreams:
+    label: "Rêves"
+    description: "Visites au Royaume des rêves"

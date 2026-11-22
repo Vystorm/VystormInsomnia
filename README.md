@@ -33,6 +33,7 @@ Every feature has its own on/off switch in `config.yml`, listed with a one-line 
 
 - Master switch of the sleep: `sleep.enabled`. Off: beds behave as in vanilla (no sleep stages, no recovery from sleep, no dialog, no time acceleration, no naps, no new rested bonus). The Dream Realm keeps working through `/dream`. Stored fatigue is kept.
 - New in 0.31.0: `sleep.quality.enabled`, `sleep.quality.cozy.enabled`, `activity.enabled`, `hallucinations.effects.<effect>` (one per effect), `dream.world.sky_islands.enabled`, `dream.world.natural_accents.enabled`, `dream.world.natural_objects.enabled`, `dream.world.decorations.enabled`, `menu.enabled`, `admin_tools.enabled` (`/insomnia admin reload` always works), `client_hud.enabled`, `web_page.enabled`, `tutorial.enabled`.
+- New in 0.32.0: `rankings.enabled` (the rankings `sleep:nights` and `sleep:dreams` and the counting for them, see below).
 - Older keys keep their names and now also show in `/vadmin features`: `fatigue.exclude_creative`, `fatigue.exclude_spectator`, `sleep.cancel_vanilla_night_skip`, `sleep.wake_summary`, `sleep.dialog.day_naps`, `sleep.dialog.custom_time`, `sleep.acceleration.action_bar`, `player_menu.show_stage_to_players`, `integrations.cityclaim`, `integrations.bloodmoon`, `dream.world.dungeons_enabled`, `dream.world.ambient_light`.
 - Values that switched something off before (`activity.* : 1.0`, `cozy_per_furnishing: 0`, a hallucination weight of 0, a density of 0) keep that meaning.
 
@@ -41,6 +42,27 @@ A command of a switched-off feature answers "This feature is switched off on thi
 ## Placeholders (0.31.0)
 
 With Vystorm Core 0.65.0 the plugin registers the namespace `sleep`: `fatigue`, `fatigue_int`, `debt`, `stage`, `stage_name`, `sleeping`, `rested_minutes`, `rested`, `caffeine_seconds`, `caffeine_doses`. Each works as `%vystorm_sleep_<key>%` (also through PlaceholderAPI) and as `{sleep:<key>}` in Vystorm texts; `/vadmin placeholders sleep` lists them. Examples: `%vystorm_sleep_fatigue_int%` shows `42`, `{sleep:stage_name}` shows `Tired`. A value of a switched-off feature is empty. All values answer on the server thread only.
+
+## Rankings (0.32.0)
+
+With Vystorm Core 0.67.0 or newer the plugin offers two rankings in its namespace `sleep` that Vystorm Boards 1.21.0 or newer can show on a board and that every text with Vystorm placeholders can use. Both list offline players too and show no fatigue values or places.
+
+| Source id | Counts | Needs |
+| --- | --- | --- |
+| `sleep:nights` | Nights the player slept in a bed until fully rested | `sleep.enabled` |
+| `sleep:dreams` | Visits to the Dream Realm | `dream.enabled` |
+
+Counting starts with 0.32.0. The counts and the players' last known names are kept in `plugins/VystormInsomnia/data/sleep-counts.json` (a Core store like `data/fatigue.yml`), written together with the regular save of changed player data (`dirty_flush_seconds`) and when the server stops; older versions of the plugin ignore the file. With `storage.type: mysql` the counts stay in this file on each server.
+
+Placeholders (`<key>` is `nights` or `dreams`, `<n>` is 1 to 100): `%vystorm_sleep_top_<key>_<n>_name%`, `%vystorm_sleep_top_<key>_<n>_value%`, `%vystorm_sleep_top_<key>_<n>_raw%`, `%vystorm_sleep_top_<key>_<n>_uuid%`, and for the viewer `%vystorm_sleep_rank_<key>%` and `%vystorm_sleep_value_<key>%`. Short form in Vystorm texts: `{sleep:top_nights:1:name}`, `{sleep:rank_dreams}`. A board in Vystorm Boards:
+
+```yaml
+elements:
+  - {type: text, text: "<gold>Best sleepers", x: 16, y: 12, size: 22}
+  - {type: top, source: "sleep:nights", x: 16, y: 48, rows: 10}
+```
+
+`rankings.enabled: false` removes both rankings at the next `/insomnia admin reload` and stops counting; the counts already kept stay. `/vadmin placeholders rankings sleep` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.65.0 or newer.
 
 ## Installation
 

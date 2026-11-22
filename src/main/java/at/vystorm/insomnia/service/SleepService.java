@@ -35,6 +35,11 @@ public final class SleepService {
         this.mobs = mobs;
     }
 
+    /** Nights slept and dreams for the rankings (0.32.0); null = not counted. */
+    private SleepCounts counts;
+
+    public void counts(SleepCounts counts) { this.counts = counts; }
+
     public boolean isSleeping(UUID player) { return sessions.containsKey(player); }
 
     public BedroomComfort.Result comfortAt(org.bukkit.Location location) { return quality.comfort(location); }
@@ -65,6 +70,7 @@ public final class SleepService {
         state.lastUpdateEpochMillis(now);
         mobs.clearOwner(player.getUniqueId());
         Bukkit.getPluginManager().callEvent(new PlayerSleepStageChangeEvent(player, previous, SleepStage.FALLING_ASLEEP));
+        if (counts != null) counts.dream(player.getUniqueId(), player.getName());
         return true;
     }
 
@@ -167,6 +173,7 @@ public final class SleepService {
                     stimulants.resetAfterDeepSleep(state);
                     fatigue.refreshStage(player.getUniqueId());
                     rested.grant(player, now);
+                    if (counts != null) counts.night(player.getUniqueId(), player.getName());
                 }
                 fatigue.markHistory(player.getUniqueId(), now, "sleep_completed");
                 persistence.save(state, true);

@@ -407,6 +407,9 @@ public final class InsomniaConfig {
     /** {@code tutorial.enabled} (0.31.0): the tutorial in Core's main menu; read at startup only. */
     public boolean tutorialEnabled() { return main.getBoolean("tutorial.enabled", true); }
 
+    /** 0.32.0: the rankings sleep:nights and sleep:dreams (need Core 0.67.0) and counting nights and dreams for them. */
+    public boolean rankingsEnabled() { return main.getBoolean("rankings.enabled", true); }
+
     public boolean playerMenuEnabled() { return main.getBoolean("player_menu.enabled", true); }
     public boolean playerMenuShowsStage() { return main.getBoolean("player_menu.show_stage_to_players", true); }
 

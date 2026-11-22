@@ -397,6 +397,10 @@ setting:
     enabled:
       label: "教程"
       desc: "Core 主菜单中的教程；需要重启"
+  rankings:
+    enabled:
+      label: "排行榜"
+      desc: "Vystorm Boards 的睡眠夜数和梦境排行榜（需要 Core 0.67.0 或更新版本）"
 
 # 客户端模组（HUD 条和原生面板）
 hud:
@@ -734,3 +738,10 @@ placeholder:
   rested: "true 或 false：充分休息奖励生效中"
   caffeine_seconds: "兴奋剂效果剩余秒数；兴奋剂关闭时为空"
   caffeine_doses: "上次完整休息后服用的兴奋剂剂数"
+rankings:
+  nights:
+    label: "睡过的夜晚"
+    description: "玩家在床上睡到完全休息的夜晚数"
+  dreams:
+    label: "梦境"
+    description: "进入梦境的次数"

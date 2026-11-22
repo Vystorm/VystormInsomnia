@@ -397,6 +397,10 @@ setting:
     enabled:
       label: "Tutorial"
       desc: "Tutorial in the Core main menu; needs a restart"
+  rankings:
+    enabled:
+      label: "Rankings"
+      desc: "Rankings of nights slept and dreams for Vystorm Boards (Core 0.67.0 or newer)"
 
 # Client mod (HUD bars and native panel)
 hud:
@@ -734,3 +738,10 @@ placeholder:
   rested: "true or false: the rested bonus is active"
   caffeine_seconds: "Seconds of stimulant effect left; empty with stimulants off"
   caffeine_doses: "Stimulant doses since the last full rest"
+rankings:
+  nights:
+    label: "Nights slept"
+    description: "Nights the player slept in a bed until fully rested"
+  dreams:
+    label: "Dreams"
+    description: "Visits to the Dream Realm"

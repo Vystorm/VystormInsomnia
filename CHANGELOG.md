@@ -1,3 +1,11 @@
+## 0.32.0-26.2 — 2026-11-22
+
+- Rankings for boards: with Vystorm Core 0.67.0 or newer and Vystorm Boards 1.21.0 or newer, a board can show the players who slept the most nights (`sleep:nights`, a bed sleep until fully rested) and who dreamed the most (`sleep:dreams`, visits to the Dream Realm), for example `{type: top, source: "sleep:nights", rows: 10}` with a `text` element above it as the heading. The rankings use the plugin's placeholder namespace `sleep`. Both list offline players too and show no fatigue values or places.
+- Counting starts with this update, so both rankings begin empty. The counts and the players' last known names are kept in the new Core store `data/sleep-counts.json`, written together with the regular save of changed player data and when the server stops. Going back to 0.31.2 is fine: older versions ignore the file. With `storage.type: mysql` the counts stay in this file on each server.
+- The same rankings work as placeholders in every text that shows Vystorm placeholders: `%vystorm_sleep_top_nights_1_name%`, `%vystorm_sleep_top_nights_1_value%`, `%vystorm_sleep_rank_dreams%` and more, listed in the README. `/vadmin placeholders rankings sleep` shows them with their names in seven languages.
+- New switch `rankings.enabled`, on by default and listed in `/vadmin features` in seven languages. Off, both rankings are removed at the next reload and nothing is counted; the counts already kept stay. With `sleep.enabled` off there is no nights ranking, with `dream.enabled` off no dreams ranking.
+- The plugin still runs with Vystorm Core 0.65.0 or newer. On a Core older than 0.67.0 it offers no rankings and everything else works as before.
+
 ## 0.31.2-26.2 — 2026-11-20
 
 - With `storage.type: yaml`, a player who leaves no longer makes the plugin rewrite the whole `data/fatigue.yml` at once. Their values are kept in memory and written together with everyone else who left in the same few seconds, so a wave of quits (for example after an event) costs one write instead of one per player.
