@@ -54,6 +54,7 @@ public final class MicrosleepService {
 
     public void disconnect(Player player) {
         nextCheck.remove(player.getUniqueId());
+        warnings.remove(player.getUniqueId());
         if (!isActive(player.getUniqueId())) return;
         player.getPersistentDataContainer().set(PENDING_GRACE_KEY, PersistentDataType.BYTE, (byte) 1);
         end(player, true);
@@ -145,11 +146,12 @@ public final class MicrosleepService {
             }
         }
 
+        tickWarnings(now);
         if (!config.microsleepEnabled()) return;
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID uuid = player.getUniqueId();
             // Cheap in-memory checks first; the two persistent-data reads only for players who could really doze off now.
-            if (active.containsKey(uuid) || sleep.isSleeping(uuid) || player.isDead() || now < nextCheck.getOrDefault(uuid, 0L)) continue;
+            if (active.containsKey(uuid) || sleep.isSleeping(uuid) || player.isDead() || now < nextCheck.getOrDefault(uuid, 0L) || away.test(uuid)) continue;
             if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE) continue;
             if (!fatigue.ready(uuid)) continue;
             PlayerFatigueState state = fatigue.require(uuid);
@@ -158,8 +160,103 @@ public final class MicrosleepService {
             if (recoveryRemaining(player, now) > 0
                     || player.getPersistentDataContainer().has(SESSION_KEY, PersistentDataType.STRING)) continue;
             nextCheck.put(uuid, now + config.microsleepCheckMillis());
-            if (random.nextDouble() <= config.microsleepChance()) start(player, now);
+            if (random.nextDouble() > config.microsleepChance()) continue;
+            if (config.microsleepUnannounced()) {
+                start(player, now);
+                continue;
+            }
+            // Nodding off (0.33.0): the calm rules first, then a warning the player can shake off by moving
+            boolean combat = activity != null && activity.inCombat(uuid, now);
+            if (budget != null && budget.verdict(uuid, now, state.insomniaStage(), budget.containerOpen(uuid), combat) != EffectRules.Verdict.OK) continue;
+            if (!config.hallucinationEffectEnabled(Effect.NODDING_OFF.id())) continue;
+            if (state.stimulantUntilEpochMillis() > now) continue;
+            if (warn(player, now, false)) {
+                if (budget != null) budget.record(uuid, now, Effect.NODDING_OFF, state.insomniaStage());
+                fatigue.markHistory(uuid, now, HallucinationService.marker(Effect.NODDING_OFF.id(), state.insomniaStage(), state.fatigue(), state.sleepDebt()));
+            }
         }
+    }
+
+    /** Seconds between the warning and nodding off; any input in this time shakes it off. */
+    public static final long WARNING_MILLIS = 5_000L;
+
+    /** A running warning; {@code inputAt} is the player's last input when it began. */
+    record Warning(long startedAt, long deadline, boolean blinkOnly, long inputAt) {}
+
+    private final Map<UUID, Warning> warnings = new HashMap<>();
+    private EffectBudget budget;
+    private java.util.function.Predicate<Player> calmVisuals = player -> false;
+
+    /** Shared calm rules and the "calm visuals" preference (0.33.0); without it (tests) warnings ignore both. */
+    public void connect(EffectBudget budget, java.util.function.Predicate<Player> calmVisuals) {
+        this.budget = budget;
+        this.calmVisuals = calmVisuals;
+    }
+
+    private java.util.function.Predicate<UUID> away = id -> false;
+
+    /** Players in the Dream Realm or napping: no warning and no nodding off for them (0.33.0). */
+    public void awayWhen(java.util.function.Predicate<UUID> away) { this.away = away; }
+
+    public boolean warning(UUID player) { return warnings.containsKey(player); }
+
+    /**
+     * Nodding off: "Your eyes are heavy... move or you will nod off" in the action bar and a yawn. Moving within
+     * {@link #WARNING_MILLIS} shakes it off; staying idle ends in a one-second darkness blink ({@code blinkOnly},
+     * Overtired; skipped for calm visuals) or in the short microsleep (Sleep deprivation). False when the player is
+     * already nodding off or asleep.
+     */
+    public boolean warn(Player player, long now, boolean blinkOnly) {
+        UUID uuid = player.getUniqueId();
+        if (active.containsKey(uuid) || warnings.containsKey(uuid) || sleep.isSleeping(uuid) || player.isDead()) return false;
+        long input = activity == null ? 0L : activity.lastInputAt(uuid);
+        warnings.put(uuid, new Warning(now, now + WARNING_MILLIS, blinkOnly, input));
+        actionBar(player, "nodding_off.warning");
+        SoundCues.play(player, player.getLocation(), config.cue("yawn"), org.bukkit.SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
+        return true;
+    }
+
+    /** What a warning leads to at {@code now}: still waiting, shaken off, or due. Pure. */
+    enum WarningStep { WAIT, AVERTED, DUE }
+
+    static WarningStep step(Warning warning, long now, long lastInputAt, boolean busy) {
+        if (lastInputAt > warning.inputAt() || busy) return WarningStep.AVERTED;
+        return now >= warning.deadline() ? WarningStep.DUE : WarningStep.WAIT;
+    }
+
+    private void tickWarnings(long now) {
+        if (warnings.isEmpty()) return;
+        for (UUID uuid : warnings.keySet().toArray(UUID[]::new)) {
+            Warning warning = warnings.get(uuid);
+            Player player = Bukkit.getPlayer(uuid);
+            if (player == null || !player.isOnline() || player.isDead() || sleep.isSleeping(uuid) || away.test(uuid)) { warnings.remove(uuid); continue; }
+            long input = activity == null ? warning.inputAt() : activity.lastInputAt(uuid);
+            boolean busy = budget != null && budget.busyNow(uuid, now);
+            WarningStep step = step(warning, now, input, busy);
+            if (step == WarningStep.WAIT) continue;
+            warnings.remove(uuid);
+            if (step == WarningStep.AVERTED) {
+                actionBar(player, "nodding_off.averted");
+                SoundCues.play(player, player.getLocation(), config.cue("nodding_off_averted"), org.bukkit.SoundCategory.PLAYERS, null);
+                if (fatigue.ready(uuid) && fatigue.state(uuid).isPresent())
+                    fatigue.markHistory(uuid, now, HallucinationService.marker("nodding_off_averted", fatigue.stage(uuid), fatigue.fatigue(uuid), fatigue.sleepDebt(uuid)));
+            } else if (warning.blinkOnly()) {
+                if (!calmVisuals.test(player)) blink.accept(player);
+            } else if (activity == null || !activity.inCombat(uuid, now)) {
+                start(player, now);
+            }
+        }
+    }
+
+    /** The one-second darkness of Nodding off at Overtired; replaced in unit tests (potion types need the server registry). */
+    java.util.function.Consumer<Player> blink = player -> player.addPotionEffect(
+            new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS, 20, 0, false, false, false));
+
+    private void actionBar(Player player, String key) {
+        var texts = config.messages();
+        if (texts == null) return;
+        try { core.api().compat().platform().sendActionBar(player, texts.component(player, key)); }
+        catch (RuntimeException | LinkageError failure) { player.sendMessage(config.message(player, key)); }
     }
 
     public boolean start(Player player, long now) {
@@ -429,6 +526,7 @@ public final class MicrosleepService {
         active.clear();
         bodyOwners.clear();
         nextCheck.clear();
+        warnings.clear();
         if (tasks != null) tasks.close();
     }
 }

@@ -1,10 +1,10 @@
 # Italiano — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
 prefix: '&8[&5Insonnia&8] '
 status: '&7Fatigue: &f{fatigue}% &8| &7Indebitamento del sonno: &f{debt}% &8| &7Fase: &f{stage} &8| &7Riposato: &f{rested}'
-stage_tired: '&eStai iniziando a sentirti stanco.'
-stage_exhausted: '&6La tua concentrazione sta sfumando notevolmente.'
-stage_overmuedet: '&cSei molto stanca. I vostri sensi stanno cominciando a giocare a trucchi su di voi.'
-stage_sleep_deprivation: '&4Stai soffrendo di grave privazione del sonno.'
+stage_tired: '&eStai iniziando a sentirti stanco. Un letto, un pisolino o una sosta accanto a un fuoco da campo ti aiuteranno.'
+stage_exhausted: '&6La tua concentrazione cala visibilmente. Il caffè ti fa guadagnare tempo; solo un letto aiuta davvero.'
+stage_overmuedet: '&cSei molto stanco e i tuoi sensi ti ingannano. Un pisolino o un fuoco da campo ti danno sollievo; dormi presto.'
+stage_sleep_deprivation: '&4Grave privazione del sonno: ti addormenterai in piedi. Continua a muoverti e trova subito un letto.'
 sleep_start: '&7Cerchi di addormentarti...'
 dream:
   name_cloud_ruins: Rovine del cloud
@@ -105,6 +105,7 @@ admin:
   rested: '&a{player} ora è completamente riposato.'
   effect_unknown: '&cEffetto sconosciuto: {effects}'
   effect_done: '&aEffetto innescato.'
+  effect_refused: '&cQuesto effetto non può essere mostrato qui adesso (serve un posto libero vicino o in vista).'
   mob_spawned: '&aInsonnia creatura deposto.'
   mob_refused: '&cSpawn rifiutato.'
 stage_name:
@@ -159,9 +160,12 @@ setting:
     enabled:
       label: Cresce la fatica
       desc: Off = la stanchezza e il debito del sonno non crescono più
+    slowdown:
+      label: Ritmo della stanchezza (rallentamento)
+      desc: 'Quante volte più lentamente i giocatori si stancano: 1 = ritmo vecchio, 2,5 = predefinito, 3 = tre volte più a lungo'
     base_per_minute:
-      label: Fatigue al minuto
-      desc: Aumento in attività normale (0.125 ≈ 160 min per fase)
+      label: Stanchezza al minuto
+      desc: 'Aumento in attività normale prima del rallentamento (0,125 / 2,5 ≈ 6 h 40 min per fase)'
     debt_per_minute:
       label: Indebitamento del sonno al minuto
       desc: Aumento del debito del sonno
@@ -237,6 +241,9 @@ setting:
     enabled:
       label: Allucinazioni
       desc: Suoni e disturbi visivi quando molto stanco
+    chance_tired:
+      label: 'Allucinazione: stanco'
+      desc: 'Probabilità per controllo'
     chance_exhausted:
       label: 'Allucinazione: esaurito'
       desc: Chance per assegno
@@ -271,6 +278,21 @@ setting:
       sight_loss:
         label: "Allucinazione: perdita della vista"
         desc: "Gli altri giocatori spariscono per un attimo dalla vista"
+      heavy_eyelids:
+        label: 'Allucinazione: palpebre pesanti'
+        desc: 'Da fermo la vista si scurisce piano; muoversi la schiarisce'
+      whispers:
+        label: 'Allucinazione: sussurri'
+        desc: 'Sussurri sommessi da un lato; voltandosi verso di loro smettono'
+      afterimage:
+        label: 'Allucinazione: immagini residue'
+        desc: 'Blocchi fantasma al bordo della vista che spariscono quando li guardi'
+      watcher:
+        label: 'Allucinazione: l''Osservatore'
+        desc: 'Una rara figura scura in lontananza che sparisce quando la guardi'
+      nodding_off:
+        label: 'Colpo di sonno'
+        desc: 'Prima un avviso; muoversi lo scaccia, restare fermi finisce in un breve blackout'
   microsleep_grace: 'Microsleep recupero grazia: {seconds} secondi rimanenti.'
   microsleep_recovered: 'Microsleep interrotti: recupero controllato. {seconds} secondi di grazia; stanchezza e il debito
     del sonno sono conservati.'
@@ -287,6 +309,14 @@ setting:
     cooldown_seconds:
       label: Microsleep pausa (s)
       desc: Tempo minimo tra due microsleep
+    unannounced:
+      label: 'Microsonno senza avviso'
+      desc: 'Il microsonno della 0.32.0: arriva senza avviso e non si può evitare'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Secondo respiro'
+        desc: 'Primo Sfinito di un ciclo di veglia: 3 minuti di Velocità e Rapidità, poi +5 di stanchezza'
   insomnia_mobs:
     enabled:
       label: Insonnia creature
@@ -413,6 +443,10 @@ panel:
   sleeping: Stai dormendo.
   settings: Impostazioni del server
   settings-unavailable: Impostazioni non disponibili.
+  tab-status: "Stato"
+  tab-history: "Cronologia"
+  tab-triggers: "Allucinazioni"
+  history-entry: "{minutes} min fa · stanchezza {fatigue}% · debito di sonno {debt}% · {event}"
 web:
   module:
     title: Stanchezza
@@ -738,3 +772,30 @@ rankings:
   dreams:
     label: "Sogni"
     description: "Visite al Regno dei sogni"
+
+# 0.33.0: calm effects
+nodding_off:
+  warning: '&7Hai gli occhi pesanti... &fmuoviti&7 o ti addormenterai.'
+  averted: '&7Ti scuoti di dosso il sonno.'
+second_wind:
+  start: '&aUn secondo respiro! Per {minutes} minuti sei più veloce e scavi più in fretta. Dopo la tua stanchezza sale di {fatigue}.'
+  end: '&7Il tuo secondo respiro è finito. Stanchezza +{fatigue}.'
+calm_visuals:
+  preference: 'Immagini tranquille'
+  preference_desc: 'Nessuna allucinazione che cambi ciò che vedo (oscuramento, blocchi fantasma, figure); suoni e testi restano'
+effect:
+  yawn: 'sbadiglio'
+  heavy_eyelids: 'palpebre pesanti'
+  whispers: 'sussurri'
+  afterimage: 'un''immagine residua'
+  watcher: 'l''Osservatore'
+  nodding_off: 'colpo di sonno'
+  nodding_off_averted: 'colpo di sonno (scacciato)'
+  door: 'una porta'
+  shadow: 'un''ombra'
+  footsteps: 'passi'
+  creeper: 'un sibilo di creeper'
+  darkness: 'oscurità'
+  blindness: 'cecità'
+  sight_loss: 'gli altri sono spariti'
+  second_wind: 'secondo respiro'

@@ -1,10 +1,10 @@
 # Português (Brasil) — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
 prefix: '&8[&5Insônia&8] '
 status: '&7Fadiga: &f{fatigue}% &8| &7Dívida de sono: &f{debt}% &8| &7Etapa: &f{stage} &8| &7Descansado: &f{rested}'
-stage_tired: '&eVocê está começando a se sentir cansado.'
-stage_exhausted: '&6Sua concentração está desaparecendo visivelmente.'
-stage_overmuedet: '&cVocê está muito cansado. Seus sentidos estão começando a te enganar.'
-stage_sleep_deprivation: '&4Você está sofrendo de grave privação de sono.'
+stage_tired: '&eVocê está começando a se sentir cansado. Uma cama, um cochilo ou um descanso perto de uma fogueira ajudam.'
+stage_exhausted: '&6Sua concentração está caindo visivelmente. Café dá um tempo; só uma cama ajuda de verdade.'
+stage_overmuedet: '&cVocê está muito cansado e seus sentidos te enganam. Um cochilo ou uma fogueira aliviam; durma logo.'
+stage_sleep_deprivation: '&4Privação grave de sono: você vai cochilar em pé. Continue se movendo e encontre uma cama agora.'
 sleep_start: '&7Você tenta dormir...'
 dream:
   name_cloud_ruins: Nuvem Ruínas
@@ -103,6 +103,7 @@ admin:
   rested: '&a{player} agora está totalmente descansado.'
   effect_unknown: '&cEfeito desconhecido: {effects}'
   effect_done: '&aEfeito desencadeado.'
+  effect_refused: '&cEste efeito não pode ser mostrado aqui agora (precisa de um lugar livre por perto ou à vista).'
   mob_spawned: '&aCriatura insônia gerada.'
   mob_refused: '&cSpawn recusou.'
 stage_name:
@@ -157,9 +158,12 @@ setting:
     enabled:
       label: A fadiga aumenta
       desc: Off = fadiga e débito do sono não crescem mais
+    slowdown:
+      label: Ritmo da fadiga (desaceleração)
+      desc: 'Quantas vezes mais devagar os jogadores se cansam: 1 = ritmo antigo, 2,5 = padrão, 3 = três vezes mais tempo'
     base_per_minute:
       label: Fadiga por minuto
-      desc: Aumento da atividade normal (0.125 160 min por estágio)
+      desc: 'Aumento em atividade normal antes da desaceleração (0,125 / 2,5 ≈ 6 h 40 min por estágio)'
     debt_per_minute:
       label: Dívida de sono por minuto
       desc: Aumento da dívida do sono
@@ -235,6 +239,9 @@ setting:
     enabled:
       label: Alucinações
       desc: Sons e distúrbios visuais quando muito cansados
+    chance_tired:
+      label: 'Alucinação: cansado'
+      desc: 'Chance por verificação'
     chance_exhausted:
       label: 'Alucinação: exausto'
       desc: Chance por cheque
@@ -269,6 +276,21 @@ setting:
       sight_loss:
         label: "Alucinação: perda de visão"
         desc: "Outros jogadores somem da vista por um momento"
+      heavy_eyelids:
+        label: 'Alucinação: pálpebras pesadas'
+        desc: 'Parado, a visão escurece suavemente; mover-se clareia'
+      whispers:
+        label: 'Alucinação: sussurros'
+        desc: 'Sussurros baixos de um lado; virar-se para eles os faz parar'
+      afterimage:
+        label: 'Alucinação: imagens residuais'
+        desc: 'Blocos fantasmas na borda da visão que somem ao olhar para eles'
+      watcher:
+        label: 'Alucinação: o Observador'
+        desc: 'Uma rara figura escura ao longe que some ao olhar para ela'
+      nodding_off:
+        label: 'Cochilar'
+        desc: 'Primeiro um aviso; mover-se espanta, ficar parado termina num breve apagão'
   microsleep_grace: 'Recuperação de micro-sono: {seconds} segundos restantes.'
   microsleep_recovered: 'Microsono interrompido: recuperação verificada. {seconds} segundos de graça, fadiga e débito de sono
     preservados.'
@@ -285,6 +307,14 @@ setting:
     cooldown_seconds:
       label: Micro-sono pausa (s)
       desc: Tempo mínimo entre duas microsondas
+    unannounced:
+      label: 'Microssono sem aviso'
+      desc: 'O microssono da 0.32.0: vem sem aviso e não pode ser evitado'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Segundo fôlego'
+        desc: 'Primeiro Exausto de um ciclo acordado: 3 minutos de Velocidade e Pressa, depois +5 de fadiga'
   insomnia_mobs:
     enabled:
       label: Criaturas insônia
@@ -411,6 +441,10 @@ panel:
   sleeping: Você está dormindo.
   settings: Configurações do servidor
   settings-unavailable: Configurações indisponível.
+  tab-status: "Estado"
+  tab-history: "Histórico"
+  tab-triggers: "Alucinações"
+  history-entry: "há {minutes} min · cansaço {fatigue}% · dívida de sono {debt}% · {event}"
 web:
   module:
     title: Fadiga
@@ -735,3 +769,30 @@ rankings:
   dreams:
     label: "Sonhos"
     description: "Visitas ao Reino dos sonhos"
+
+# 0.33.0: calm effects
+nodding_off:
+  warning: '&7Seus olhos estão pesados... &fmova-se&7 ou você vai cochilar.'
+  averted: '&7Você se sacode e desperta.'
+second_wind:
+  start: '&aUm segundo fôlego! Por {minutes} minutos você fica mais rápido e cava mais depressa. Depois sua fadiga sobe {fatigue}.'
+  end: '&7Seu segundo fôlego acabou. Fadiga +{fatigue}.'
+calm_visuals:
+  preference: 'Visuais calmos'
+  preference_desc: 'Nenhuma alucinação que mude o que vejo (escurecer, blocos fantasmas, figuras); sons e textos ficam'
+effect:
+  yawn: 'bocejo'
+  heavy_eyelids: 'pálpebras pesadas'
+  whispers: 'sussurros'
+  afterimage: 'uma imagem residual'
+  watcher: 'o Observador'
+  nodding_off: 'cochilo'
+  nodding_off_averted: 'cochilo (espantado)'
+  door: 'uma porta'
+  shadow: 'uma sombra'
+  footsteps: 'passos'
+  creeper: 'um chiado de creeper'
+  darkness: 'escuridão'
+  blindness: 'cegueira'
+  sight_loss: 'os outros sumiram'
+  second_wind: 'segundo fôlego'

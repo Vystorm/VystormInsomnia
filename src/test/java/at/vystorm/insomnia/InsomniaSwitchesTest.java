@@ -90,7 +90,12 @@ class InsomniaSwitchesTest {
     @Test void givenShippedConfig_whenRead_thenEverySwitchIsABooleanAndOn() {
         YamlConfiguration config = yaml("config.yml");
         for (String path : switches()) assertTrue(config.isBoolean(path), path);
-        for (String path : NEW) assertTrue(config.getBoolean(path), path);
+        // 0.33.0: the hard effects of 0.32.0 ship switched off, every other switch on
+        java.util.Set<String> hard = new java.util.HashSet<>();
+        for (var effect : at.vystorm.insomnia.service.Effect.HARD) hard.add("hallucinations.effects." + effect.id());
+        for (String path : NEW) assertEquals(!hard.contains(path), config.getBoolean(path), path);
+        assertFalse(config.getBoolean("microsleep.unannounced"));
+        assertTrue(config.getBoolean("rewards.second_wind.enabled"));
         assertTrue(switches().containsAll(NEW), "every new switch has a description");
     }
 
@@ -247,7 +252,8 @@ class InsomniaSwitchesTest {
         InsomniaConfig off = with("hallucinations.effects.creeper", false);
         assertEquals(0, off.hallucinationWeight("creeper", 1));
         assertEquals(24, off.hallucinationWeight("yawn", 1));
-        assertEquals(12, with().hallucinationWeight("creeper", 1));
+        assertEquals(0, with().hallucinationWeight("creeper", 1), "creeper ships off since 0.33.0");
+        assertEquals(12, with("hallucinations.effects.creeper", true).hallucinationWeight("creeper", 1));
     }
 
     // ---- dream world ---------------------------------------------------------------------------------------------

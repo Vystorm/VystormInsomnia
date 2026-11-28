@@ -11,6 +11,7 @@ import Vystorm.vystorm_core.panel.Ui;
 import at.vystorm.insomnia.api.InsomniaStage;
 import at.vystorm.insomnia.model.PlayerFatigueState;
 import at.vystorm.insomnia.service.FatigueService;
+import at.vystorm.insomnia.service.PlayerInsightHistory;
 import at.vystorm.insomnia.service.RestedBonusService;
 import at.vystorm.insomnia.service.SleepService;
 import org.bukkit.Material;
@@ -86,8 +87,10 @@ public final class FatiguePanel {
         if (state == null) return page.children(Ui.text(ctx.text("panel.loading")).style(Ui.TextStyle.MUTED));
         long now = System.currentTimeMillis();
         View view = View.of(state, rested.remainingMinutes(player.getUniqueId(), now), sleep.isSleeping(player.getUniqueId()), now);
-        page.children(elements(view, ctx, texts.stageName(player, view.stage()), texts.hint(player, view.stage()),
+        Ui.Box status = Ui.col().gap(6).children(elements(view, ctx, texts.stageName(player, view.stage()), texts.hint(player, view.stage()),
                 texts.restedLeft(player, view.restedMinutes())).toArray(Ui.Element<?>[]::new));
+        List<PlayerInsightHistory.Entry> recent = fatigue.recentHistory(player.getUniqueId());
+        page.size(Panel.Size.MEDIUM).children(tabs(ctx, status, historyLines(texts, player, recent, false, now), historyLines(texts, player, recent, true, now)));
         return page.footer(footer(ctx, player.hasPermission(InsomniaMenu.ADMIN) ? InsomniaMenu.settingsKey(plugin) : null));
     }
 
@@ -97,6 +100,55 @@ public final class FatiguePanel {
         footer.add(Ui.button("refresh").label(ctx.text("dialog.refresh")).onClick(a -> { a.refresh(); return Result.ok(); }));
         if (settingsKey != null) footer.add(Ui.button("settings").label(ctx.text("panel.settings")).ghost().openSettings(settingsKey));
         return footer.toArray(Ui.Button[]::new);
+    }
+
+    /**
+     * The panel body as tabs (0.33.0): Status (the elements below), History and Hallucinations, the same entries as
+     * {@code /insomnia history} and {@code /insomnia triggers}, newest first; {@code history}/{@code triggers} are
+     * the lines of {@link #historyLines}.
+     */
+    static Ui.Tabs tabs(PanelContext ctx, Ui.Element<?> status, List<String> history, List<String> triggers) {
+        return Ui.tabs("views").tab("status", ctx.text("panel.tab-status"), status)
+                .tab("history", ctx.text("panel.tab-history"), list(ctx, "history-list", history, "history.empty"))
+                .tab("triggers", ctx.text("panel.tab-triggers"), list(ctx, "triggers-list", triggers, "history.no_triggers"));
+    }
+
+    private static Ui.Box list(PanelContext ctx, String id, List<String> lines, String emptyKey) {
+        Ui.Box box = Ui.col().gap(2).id(id);
+        if (lines.isEmpty()) box.child(Ui.text(ctx.text(emptyKey)).id(id + "-empty").style(Ui.TextStyle.MUTED));
+        for (String line : lines) box.child(Ui.text(line));
+        return box.child(Ui.text(ctx.text("history.memory_only")).style(Ui.TextStyle.MUTED));
+    }
+
+    /**
+     * The entries of {@code /insomnia history} ({@code triggers} false) or {@code /insomnia triggers} (only
+     * hallucinations), newest first, as plain lines in the viewer's language, with the time as minutes ago. Used by
+     * the panel and by the dialog fallback.
+     */
+    public static List<String> historyLines(Messages texts, Player viewer, List<PlayerInsightHistory.Entry> recent, boolean triggers, long now) {
+        List<String> out = new ArrayList<>();
+        for (PlayerInsightHistory.Entry entry : recent.reversed()) {
+            String marker = entry.marker();
+            if (triggers && !marker.startsWith("hallucination:")) continue;
+            out.add(texts.plain(viewer, "panel.history-entry", "minutes", Math.max(0L, (now - entry.atMillis()) / 60_000L),
+                    "fatigue", fmt(entry.fatigue()), "debt", fmt(entry.debt()), "event", event(texts, viewer, marker)));
+        }
+        return out;
+    }
+
+    /** The event text of one history marker, as {@code /insomnia history} names it. */
+    static String event(Messages texts, Player viewer, String marker) {
+        if (marker.startsWith("hallucination:")) {
+            String[] parts = marker.split(":");
+            String stage = parts.length > 2 ? parts[2] : "unknown";
+            try { stage = texts.stageName(viewer, InsomniaStage.valueOf(stage.toUpperCase(Locale.ROOT))); }
+            catch (IllegalArgumentException ignored) { }
+            return texts.plain(viewer, "history.hallucination", "effect", parts.length > 1 ? texts.effectName(viewer, parts[1]) : "?", "stage", stage,
+                    "fatigue", parts.length > 3 ? parts[3].replace("fatigue=", "") : "?", "debt", parts.length > 4 ? parts[4].replace("debt=", "") : "?");
+        }
+        String key = marker.equals("sleep_started") ? "history.sleep_started" : marker.equals("sleep_completed") ? "history.sleep_completed"
+                : marker.equals("rest_started") ? "history.rest_started" : marker.startsWith("stimulant:") ? "history.stimulant" : "history.sample";
+        return texts.plain(viewer, key, "detail", marker.startsWith("stimulant:") ? marker.substring("stimulant:".length()) : "");
     }
 
     /** Body elements for a view; ids follow meaning (state, fatigue, debt, rested, stimulant, sleeping, hint). */

@@ -1,10 +1,10 @@
 # Français — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
 prefix: '&8[&5Insomnie&8] '
 status: '&7Fatigue: &f{fatigue}% &8| &7Dette de sommeil: &f{debt}% &8| &7Étape: &f{stage} &8| &7Repos: &f{rested}'
-stage_tired: '&eVous commencez à vous sentir fatigué.'
-stage_exhausted: '&6Votre concentration diminue sensiblement.'
-stage_overmuedet: '&cTu es trop fatigué. Tes sens commencent à jouer des tours sur toi.'
-stage_sleep_deprivation: '&4Vous souffrez d''une grave privation de sommeil.'
+stage_tired: '&eVous commencez à vous sentir fatigué. Un lit, une sieste ou une pause près d''un feu de camp vous aideront.'
+stage_exhausted: '&6Votre concentration diminue sensiblement. Le café vous fait gagner du temps ; seul un lit aide vraiment.'
+stage_overmuedet: '&cVous êtes épuisé et vos sens vous jouent des tours. Une sieste ou un feu de camp vous soulage ; dormez bientôt.'
+stage_sleep_deprivation: '&4Grave privation de sommeil : vous allez vous assoupir debout. Restez en mouvement et trouvez un lit maintenant.'
 sleep_start: '&7Tu essaies de t''endormir...'
 dream:
   name_cloud_ruins: Ruines nuageuses
@@ -106,6 +106,7 @@ admin:
   rested: '&a{player} est maintenant entièrement reposé.'
   effect_unknown: '&cEffet inconnu: {effects}'
   effect_done: '&aEffet déclenché.'
+  effect_refused: '&cCet effet ne peut pas être affiché ici pour le moment (il faut une place libre à proximité ou en vue).'
   mob_spawned: '&aLa créature insomnie est née.'
   mob_refused: '&cJ''ai refusé.'
 stage_name:
@@ -160,9 +161,12 @@ setting:
     enabled:
       label: Augmentation de la fatigue
       desc: Hors = la fatigue et la dette de sommeil ne grandissent plus
+    slowdown:
+      label: Rythme de la fatigue (ralentissement)
+      desc: 'Combien de fois plus lentement les joueurs se fatiguent : 1 = ancien rythme, 2,5 = par défaut, 3 = trois fois plus long'
     base_per_minute:
       label: Fatigue par minute
-      desc: Augmentation de l'activité normale (0.125 160 min par étape)
+      desc: 'Hausse en activité normale avant le ralentissement (0,125 / 2,5 ≈ 6 h 40 min par étape)'
     debt_per_minute:
       label: Dette de sommeil par minute
       desc: Augmentation de la dette de sommeil
@@ -238,6 +242,9 @@ setting:
     enabled:
       label: hallucinations
       desc: Sons et troubles visuels très fatigués
+    chance_tired:
+      label: 'Hallucination : fatigué'
+      desc: 'Chance par vérification'
     chance_exhausted:
       label: 'hallucination: épuisée'
       desc: Possibilité par chèque
@@ -272,6 +279,21 @@ setting:
       sight_loss:
         label: "Hallucination : perte de vue"
         desc: "Les autres joueurs disparaissent un instant de la vue"
+      heavy_eyelids:
+        label: 'Hallucination : paupières lourdes'
+        desc: 'Immobile, la vue s''assombrit doucement ; bouger la dissipe'
+      whispers:
+        label: 'Hallucination : murmures'
+        desc: 'Des murmures discrets d''un côté ; se tourner vers eux les fait taire'
+      afterimage:
+        label: 'Hallucination : images rémanentes'
+        desc: 'Des blocs fantômes au bord de la vue qui disparaissent quand on les regarde'
+      watcher:
+        label: 'Hallucination : l''Observateur'
+        desc: 'Une rare silhouette sombre au loin qui disparaît quand on la regarde'
+      nodding_off:
+        label: 'Assoupissement'
+        desc: 'D''abord un avertissement ; bouger le chasse, rester immobile finit par un court clignement'
   microsleep_grace: 'Grâce de récupération de microsleep: {seconds} secondes restantes.'
   microsleep_recovered: 'Microsleep interrompu : contrôle de récupération. {seconds} secondes de grâce ; la fatigue et la
     dette de sommeil sont préservées.'
@@ -288,6 +310,14 @@ setting:
     cooldown_seconds:
       label: pause microsleep (s)
       desc: Temps minimum entre deux microsleeps
+    unannounced:
+      label: 'Micro-sommeil sans avertissement'
+      desc: 'Le micro-sommeil de 0.32.0 : sans avertissement, impossible à éviter'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Second souffle'
+        desc: 'Premier stade Épuisé d''un cycle d''éveil : 3 minutes de Vitesse et Célérité, puis +5 de fatigue'
   insomnia_mobs:
     enabled:
       label: Insomnie
@@ -414,6 +444,10 @@ panel:
   sleeping: Tu dors.
   settings: Paramètres du serveur
   settings-unavailable: Paramètres non disponibles.
+  tab-status: "État"
+  tab-history: "Historique"
+  tab-triggers: "Hallucinations"
+  history-entry: "il y a {minutes} min · fatigue {fatigue}% · dette de sommeil {debt}% · {event}"
 web:
   module:
     title: Fatigue
@@ -740,3 +774,30 @@ rankings:
   dreams:
     label: "Rêves"
     description: "Visites au Royaume des rêves"
+
+# 0.33.0: calm effects
+nodding_off:
+  warning: '&7Vos yeux sont lourds... &fbougez&7 ou vous allez vous assoupir.'
+  averted: '&7Vous vous secouez.'
+second_wind:
+  start: '&aUn second souffle ! Pendant {minutes} minutes vous êtes plus rapide et creusez plus vite. Ensuite votre fatigue augmente de {fatigue}.'
+  end: '&7Votre second souffle est passé. Fatigue +{fatigue}.'
+calm_visuals:
+  preference: 'Visuels calmes'
+  preference_desc: 'Aucune hallucination qui change ce que je vois (assombrissement, blocs fantômes, silhouettes) ; sons et textes restent'
+effect:
+  yawn: 'bâillement'
+  heavy_eyelids: 'paupières lourdes'
+  whispers: 'murmures'
+  afterimage: 'une image rémanente'
+  watcher: 'l''Observateur'
+  nodding_off: 'assoupissement'
+  nodding_off_averted: 'assoupissement (chassé)'
+  door: 'une porte'
+  shadow: 'une ombre'
+  footsteps: 'des pas'
+  creeper: 'un sifflement de creeper'
+  darkness: 'obscurité'
+  blindness: 'cécité'
+  sight_loss: 'les autres ont disparu'
+  second_wind: 'second souffle'

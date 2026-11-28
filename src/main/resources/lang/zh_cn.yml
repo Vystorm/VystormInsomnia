@@ -3,10 +3,10 @@
 prefix: '&8[&5Insomnia&8] '
 
 status: '&7疲劳：&f{fatigue}% &8| &7睡眠负债：&f{debt}% &8| &7阶段：&f{stage} &8| &7精力充沛：&f{rested}'
-stage_tired: '&e你开始感到疲倦了。'
-stage_exhausted: '&6你的注意力明显在下降。'
-stage_overmuedet: '&c你严重过度疲劳。你的感官开始捉弄你了。'
-stage_sleep_deprivation: '&4你正遭受严重的睡眠不足。'
+stage_tired: '&e你开始感到疲倦了。床、小憩或在营火旁休息都会有帮助。'
+stage_exhausted: '&6你的注意力明显在下降。咖啡能帮你争取时间，只有床才真正有用。'
+stage_overmuedet: '&c你严重过度疲劳，感官开始捉弄你。小憩或营火能缓解一些；尽快去睡觉。'
+stage_sleep_deprivation: '&4严重睡眠不足：你会站着打瞌睡。保持移动，马上找一张床。'
 sleep_start: '&7你试着入睡……'
 dream:
   name_cloud_ruins: '云中遗迹'
@@ -100,6 +100,7 @@ admin:
   rested: '&a{player} 现在精力充沛了。'
   effect_unknown: '&c未知效果：{effects}'
   effect_done: '&a效果已触发。'
+  effect_refused: '&c此效果目前无法在这里显示（需要附近或视野中有空位）。'
   mob_spawned: '&aInsomnia 生物已生成。'
   mob_refused: '&c生成被拒绝。'
 
@@ -162,9 +163,12 @@ setting:
     enabled:
       label: '疲劳增长'
       desc: '关闭 = 疲劳和睡眠负债不再增长'
+    slowdown:
+      label: '疲劳节奏（减慢倍数）'
+      desc: '玩家变累慢多少倍：1 = 旧节奏，2.5 = 默认，3 = 三倍时长'
     base_per_minute:
       label: '每分钟疲劳'
-      desc: '正常活动时的增长（0.125 ≈ 每阶段 160 分钟）'
+      desc: '减慢前正常活动时的增长（0.125 / 2.5 ≈ 每阶段 6 小时 40 分钟）'
     debt_per_minute:
       label: '每分钟睡眠负债'
       desc: '睡眠负债的增长'
@@ -240,6 +244,9 @@ setting:
     enabled:
       label: '幻觉'
       desc: '极度疲倦时出现声音和视觉干扰'
+    chance_tired:
+      label: '幻觉：疲倦'
+      desc: '每次检查的几率'
     chance_exhausted:
       label: '幻觉：精疲力竭'
       desc: '每次检查的概率'
@@ -274,6 +281,21 @@ setting:
       sight_loss:
         label: "幻觉：视线丢失"
         desc: "其他玩家短暂从视线中消失"
+      heavy_eyelids:
+        label: '幻觉：眼皮沉重'
+        desc: '站着不动时视野会轻轻变暗；移动即可消除'
+      whispers:
+        label: '幻觉：低语'
+        desc: '一侧传来轻声低语；转向它就会停止'
+      afterimage:
+        label: '幻觉：残影'
+        desc: '视野边缘出现幽灵方块，看向它时就会消失'
+      watcher:
+        label: '幻觉：注视者'
+        desc: '远处罕见的黑色身影，看向它时就会消失'
+      nodding_off:
+        label: '打瞌睡'
+        desc: '先有提醒；移动可以驱散，站着不动会短暂失去意识'
   microsleep_grace: "微睡眠恢复宽限：剩余 {seconds} 秒。"
   microsleep_recovered: "微睡眠被中断：已检查恢复。宽限 {seconds} 秒；疲劳和睡眠负债保持不变。"
   microsleep:
@@ -289,6 +311,14 @@ setting:
     cooldown_seconds:
       label: '微睡眠间隔（秒）'
       desc: '两次微睡眠之间的最短时间'
+    unannounced:
+      label: '无提醒的微睡眠'
+      desc: '0.32.0 的微睡眠：没有提醒，无法避免'
+  rewards:
+    second_wind:
+      enabled:
+        label: '第二口气'
+        desc: '一个清醒周期中第一次过度疲劳：3 分钟速度和急迫，之后疲劳 +5'
   insomnia_mobs:
     enabled:
       label: 'Insomnia 生物'
@@ -417,6 +447,10 @@ panel:
   sleeping: '你正在睡觉。'
   settings: '服务器设置'
   settings-unavailable: '设置不可用。'
+  tab-status: "状态"
+  tab-history: "历史"
+  tab-triggers: "幻觉"
+  history-entry: "{minutes} 分钟前 · 疲劳 {fatigue}% · 睡眠债 {debt}% · {event}"
 
 # Core 网页界面中的网页（/app/insomnia）；web.ui.* 不使用 MiniMessage（原样发送）
 web:
@@ -745,3 +779,30 @@ rankings:
   dreams:
     label: "梦境"
     description: "进入梦境的次数"
+
+# 0.33.0: calm effects
+nodding_off:
+  warning: '&7你的眼皮越来越重……&f动一动&7，否则你会打瞌睡。'
+  averted: '&7你甩掉了睡意。'
+second_wind:
+  start: '&a第二口气！接下来 {minutes} 分钟你更快，挖掘也更快。之后疲劳会增加 {fatigue}。'
+  end: '&7你的第二口气结束了。疲劳 +{fatigue}。'
+calm_visuals:
+  preference: '平静画面'
+  preference_desc: '不显示改变画面的幻觉（变暗、幽灵方块、身影）；声音和文字保留'
+effect:
+  yawn: '打哈欠'
+  heavy_eyelids: '眼皮沉重'
+  whispers: '低语'
+  afterimage: '残影'
+  watcher: '注视者'
+  nodding_off: '打瞌睡'
+  nodding_off_averted: '打瞌睡（已甩掉）'
+  door: '一扇门'
+  shadow: '一道影子'
+  footsteps: '脚步声'
+  creeper: '苦力怕的嘶嘶声'
+  darkness: '黑暗'
+  blindness: '失明'
+  sight_loss: '其他人消失了'
+  second_wind: '第二口气'

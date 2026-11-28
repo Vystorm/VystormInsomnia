@@ -82,6 +82,20 @@ public final class GameplayListener implements Listener {
         this.rested = rested;
     }
 
+    /** Shared calm rules of the hallucinations (0.33.0); null in tests that do not need them. */
+    private at.vystorm.insomnia.service.EffectBudget budget;
+    private at.vystorm.insomnia.service.WatcherService watchers;
+
+    /** Wires the busy filter and the Watcher's cleanup (0.33.0). */
+    public void effects(at.vystorm.insomnia.service.EffectBudget budget, at.vystorm.insomnia.service.WatcherService watchers) {
+        this.budget = budget;
+        this.watchers = watchers;
+    }
+
+    private void busy(Player player) {
+        if (budget != null) budget.busy(player.getUniqueId(), System.currentTimeMillis());
+    }
+
     /** Runs first so other plugins never see a player stuck in spectator by an interrupted microsleep. */
     @EventHandler(priority = EventPriority.LOWEST)
     public void onJoinRestore(PlayerJoinEvent event) {
@@ -94,6 +108,7 @@ public final class GameplayListener implements Listener {
         fatigue.load(event.getPlayer(), now);
         activity.join(event.getPlayer(), now);
         mobs.hideFrom(event.getPlayer());
+        if (budget != null) budget.calm(event.getPlayer().getUniqueId(), now);
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
@@ -103,6 +118,7 @@ public final class GameplayListener implements Listener {
         sleep.stop(player, false);
         mobs.clearOwner(player.getUniqueId());
         hallucinations.restoreVisibility(player.getUniqueId());
+        if (budget != null) budget.forget(player.getUniqueId());
         visibility.forget(player, org.bukkit.Bukkit.getOnlinePlayers());
         activity.quit(player.getUniqueId());
         fatigue.unload(player);
@@ -121,6 +137,7 @@ public final class GameplayListener implements Listener {
         if (!(event instanceof PlayerTeleportEvent) && event.getTo() != null
                 && meaningfulMove(event.getFrom(), event.getTo())) {
             activity.input(player.getUniqueId(), System.currentTimeMillis());
+            hallucinations.input(player);
         }
         if (microsleep.isActive(player.getUniqueId())) microsleep.enforce(player);
     }
@@ -168,8 +185,31 @@ public final class GameplayListener implements Listener {
     public void onChat(AsyncPlayerChatEvent event) {
         java.util.UUID player = event.getPlayer().getUniqueId();
         org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
-            if (org.bukkit.Bukkit.getPlayer(player) != null) activity.input(player, System.currentTimeMillis());
+            if (org.bukkit.Bukkit.getPlayer(player) == null) return;
+            activity.input(player, System.currentTimeMillis());
+            if (budget != null) budget.busy(player, System.currentTimeMillis());
         });
+    }
+
+    /** Typing a command, a sign or a book counts as busy (0.33.0): no hallucination in the next five seconds. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onCommandTyped(org.bukkit.event.player.PlayerCommandPreprocessEvent event) { busy(event.getPlayer()); }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onSignTyped(org.bukkit.event.block.SignChangeEvent event) { busy(event.getPlayer()); }
+
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBookTyped(org.bukkit.event.player.PlayerEditBookEvent event) { busy(event.getPlayer()); }
+
+    /** A container open counts as busy until five seconds after it was closed (0.33.0). */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onContainerOpened(InventoryOpenEvent event) {
+        if (budget != null && event.getPlayer() instanceof Player player) budget.container(player.getUniqueId(), true, System.currentTimeMillis());
+    }
+
+    @EventHandler(priority = EventPriority.MONITOR)
+    public void onContainerClosed(org.bukkit.event.inventory.InventoryCloseEvent event) {
+        if (budget != null && event.getPlayer() instanceof Player player) budget.container(player.getUniqueId(), false, System.currentTimeMillis());
     }
 
     /** Stage OBSERVE, registered in {@link #handleSharedEvents}. */
@@ -183,11 +223,16 @@ public final class GameplayListener implements Listener {
      */
     public void handleBlockEvents(Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages stages) {
         stages.handle(plugin, BlockBreakEvent.class, Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE, this::onMine);
+        stages.handle(plugin, org.bukkit.event.block.BlockPlaceEvent.class, Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage.OBSERVE, this::onBuild);
     }
+
+    /** Stage OBSERVE, registered in {@link #handleBlockEvents}: building counts as busy (0.33.0). */
+    public void onBuild(org.bukkit.event.block.BlockPlaceEvent event) { busy(event.getPlayer()); }
 
     /** Stage OBSERVE, registered in {@link #handleBlockEvents}. */
     public void onMine(BlockBreakEvent event) {
         activity.mining(event.getPlayer().getUniqueId(), System.currentTimeMillis());
+        busy(event.getPlayer());
     }
 
     /** Stage FINISH, registered in {@link #handleSharedEvents}. */
@@ -228,6 +273,7 @@ public final class GameplayListener implements Listener {
     public void onBedLeave(PlayerBedLeaveEvent event) {
         activity.input(event.getPlayer().getUniqueId(), System.currentTimeMillis());
         sleep.stop(event.getPlayer(), true);
+        if (budget != null) budget.calm(event.getPlayer().getUniqueId(), System.currentTimeMillis());
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -242,10 +288,12 @@ public final class GameplayListener implements Listener {
         if (microsleep.isActive(player.getUniqueId())) microsleep.end(player, false);
         sleep.stop(player, false);
         mobs.clearOwner(player.getUniqueId());
+        hallucinations.endVisuals(player.getUniqueId());
     }
 
     /** Stage FINISH, also for a cancelled death; registered in {@link #handleSharedEvents}. */
     public void onEntityDeath(EntityDeathEvent event) {
+        if (watchers != null && watchers.handleDeath(event)) return;
         mobs.handleDeath(event);
     }
 
@@ -282,6 +330,7 @@ public final class GameplayListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onWorldChange(PlayerChangedWorldEvent event) {
         mobs.clearOwner(event.getPlayer().getUniqueId());
+        hallucinations.endVisuals(event.getPlayer().getUniqueId());
     }
 
     @EventHandler(priority = EventPriority.HIGHEST)
@@ -298,7 +347,7 @@ public final class GameplayListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onEntitiesLoad(EntitiesLoadEvent event) {
         for (Entity entity : event.getEntities()) {
-            if (microsleep.isOrphan(entity) || mobs.isOrphan(entity)) entity.remove();
+            if (microsleep.isOrphan(entity) || mobs.isOrphan(entity) || (watchers != null && watchers.isOrphan(entity))) entity.remove();
         }
     }
 

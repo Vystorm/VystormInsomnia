@@ -4,10 +4,10 @@ prefix: '&8[&5Insomnia&8] '
 
 # Chat-Meldungen (bis 0.4.x in messages.yml)
 status: '&7Müdigkeit: &f{fatigue}% &8| &7Schlafschuld: &f{debt}% &8| &7Stufe: &f{stage} &8| &7Ausgeruht: &f{rested}'
-stage_tired: '&eDu wirst langsam müde.'
-stage_exhausted: '&6Deine Konzentration lässt deutlich nach.'
-stage_overmuedet: '&cDu bist stark übermüdet. Deine Wahrnehmung beginnt dir Streiche zu spielen.'
-stage_sleep_deprivation: '&4Du leidest unter massivem Schlafentzug.'
+stage_tired: '&eDu wirst langsam müde. Ein Bett, ein Nickerchen oder eine Rast am Lagerfeuer helfen.'
+stage_exhausted: '&6Deine Konzentration lässt deutlich nach. Kaffee verschafft dir Zeit, wirklich hilft nur ein Bett.'
+stage_overmuedet: '&cDu bist stark übermüdet, deine Sinne spielen dir Streiche. Ein Nickerchen oder ein Lagerfeuer lindert es; schlaf bald.'
+stage_sleep_deprivation: '&4Massiver Schlafentzug: du nickst im Stehen ein. Bleib in Bewegung und such sofort ein Bett.'
 sleep_start: '&7Du versuchst einzuschlafen...'
 dream:
   name_cloud_ruins: 'Wolkenruinen'
@@ -75,7 +75,7 @@ history:
   sleep_completed: 'Schlaf abgeschlossen'
   rest_started: 'Rast am Lagerfeuer'
   stimulant: 'Stimulanz verwendet: {detail}'
-  hallucination: 'Halluzination {effect}; Stufe {stage}, Müdigkeit {fatigue}%, Schlafschuld {debt}%'
+  hallucination: 'Halluzination: {effect}; Stufe {stage}, Müdigkeit {fatigue}%, Schlafschuld {debt}%'
   empty: '&7Kein aktueller Verlauf.'
   no_triggers: '&7In dieser Sitzung wurden keine Halluzinationen aufgezeichnet.'
   memory_only: '&8Der Verlauf liegt nur im Arbeitsspeicher und wird bei Logout/Neustart gelöscht.'
@@ -101,6 +101,7 @@ admin:
   rested: '&a{player} wurde vollständig erholt.'
   effect_unknown: '&cUnbekannter Effekt: {effects}'
   effect_done: '&aEffekt ausgelöst.'
+  effect_refused: '&cDieser Effekt lässt sich hier gerade nicht zeigen (er braucht einen freien Platz in der Nähe oder in Sicht).'
   mob_spawned: '&aInsomnia-Mob gespawnt.'
   mob_refused: '&cSpawn abgelehnt.'
 
@@ -163,9 +164,12 @@ setting:
     enabled:
       label: 'Müdigkeit steigt'
       desc: 'Aus = Müdigkeit und Schlafschuld wachsen nicht mehr'
+    slowdown:
+      label: 'Müdigkeitstempo (Verlangsamung)'
+      desc: 'Wie viel langsamer Spieler müde werden: 1 = altes Tempo, 2,5 = Standard, 3 = dreimal so lange'
     base_per_minute:
       label: 'Müdigkeit pro Minute'
-      desc: 'Anstieg bei normaler Aktivität (0,125 ≈ 160 min je Stufe)'
+      desc: 'Anstieg bei normaler Aktivität vor der Verlangsamung (0,125 / 2,5 ≈ 6 h 40 min je Stufe)'
     debt_per_minute:
       label: 'Schlafschuld pro Minute'
       desc: 'Anstieg der Schlafschuld'
@@ -241,6 +245,9 @@ setting:
     enabled:
       label: 'Halluzinationen'
       desc: 'Geräusche und Sichtstörungen bei starker Müdigkeit'
+    chance_tired:
+      label: 'Halluzination: müde'
+      desc: 'Chance pro Prüfung'
     chance_exhausted:
       label: 'Halluzination: erschöpft'
       desc: 'Chance je Prüfung'
@@ -275,6 +282,21 @@ setting:
       sight_loss:
         label: "Halluzination: Sichtverlust"
         desc: "Andere Spieler verschwinden kurz aus dem Blick"
+      heavy_eyelids:
+        label: 'Halluzination: schwere Lider'
+        desc: 'Im Stillstand wird die Sicht sanft dunkel; Bewegung vertreibt es'
+      whispers:
+        label: 'Halluzination: Flüstern'
+        desc: 'Leises Flüstern von einer Seite; dreht man sich hin, verstummt es'
+      afterimage:
+        label: 'Halluzination: Nachbilder'
+        desc: 'Geisterblöcke am Rand der Sicht, die beim Hinsehen verschwinden'
+      watcher:
+        label: 'Halluzination: der Beobachter'
+        desc: 'Eine seltene dunkle Gestalt in der Ferne, die beim Hinsehen verschwindet'
+      nodding_off:
+        label: 'Einnicken'
+        desc: 'Erst eine Warnung; Bewegung vertreibt es, wer still steht, nickt kurz weg'
   microsleep_grace: "Sekundenschlaf-Schonfrist: noch {seconds} Sekunden."
   microsleep_recovered: "Unterbrochener Sekundenschlaf: Rückkehr geprüft. {seconds} Sekunden Schonfrist; Müdigkeit und Schlafschuld bleiben erhalten."
   microsleep:
@@ -290,6 +312,14 @@ setting:
     cooldown_seconds:
       label: 'Sekundenschlaf-Pause (s)'
       desc: 'Mindestabstand zwischen zwei Sekundenschlaf-Phasen'
+    unannounced:
+      label: 'Sekundenschlaf ohne Warnung'
+      desc: 'Der Sekundenschlaf von 0.32.0: kommt ohne Warnung und lässt sich nicht abwenden'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Zweiter Wind'
+        desc: 'Erstes Übermüdet einer Wachphase: 3 Minuten Tempo und Eile, danach +5 Müdigkeit'
   insomnia_mobs:
     enabled:
       label: 'Insomnia-Mobs'
@@ -418,6 +448,10 @@ panel:
   sleeping: 'Du schläfst gerade.'
   settings: 'Server-Einstellungen'
   settings-unavailable: 'Einstellungen nicht verfügbar.'
+  tab-status: "Status"
+  tab-history: "Verlauf"
+  tab-triggers: "Trugbilder"
+  history-entry: "vor {minutes} Min. · Müdigkeit {fatigue}% · Schlafschuld {debt}% · {event}"
 
 # Web-Seite in Cores Web-UI (/app/insomnia); web.ui.* ohne MiniMessage (roh gesendet)
 web:
@@ -747,3 +781,30 @@ rankings:
   dreams:
     label: "Träume"
     description: "Besuche in der Traumwelt"
+
+# 0.33.0: calm effects
+nodding_off:
+  warning: '&7Deine Augen werden schwer... &fbeweg dich&7, sonst nickst du ein.'
+  averted: '&7Du schüttelst es ab.'
+second_wind:
+  start: '&aZweiter Wind! {minutes} Minuten lang bist du schneller und baust schneller ab. Danach steigt deine Müdigkeit um {fatigue}.'
+  end: '&7Dein zweiter Wind ist vorbei. Müdigkeit +{fatigue}.'
+calm_visuals:
+  preference: 'Ruhige Bilder'
+  preference_desc: 'Keine Halluzinationen, die verändern, was ich sehe (Abdunkeln, Geisterblöcke, Gestalten); Töne und Texte bleiben'
+effect:
+  yawn: 'Gähnen'
+  heavy_eyelids: 'schwere Lider'
+  whispers: 'Flüstern'
+  afterimage: 'ein Nachbild'
+  watcher: 'der Beobachter'
+  nodding_off: 'Einnicken'
+  nodding_off_averted: 'Einnicken (abgeschüttelt)'
+  door: 'eine Tür'
+  shadow: 'ein Schatten'
+  footsteps: 'Schritte'
+  creeper: 'ein Creeper-Zischen'
+  darkness: 'Dunkelheit'
+  blindness: 'Blindheit'
+  sight_loss: 'andere verschwunden'
+  second_wind: 'zweiter Wind'

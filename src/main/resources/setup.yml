@@ -37,7 +37,8 @@
           },
           "set": {
             "config.yml:fatigue.enabled": true,
-            "config.yml:fatigue.base_per_minute": 0.0625
+            "config.yml:fatigue.base_per_minute": 0.125,
+            "config.yml:fatigue.slowdown": 5.0
           }
         },
         {
@@ -53,7 +54,8 @@
           },
           "set": {
             "config.yml:fatigue.enabled": true,
-            "config.yml:fatigue.base_per_minute": 0.125
+            "config.yml:fatigue.base_per_minute": 0.125,
+            "config.yml:fatigue.slowdown": 2.5
           }
         },
         {
@@ -69,7 +71,8 @@
           },
           "set": {
             "config.yml:fatigue.enabled": true,
-            "config.yml:fatigue.base_per_minute": 0.25
+            "config.yml:fatigue.base_per_minute": 0.125,
+            "config.yml:fatigue.slowdown": 1.0
           }
         }
       ]

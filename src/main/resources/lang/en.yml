@@ -3,10 +3,10 @@
 prefix: '&8[&5Insomnia&8] '
 
 status: '&7Fatigue: &f{fatigue}% &8| &7Sleep debt: &f{debt}% &8| &7Stage: &f{stage} &8| &7Rested: &f{rested}'
-stage_tired: '&eYou are starting to feel tired.'
-stage_exhausted: '&6Your concentration is fading noticeably.'
-stage_overmuedet: '&cYou are badly overtired. Your senses are starting to play tricks on you.'
-stage_sleep_deprivation: '&4You are suffering from severe sleep deprivation.'
+stage_tired: '&eYou are starting to feel tired. A bed, a nap or a rest by a campfire will help.'
+stage_exhausted: '&6Your concentration is fading noticeably. Coffee buys you time; only a bed really helps.'
+stage_overmuedet: '&cYou are badly overtired and your senses play tricks on you. A nap or a campfire takes the edge off; sleep soon.'
+stage_sleep_deprivation: '&4Severe sleep deprivation: you will nod off where you stand. Keep moving and find a bed now.'
 sleep_start: '&7You try to fall asleep...'
 dream:
   name_cloud_ruins: 'Cloud Ruins'
@@ -74,7 +74,7 @@ history:
   sleep_completed: 'sleep completed'
   rest_started: 'resting by a campfire'
   stimulant: 'stimulant used: {detail}'
-  hallucination: 'Hallucination {effect}; stage {stage}, fatigue {fatigue}%, sleep debt {debt}%'
+  hallucination: 'Hallucination: {effect}; stage {stage}, fatigue {fatigue}%, sleep debt {debt}%'
   empty: '&7No recent history.'
   no_triggers: '&7No hallucinations recorded this session.'
   memory_only: '&8Recent history is memory-only and is cleared on logout/restart.'
@@ -100,6 +100,7 @@ admin:
   rested: '&a{player} is now fully rested.'
   effect_unknown: '&cUnknown effect: {effects}'
   effect_done: '&aEffect triggered.'
+  effect_refused: '&cThis effect cannot be shown here right now (it needs a free spot nearby or in view).'
   mob_spawned: '&aInsomnia mob spawned.'
   mob_refused: '&cSpawn refused.'
 
@@ -162,9 +163,12 @@ setting:
     enabled:
       label: 'Fatigue rises'
       desc: 'Off = fatigue and sleep debt no longer grow'
+    slowdown:
+      label: 'Fatigue pace (slowdown)'
+      desc: 'How many times slower players get tired: 1 = old pace, 2.5 = default, 3 = three times as long'
     base_per_minute:
       label: 'Fatigue per minute'
-      desc: 'Increase at normal activity (0.125 ≈ 160 min per stage)'
+      desc: 'Increase at normal activity before the slowdown (0.125 / 2.5 ≈ 6 h 40 min per stage)'
     debt_per_minute:
       label: 'Sleep debt per minute'
       desc: 'Increase of sleep debt'
@@ -240,6 +244,9 @@ setting:
     enabled:
       label: 'Hallucinations'
       desc: 'Sounds and visual disturbances when very tired'
+    chance_tired:
+      label: 'Hallucination: tired'
+      desc: 'Chance per check'
     chance_exhausted:
       label: 'Hallucination: exhausted'
       desc: 'Chance per check'
@@ -274,6 +281,21 @@ setting:
       sight_loss:
         label: "Hallucination: sight loss"
         desc: "Other players vanish from view for a moment"
+      heavy_eyelids:
+        label: 'Hallucination: heavy eyelids'
+        desc: 'Standing still, the view dims softly; moving clears it'
+      whispers:
+        label: 'Hallucination: whispers'
+        desc: 'Quiet whispers from one side; turning towards them stops them'
+      afterimage:
+        label: 'Hallucination: afterimages'
+        desc: 'Ghost blocks at the edge of view that vanish when looked at'
+      watcher:
+        label: 'Hallucination: the Watcher'
+        desc: 'A rare dark figure in the distance that vanishes when looked at'
+      nodding_off:
+        label: 'Nodding off'
+        desc: 'A warning first; moving shakes it off, staying idle ends in a short blink'
   microsleep_grace: "Microsleep recovery grace: {seconds} seconds remaining."
   microsleep_recovered: "Interrupted microsleep: recovery checked. {seconds} seconds of grace; fatigue and sleep debt are preserved."
   microsleep:
@@ -289,6 +311,14 @@ setting:
     cooldown_seconds:
       label: 'Microsleep pause (s)'
       desc: 'Minimum time between two microsleeps'
+    unannounced:
+      label: 'Microsleep without warning'
+      desc: 'The microsleep of 0.32.0: it comes without a warning and cannot be averted'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Second wind'
+        desc: 'First Overtired of an awake cycle: 3 minutes of Speed and Haste, then +5 fatigue'
   insomnia_mobs:
     enabled:
       label: 'Insomnia mobs'
@@ -417,6 +447,10 @@ panel:
   sleeping: 'You are asleep.'
   settings: 'Server settings'
   settings-unavailable: 'Settings unavailable.'
+  tab-status: "Status"
+  tab-history: "History"
+  tab-triggers: "Hallucinations"
+  history-entry: "{minutes} min ago · fatigue {fatigue}% · sleep debt {debt}% · {event}"
 
 # Web page in Core's web UI (/app/insomnia); web.ui.* without MiniMessage (sent raw)
 web:
@@ -745,3 +779,30 @@ rankings:
   dreams:
     label: "Dreams"
     description: "Visits to the Dream Realm"
+
+# 0.33.0: calm effects
+nodding_off:
+  warning: '&7Your eyes are heavy... &fmove&7 or you will nod off.'
+  averted: '&7You shake it off.'
+second_wind:
+  start: '&aA second wind! For {minutes} minutes you are faster and dig quicker. Afterwards your fatigue rises by {fatigue}.'
+  end: '&7Your second wind is gone. Fatigue +{fatigue}.'
+calm_visuals:
+  preference: 'Calm visuals'
+  preference_desc: 'No hallucinations that change what I see (dimming, ghost blocks, figures); sounds and texts stay'
+effect:
+  yawn: 'yawning'
+  heavy_eyelids: 'heavy eyelids'
+  whispers: 'whispers'
+  afterimage: 'afterimages'
+  watcher: 'the Watcher'
+  nodding_off: 'nodding off'
+  nodding_off_averted: 'nodding off (shaken off)'
+  door: 'a closing door'
+  shadow: 'shadow'
+  footsteps: 'footsteps'
+  creeper: 'creeper hiss'
+  darkness: 'darkness'
+  blindness: 'blindness'
+  sight_loss: 'others vanished'
+  second_wind: 'second wind'

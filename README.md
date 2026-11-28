@@ -16,16 +16,52 @@ In the dream, `/dream invite <player>` asks another dreamer to join you. Compani
 
 ## Existing gameplay
 
-- **Fatigue and sleep debt:** separate values from 0–100, with five stages at 0/20/40/60/80. Sprinting, swimming, mining and combat increase the active fatigue rate. The highest active multiplier applies, rather than multiplying all activities together.
+- **Fatigue and sleep debt:** separate values from 0–100, with five stages at 0/20/40/60/80. With the defaults each stage takes about 6 h 40 min of normal play; `fatigue.slowdown` sets the whole pace in one value (1.0 = the pace up to 0.32.0, 2.5 = default, 3.0 = three times as long). Sprinting, swimming, mining and combat increase the active fatigue rate. The highest active multiplier applies, rather than multiplying all activities together.
 - **Actual-time sleep:** falling asleep, light sleep and deep sleep normally take about a minute. A partial rest reduces fatigue and debt; full deep sleep clears them and grants Rested. Roofs, lighting, nearby monsters, weather and furnishings influence sleep quality.
 - **Bedrooms and campfire rest:** six furnishing categories contribute comfort. Campfires provide bounded emergency fatigue relief after settling nearby; they do not repay sleep debt or grant Rested.
 - **Sleep choices and acceleration:** choose a wake-up time, enter a dream or get up through a dialog or clickable chat. Night speed follows the proportion of sleepers; individual wake times, disabled worlds and gamerules remain respected. Bedrock/Floodgate and older servers receive the chat fallback.
 - **Stimulants:** configurable coffee and energy drinks temporarily suppress visible fatigue. Repeated use increases tolerance and the later crash; underlying sleep debt remains. Status shows remaining duration and the expected crash.
-- **Personal hallucinations and microsleeps:** sounds, darkness and shadows affect the tired player. During a microsleep a protected equipment mirror remains as an ArmorStand body; damage wakes and hurts its owner. Game mode, flight and visibility are restored on exit or recovery.
+- **Personal hallucinations and nodding off:** only the tired player sees or hears them, and they grow with the stage (see "Hallucinations" below). During a microsleep a protected equipment mirror remains as an ArmorStand body; damage wakes and hurts its owner. Game mode, flight and visibility are restored on exit or recovery.
 - **Personal mobs and loot:** three fatigue-dependent tiers, owner-only targeting, damage and drop pickup, cleanup on sleep/disconnect and a bounded Echo Shard reward window. Other players cannot farm someone else's encounter.
 - **Dream Realm:** seeded floating terrain with five biomes, upper islands, vegetation, rocks, trails and three dungeons. Cloud Ruins use waypoints, Crystal Vault uses a sequence puzzle, and Nightmare Keep uses owned enemy waves. The world is finite and deliberately separate from WorldForge terrain generation.
 - **Safe dream visits:** Core persists the player's entry snapshot, isolates the visit inventory and returns the player through `/wake`. Dungeon loot enters the existing durable reward pouch. Dreams provide recovery for actual time spent, without a full Rested bonus.
 - **Menus and history:** personal status, up to 24 session history entries in pages, trigger explanations, a player-menu entry, a HUD and an administrator overview with targeted actions. Persistent personal settings control sleep prompts and sleep-debt reminders.
+
+## Hallucinations (0.33.0)
+
+The world gets strange before it gets hard, and nothing interrupts building. Calm rules for every effect: at most one per window (Tired 10 min, Exhausted 4 min, Overtired 2 min, Sleep deprivation 1 min), never the same twice in a row, none within 2 minutes after joining or waking, none in combat, and none while the player placed or broke a block, has a container open or typed (chat, command, sign, book) in the last 5 seconds. The first effect of every stage is a gentle one.
+
+| Effect (switch `hallucinations.effects.<id>`) | From | What the player notices | Counter |
+|---|---|---|---|
+| Yawning (`yawn`) | Tired | a sleepy breath (see Sounds) | - |
+| Heavy eyelids (`heavy_eyelids`) | Tired | after 15 s standing still the view dims in one or two soft pulses; from Overtired with a yawn first | move; coffee stops it |
+| Whispers (`whispers`) | Exhausted | quiet whispers 6-10 blocks to one side (see Sounds) | turn towards them; company halves them |
+| Afterimages (`afterimage`) | Exhausted | 1-3 ghost blocks (flower, torch, mushroom) at the edge of view for up to 6 s, sent to that player only through Vystorm Core's block view; only in empty air on solid ground, never with collision. When another plugin holds the player's block view, a faint smoke puff at the spot instead | look at them, walk close |
+| The Watcher (`watcher`) | Exhausted, rare | a dark figure 24-40 blocks away in a dark spot (light 7 or less); once per awake cycle while Exhausted, at most once an hour later | look at it for 2 s or walk towards it |
+| Nodding off (`nodding_off`) | Overtired | "Your eyes are heavy... move or you will nod off"; staying idle 5 s gives a one-second darkness blink. From `microsleep.min_fatigue` (80) the same warning leads to the short microsleep | move; coffee |
+| Door, shadow (`door`, `shadow`) | Exhausted | a closing door, a puff of shadow | - |
+| Off by default since 0.33.0: `footsteps`, `creeper`, `darkness`, `blindness`, `sight_loss` | Exhausted | the hard effects of 0.32.0; switch them on to keep them | - |
+
+Sounds (`sounds.<id>.key|volume|pitch` in config.yml): Minecraft's own sounds, so no resource pack is needed; every default exists on Paper 1.20.6 and 26.x. Any key works, also one of your own pack; '' is silent, an invalid key falls back to the default. None of them sounds like real danger.
+
+| Sound | Default key | Volume | Pitch | Other quiet choices |
+|---|---|---|---|---|
+| `yawn` (yawning, Heavy eyelids from Overtired, the warning of nodding off) | `minecraft:entity.fox.sleep` | 0.6 | 0.7 | `minecraft:entity.horse.breathe`, `minecraft:entity.sniffer.sniffing` |
+| `whispers` (a list, one at random, never twice in a row; category voice, 6-10 blocks to one side) | `particle.soul_escape`, `ambient.soul_sand_valley.additions`, `ambient.cave`, `ambient.warped_forest.additions` | 0.25-0.4 | 0.55-0.85 | - |
+| `second_wind` | `minecraft:block.beacon.power_select` | 0.5 | 1.4 | `minecraft:block.amethyst_block.resonate`; `minecraft:entity.warden.heartbeat` (reads like a Warden nearby) |
+| `watcher_appear` | '' (silent) | 0.3 | 0.6 | - |
+| `watcher_vanish` (played 6 blocks towards where it stood) | `minecraft:particle.soul_escape` | 0.35 | 0.5 | - |
+| `afterimage_vanish` | `minecraft:block.amethyst_block.chime` | 0.2 | 0.6 | - |
+| `nodding_off_averted` | '' (silent) | 0.4 | 1.0 | - |
+
+An own `hallucinations.custom_yawn_sound` of 0.32.0 is still used for the yawn; the old pack key `vystorm:insomnia.yawn` counts as unset.
+
+- `microsleep.unannounced: true` brings back the microsleep of 0.32.0 without a warning (it also ignores the calm rules, as in 0.32.0).
+- **Second wind** (`rewards.second_wind.enabled`): the first time a player reaches Overtired in an awake cycle, a heartbeat and 3 minutes of Speed I and Haste I, then fatigue +5. Once per awake cycle (stored with the player; a new cycle starts after resting below Tired).
+- **Calm visuals** in `/vsettings` → Sleep: a player can switch off every effect that changes what they see (heavy eyelids, afterimages, the Watcher, shadow, darkness, blindness, sight loss, the blink of nodding off). Sounds and texts stay.
+- Everything a player saw is listed in the Hallucinations tab of the fatigue menu and in `/insomnia triggers`.
+- `/insomnia admin effect <player> <effect>` shows any effect at once, whatever the switches and the calm rules say: the ids above and `second_wind`. The Watcher preview also accepts a lit spot.
+- Platforms: everything uses plain Bukkit calls or Vystorm Core's per-player block view and works on Spigot 26.x, Paper/Purpur 26.x and Paper 1.20.6.
 
 ## Feature switches (0.31.0)
 
@@ -34,6 +70,7 @@ Every feature has its own on/off switch in `config.yml`, listed with a one-line 
 - Master switch of the sleep: `sleep.enabled`. Off: beds behave as in vanilla (no sleep stages, no recovery from sleep, no dialog, no time acceleration, no naps, no new rested bonus). The Dream Realm keeps working through `/dream`. Stored fatigue is kept.
 - New in 0.31.0: `sleep.quality.enabled`, `sleep.quality.cozy.enabled`, `activity.enabled`, `hallucinations.effects.<effect>` (one per effect), `dream.world.sky_islands.enabled`, `dream.world.natural_accents.enabled`, `dream.world.natural_objects.enabled`, `dream.world.decorations.enabled`, `menu.enabled`, `admin_tools.enabled` (`/insomnia admin reload` always works), `client_hud.enabled`, `web_page.enabled`, `tutorial.enabled`.
 - New in 0.32.0: `rankings.enabled` (the rankings `sleep:nights` and `sleep:dreams` and the counting for them, see below).
+- New in 0.33.0: `hallucinations.effects.heavy_eyelids`, `.whispers`, `.afterimage`, `.watcher`, `.nodding_off`, `microsleep.unannounced` (off), `rewards.second_wind.enabled`. Off by default since 0.33.0: `hallucinations.effects.footsteps`, `.creeper`, `.darkness`, `.blindness`, `.sight_loss`.
 - Older keys keep their names and now also show in `/vadmin features`: `fatigue.exclude_creative`, `fatigue.exclude_spectator`, `sleep.cancel_vanilla_night_skip`, `sleep.wake_summary`, `sleep.dialog.day_naps`, `sleep.dialog.custom_time`, `sleep.acceleration.action_bar`, `player_menu.show_stage_to_players`, `integrations.cityclaim`, `integrations.bloodmoon`, `dream.world.dungeons_enabled`, `dream.world.ambient_light`.
 - Values that switched something off before (`activity.* : 1.0`, `cozy_per_furnishing: 0`, a hallucination weight of 0, a density of 0) keep that meaning.
 
@@ -78,12 +115,12 @@ VystormCityClaim and BloodMoon are optional. City/rental sleep bonuses use CityC
 |---|---|
 | `/insomnia [menu]` | Open the personal fatigue menu |
 | `/insomnia status` | Stages, estimated progression, stimulant forecast and sleep quality |
-| `/insomnia history [page]`, `/insomnia triggers [page]` | Read recent session history and hallucination explanations |
+| `/insomnia history [page]`, `/insomnia triggers [page]` | Read recent session history and hallucination explanations (also the History and Hallucinations tabs of the fatigue menu) |
 | `/insomnia admin overview` | Inspect online players and targeted administrator actions |
 | `/insomnia admin get <player>` | Inspect a player's values |
 | `/insomnia admin setfatigue|setdebt <player> <value>` | Set 0–100 or use signed changes such as `+10` |
 | `/insomnia admin sleep <player>` | Fully rest a player |
-| `/insomnia admin effect <player> <effect>` | Trigger a named hallucination |
+| `/insomnia admin effect <player> <effect>` | Show a named hallucination (or `second_wind`) at once, for a look |
 | `/insomnia admin spawnmob <player> <tier>` | Spawn a personal encounter |
 | `/insomnia admin reload` | Validate and reload runtime configuration and languages |
 | `/dream`, `/wake`, `/dreamloot` | Enter near a safe bed, return safely, claim one pouch entry |

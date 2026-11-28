@@ -59,6 +59,9 @@ public final class SleepDialog implements Listener {
         this.fatigue = fatigue;
     }
 
+    /** Personal "calm visuals" toggle (0.33.0): no hallucinations that change what the player sees. */
+    public static final String CALM_VISUALS = "calm_visuals";
+
     /** Settings key of the personal section ({@code /vsettings}). */
     public static String settingsKey(Plugin plugin) { return plugin.getName().toLowerCase(Locale.ROOT) + ":" + SECTION; }
 
@@ -78,7 +81,9 @@ public final class SleepDialog implements Listener {
                         api.settings().prefs().number(plugin, SleepPreferences.CUSTOM_HOUR, texts.ref("sleep_choice.settings.hour"),
                                 texts.ref("sleep_choice.settings.hour_desc"), 0, 23, 1, SleepPreferences.DEFAULT_CUSTOM_HOUR),
                         api.settings().prefs().toggle(plugin, SleepDebtReminderService.PREFERENCE,
-                                texts.ref("debt_reminder.preference"), texts.ref("debt_reminder.preference_desc"), true))));
+                                texts.ref("debt_reminder.preference"), texts.ref("debt_reminder.preference_desc"), true),
+                        api.settings().prefs().toggle(plugin, CALM_VISUALS,
+                                texts.ref("calm_visuals.preference"), texts.ref("calm_visuals.preference_desc"), false))));
     }
 
     SleepPreferences prefs(Player player) {

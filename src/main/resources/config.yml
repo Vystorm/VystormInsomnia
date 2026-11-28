@@ -1,4 +1,4 @@
-config_version: 2
+config_version: 4
 
 # Remind players that coffee and campfires do not repay sleep debt; personal opt-out in /vsettings.
 debt_reminder:
@@ -103,7 +103,12 @@ fatigue:
   # false = fatigue and sleep debt stop rising (sleeping still reduces them).
   enabled: true
   update_interval_ticks: 100
-  # Quarter of the original 0.50 / 0.35: each stage (20 points) takes about 160 minutes of normal play.
+  # How many times slower players get tired than the two rates below say (0.5-10.0). The whole pace in one value:
+  # 1.0 = the pace up to 0.32.0 (Exhausted after about 5 h 20 min of normal play), 2.5 = default (about 13 h 20 min),
+  # 3.0 = three times as long. Fatigue and sleep debt both follow it; sleep, naps and campfires recover as before.
+  slowdown: 2.5
+  # Rates per minute of normal play before the slowdown. 0.125 / 2.5 = 0.05 points a minute: each stage (20 points)
+  # takes about 6 h 40 min of normal play.
   base_per_minute: 0.125
   debt_per_minute: 0.0875
   # Fatigue pauses in these modes. Local AFK below measures input inactivity only and never sets an AFK flag.
@@ -209,16 +214,27 @@ sleep:
 stimulants:
   enabled: true
 
+# Hallucinations (0.33.0): only the tired player sees or hears them. Calm rules for all of them: at most one per
+# window (Tired 10 min, Exhausted 4 min, Overtired 2 min, Sleep deprivation 1 min), never the same twice in a row,
+# none in the first 2 minutes after joining or waking, none in combat and none while the player placed or broke a
+# block, used a container or typed in the last 5 seconds. The first effect of every stage is a soft one.
+# Players can switch the visual ones off for themselves in /vsettings (calm visuals).
 hallucinations:
   enabled: true
   check_interval_seconds: 10
+  # Chance per check and stage; the calm rules above decide on top.
+  chance_tired: 0.03
   chance_exhausted: 0.05
   chance_overmuedet: 0.18
   chance_sleep_deprivation: 0.35
   sight_loss_seconds: 4
-  custom_yawn_sound: 'vystorm:insomnia.yawn'
   weights:
     yawn: 24
+    heavy_eyelids: 20
+    whispers: 18
+    afterimage: 14
+    watcher: 6
+    nodding_off: 10
     footsteps: 18
     creeper: 12
     door: 10
@@ -226,27 +242,45 @@ hallucinations:
     blindness: 8
     shadow: 10
     sight_loss: 6
-  # Single effects (0.31.0 switches). false = the effect never comes, whatever its weight; weight 0 keeps its meaning.
-  # /insomnia admin effect still shows any effect for testing.
+  # Single effects. false = the effect never comes, whatever its weight; weight 0 keeps its meaning.
+  # /insomnia admin effect <player> <effect> shows any effect at once for a look, whatever the switches say.
   effects:
+    # Tired 20+: a yawn only the player hears.
     yawn: true
-    footsteps: true
-    creeper: true
+    # Tired 20+: standing still 15 s, the view dims in one or two soft pulses; moving clears it, coffee stops it.
+    heavy_eyelids: true
+    # Exhausted 40+: quiet whispers from one side; turning towards them stops them, company halves them.
+    whispers: true
+    # Exhausted 40+: one to three ghost blocks (a flower, a torch) at the edge of view, gone when looked at.
+    afterimage: true
+    # Exhausted 40+, rare: a dark figure 24-40 blocks away in the dark; gone when looked at or approached.
+    # Once per awake cycle at Exhausted, at most once an hour from Overtired.
+    watcher: true
+    # Overtired 60+: "Your eyes are heavy..." and a one-second blink if the player stays idle. At 80+ the
+    # microsleep below uses the same warning first.
+    nodding_off: true
     door: true
-    darkness: true
-    blindness: true
     shadow: true
-    sight_loss: true
+    # The hard effects of 0.32.0, off since 0.33.0 (they stay for one more version):
+    footsteps: false
+    creeper: false
+    darkness: false
+    blindness: false
+    sight_loss: false
 
 microsleep:
   # One-time grace after interrupted microsleep; normal relogging does not renew it (0..300).
   recovery_grace_seconds: 30
+  # Nodding off at min_fatigue and above: a warning first ("move or you will nod off"); moving within 5 s shakes it
+  # off, staying idle ends in a short blink-out. Never while busy or in combat.
   enabled: true
+  # true = the microsleep of 0.32.0 without a warning.
+  unannounced: false
   min_fatigue: 80.0
   check_interval_seconds: 10
   chance_per_check: 0.08
   duration_min_seconds: 1
-  duration_max_seconds: 4
+  duration_max_seconds: 2
   cooldown_seconds: 120
 
 insomnia_mobs:
@@ -263,6 +297,51 @@ insomnia_mobs:
   shards_per_window: 3
   shard_window_seconds: 900
   shard_diminishing_after: 1
+
+# Sounds of the hallucinations (0.33.0): Minecraft's own sounds, no resource pack needed. Any sound key works, also one
+# of your own pack; '' = silent. Nothing here sounds like real danger. Volume 0-2, pitch 0.5-2.
+# Other quiet choices: yawn 'minecraft:entity.horse.breathe' or 'minecraft:entity.sniffer.sniffing';
+# second_wind 'minecraft:entity.warden.heartbeat' (reads like a Warden nearby) or 'minecraft:block.amethyst_block.resonate'.
+sounds:
+  # Yawning, Heavy eyelids from Overtired, and the warning of nodding off.
+  yawn:
+    key: 'minecraft:entity.fox.sleep'
+    volume: 0.6
+    pitch: 0.7
+  # Whispers: one of these at random (never the same twice), quiet, low pitch, 6-10 blocks to one side, as "voice".
+  whispers:
+    - 'minecraft:particle.soul_escape'
+    - 'minecraft:ambient.soul_sand_valley.additions'
+    - 'minecraft:ambient.cave'
+    - 'minecraft:ambient.warped_forest.additions'
+  second_wind:
+    key: 'minecraft:block.beacon.power_select'
+    volume: 0.5
+    pitch: 1.4
+  # The Watcher appears in silence and leaves with a faint sigh.
+  watcher_appear:
+    key: ''
+    volume: 0.3
+    pitch: 0.6
+  watcher_vanish:
+    key: 'minecraft:particle.soul_escape'
+    volume: 0.35
+    pitch: 0.5
+  afterimage_vanish:
+    key: 'minecraft:block.amethyst_block.chime'
+    volume: 0.2
+    pitch: 0.6
+  nodding_off_averted:
+    key: ''
+    volume: 0.4
+    pitch: 1.0
+
+# Staying awake pays a little (0.33.0), sleeping well pays more (the rested bonus below).
+rewards:
+  second_wind:
+    # The first time a player reaches Overtired (60) in an awake cycle: a heartbeat and 3 minutes of Speed and Haste,
+    # then fatigue +5. Once per awake cycle (a new cycle starts after sleeping below Tired).
+    enabled: true
 
 rested:
   enabled: true

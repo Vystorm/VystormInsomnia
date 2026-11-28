@@ -100,7 +100,8 @@ public final class InsomniaMenu {
         // never saved over a config.yml with a YAML error (Core's ConfigSettings.of(plugin) would write getConfig() over it)
         return ConfigSettings.of(plugin::getConfig, () -> at.vystorm.insomnia.config.YamlCheck.saveConfig(plugin))
                 .toggle("fatigue.enabled", ref.apply("setting.fatigue.enabled.label"), ref.apply("setting.fatigue.enabled.desc"))
-                .decimal("fatigue.base_per_minute", ref.apply("setting.fatigue.base_per_minute.label"), ref.apply("setting.fatigue.base_per_minute.desc"), 0.0D, 1.0D, 0.005D)
+                .decimal("fatigue.slowdown", ref.apply("setting.fatigue.slowdown.label"), ref.apply("setting.fatigue.slowdown.desc"), 0.5D, 10.0D, 0.5D)
+                .decimal("fatigue.base_per_minute",ref.apply("setting.fatigue.base_per_minute.label"), ref.apply("setting.fatigue.base_per_minute.desc"), 0.0D, 1.0D, 0.005D)
                 .decimal("fatigue.debt_per_minute", ref.apply("setting.fatigue.debt_per_minute.label"), ref.apply("setting.fatigue.debt_per_minute.desc"), 0.0D, 1.0D, 0.0025D)
                 .decimal("sleep.fatigue_recovery_per_second", ref.apply("setting.sleep.fatigue_recovery_per_second.label"), ref.apply("setting.sleep.fatigue_recovery_per_second.desc"), 0.0D, 5.0D, 0.1D)
                 .decimal("sleep.debt_recovery_per_second", ref.apply("setting.sleep.debt_recovery_per_second.label"), ref.apply("setting.sleep.debt_recovery_per_second.desc"), 0.0D, 5.0D, 0.1D)
@@ -161,6 +162,8 @@ public final class InsomniaMenu {
 
         List<DialogButton> buttons = new ArrayList<>();
         buttons.add(new DialogButton(texts.component(player, "dialog.refresh"), (p, r) -> open(p)));
+        buttons.add(new DialogButton(texts.component(player, "panel.tab-history"), (p, r) -> openHistory(p, false)));
+        buttons.add(new DialogButton(texts.component(player, "panel.tab-triggers"), (p, r) -> openHistory(p, true)));
         var coreLang = api.lang().core();
         if (player.hasPermission(ADMIN)) buttons.add(new DialogButton(coreLang.translatable("menu.settings-button"), (p, r) -> {
             if (!api.settings().openSection(p, settingsKey(plugin))) coreLang.send(p, "common.settings-unavailable");
@@ -174,6 +177,25 @@ public final class InsomniaMenu {
         api.dialogs().open(plugin, player, new DialogRequest(texts.component(player, "dialog.title"),
                 lines.stream().map(line -> (DialogBody) DialogBody.plainMessage(line, 300)).toList(), List.of(), buttons,
                 p -> p.isOnline() && p.hasPermission("insomnia.use"), () -> {}, texts.text(player, "dialog.close"), 2));
+    }
+
+    /**
+     * History ({@code triggers} false) or hallucinations as a dialog for players without a screen (0.33.0): the same
+     * lines as the panel's tabs, with a button back to the status.
+     */
+    public void openHistory(Player player, boolean triggers) {
+        if (!player.hasPermission("insomnia.use")) { player.sendMessage(texts.chat(player, "no_permission")); return; }
+        if (!fatigue.ready(player.getUniqueId())) { player.sendMessage(texts.chat(player, "data_loading")); return; }
+        List<String> entries = FatiguePanel.historyLines(texts, player, fatigue.recentHistory(player.getUniqueId()), triggers, System.currentTimeMillis());
+        List<DialogBody> body = new ArrayList<>();
+        if (entries.isEmpty()) body.add(DialogBody.plainMessage(Component.text(texts.plain(player, triggers ? "history.no_triggers" : "history.empty"), NamedTextColor.GRAY), 300));
+        for (String line : entries) body.add(DialogBody.plainMessage(Component.text(line), 300));
+        body.add(DialogBody.plainMessage(Component.text(texts.plain(player, "history.memory_only"), NamedTextColor.DARK_GRAY), 300));
+        List<DialogButton> buttons = List.of(
+                new DialogButton(texts.component(player, triggers ? "panel.tab-history" : "panel.tab-triggers"), (p, r) -> openHistory(p, !triggers)),
+                new DialogButton(texts.component(player, "panel.tab-status"), (p, r) -> open(p)));
+        api.dialogs().open(plugin, player, new DialogRequest(texts.component(player, triggers ? "panel.tab-triggers" : "panel.tab-history"),
+                body, List.of(), buttons, p -> p.isOnline() && p.hasPermission("insomnia.use"), () -> {}, texts.text(player, "dialog.close"), 2));
     }
 
     private static NamedTextColor stageColor(InsomniaStage stage) {

@@ -40,7 +40,7 @@ class MessagesTest {
         org.bukkit.plugin.Plugin plugin = org.mockito.Mockito.mock(org.bukkit.plugin.Plugin.class);
         java.util.List<String> keys = new java.util.ArrayList<>();
         InsomniaMenu.settings(plugin, key -> { keys.add(key); return key; });
-        assertEquals(64, keys.size());
+        assertEquals(66, keys.size()); // 0.33.0: fatigue.slowdown
         YamlConfiguration de = bundled("de");
         YamlConfiguration en = bundled("en");
         for (String key : keys) {

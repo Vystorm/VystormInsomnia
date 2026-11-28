@@ -53,6 +53,13 @@ public final class Messages {
         return lang.plain(viewer, "hint." + key);
     }
 
+    /** Readable name of a hallucination id ({@code effect.<id>}, 0.33.0); unknown ids stay as they are. */
+    public String effectName(CommandSender viewer, String id) {
+        String key = "effect." + id;
+        String name = lang.plain(viewer, key);
+        return name == null || name.isBlank() || name.equals(key) ? id : name;
+    }
+
     /** Remaining rested bonus ({@code minutes <= 0} = none). */
     public String restedLeft(CommandSender viewer, long minutes) {
         return minutes <= 0 ? lang.plain(viewer, "rested_left.none") : lang.plain(viewer, "rested_left.minutes", "minutes", minutes);

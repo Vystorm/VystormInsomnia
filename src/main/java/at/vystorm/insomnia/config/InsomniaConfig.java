@@ -35,9 +35,22 @@ public final class InsomniaConfig {
         reload();
     }
 
-    /** Version 2 slows fatigue and sleep debt to a quarter, so every stage lasts four times as long. */
-    public static final int CONFIG_VERSION = 2;
+    /**
+     * Version 2 slows fatigue and sleep debt to a quarter, so every stage lasts four times as long. Version 3 (0.33.0)
+     * adds {@code fatigue.slowdown}: 2.5 where the rates were still the defaults, 1.0 (pace unchanged) where an admin
+     * had changed them; the file before is kept as {@link #PACE_BACKUP}.
+     */
+    public static final int CONFIG_VERSION = 4;
+    /** The version that brought {@code fatigue.slowdown}. */
+    static final int PACE_VERSION = 3;
     static final double SLOWDOWN = 4.0;
+    static final double OLD_BASE_PER_MINUTE = 0.125;
+    static final double OLD_DEBT_PER_MINUTE = 0.0875;
+    /** Default of {@code fatigue.slowdown}: players get tired 2.5 times slower than with 0.32.0. */
+    public static final double DEFAULT_SLOWDOWN = 2.5;
+    public static final double MIN_SLOWDOWN = 0.5;
+    public static final double MAX_SLOWDOWN = 10.0;
+    static final String PACE_BACKUP = "config.yml.before-0.33.0";
 
     /**
      * Loads all files strictly (YAML syntax errors fail), validates them and only then makes them active.
@@ -49,7 +62,10 @@ public final class InsomniaConfig {
         YamlConfiguration candidate = strictLoad(file);
         YamlConfiguration defaults = bundledDefaults();
         if (defaults != null) candidate.setDefaults(defaults);
-        boolean migrated = migrate(candidate);
+        int fileVersion = candidate.getInt("config_version", 1);
+        boolean paceUpgrade = file.isFile() && fileVersion < CONFIG_VERSION;
+        List<String> keptOn = new ArrayList<>();
+        boolean migrated = migrate(candidate, keptOn);
         YamlConfiguration newStimulants = strictLoad(new File(plugin.getDataFolder(), "stimulants.yml"));
         YamlConfiguration newMobs = strictLoad(new File(plugin.getDataFolder(), "mobs.yml"));
 
@@ -60,8 +76,11 @@ public final class InsomniaConfig {
 
         if (migrated) {
             try {
+                if (paceUpgrade) backupBeforePace(file);
                 candidate.save(file);
                 DebugMessages.mid("[VystormInsomnia/InsomniaConfig] configuration updated to version " + CONFIG_VERSION + ".");
+                if (paceUpgrade && fileVersion < PACE_VERSION) plugin.getLogger().info(paceUpgradeLine(candidate.getDouble("fatigue.slowdown", DEFAULT_SLOWDOWN)));
+                if (paceUpgrade && fileVersion < 4) plugin.getLogger().info(effectsUpgradeLine(keptOn));
             } catch (IOException failure) {
                 DebugMessages.high("[VystormInsomnia/InsomniaConfig] Could not save the migrated configuration: " + failure.getMessage());
             }
@@ -99,7 +118,13 @@ public final class InsomniaConfig {
     }
 
     /** Rescales stored rates once; returns true when the configuration was changed. */
-    static boolean migrate(ConfigurationSection config) {
+    static boolean migrate(ConfigurationSection config) { return migrate(config, new ArrayList<>()); }
+
+    /**
+     * The one-time updates by {@code config_version}; {@code keptOn} receives the hard effects (version 4) that stay on
+     * because the admin had given them an own weight.
+     */
+    static boolean migrate(ConfigurationSection config, List<String> keptOn) {
         boolean changed = false;
         for (var entry : java.util.Map.<String, Object>of(
                 "debt_reminder.enabled", true, "debt_reminder.threshold", 50.0,
@@ -109,12 +134,91 @@ public final class InsomniaConfig {
                 changed = true;
             }
         }
-        if (config.getInt("config_version", 1) >= CONFIG_VERSION) return changed;
-        for (String key : List.of("fatigue.base_per_minute", "fatigue.debt_per_minute")) {
-            if (config.isSet(key)) config.set(key, config.getDouble(key) / SLOWDOWN);
+        int version = config.getInt("config_version", 1);
+        if (version >= CONFIG_VERSION) return changed;
+        if (version < 2) {
+            for (String key : List.of("fatigue.base_per_minute", "fatigue.debt_per_minute")) {
+                if (config.isSet(key)) config.set(key, config.getDouble(key) / SLOWDOWN);
+            }
         }
+        if (!config.contains("fatigue.slowdown", true)) {
+            // once (config_version is the marker): the new pace only where nobody tuned the rates
+            config.set("fatigue.slowdown", ratesAreOldDefaults(config) ? DEFAULT_SLOWDOWN : 1.0);
+        }
+        if (version < 4) calmEffects(config, keptOn);
         config.set("config_version", CONFIG_VERSION);
         return true;
+    }
+
+    /**
+     * Version 4 (0.33.0, the calm effects): the hard effects of 0.32.0 (blindness, darkness, sight loss, creeper hiss,
+     * zombie steps) are switched off, unless the admin gave one an own weight (then the switch stays as it was); a
+     * switch the admin had turned off stays off anyway. The microsleep gets its warning ({@code microsleep.unannounced:
+     * false}) and lasts at most two seconds where it still had the old four. The new effects and Second wind are
+     * written as switched on.
+     */
+    static void calmEffects(ConfigurationSection config, List<String> keptOn) {
+        for (at.vystorm.insomnia.service.Effect effect : at.vystorm.insomnia.service.Effect.HARD) {
+            String weight = "hallucinations.weights." + effect.id();
+            boolean ownWeight = config.isSet(weight) && config.get(weight) instanceof Number number
+                    && number.intValue() != effect.defaultWeight();
+            String path = "hallucinations.effects." + effect.id();
+            boolean on = !config.isSet(path) || !(config.get(path) instanceof Boolean b) || b;
+            if (ownWeight && on) { keptOn.add(effect.id()); continue; }
+            config.set(path, false);
+        }
+        for (at.vystorm.insomnia.service.Effect effect : at.vystorm.insomnia.service.Effect.values()) {
+            if (effect.legacy()) continue;
+            if (!config.isSet("hallucinations.effects." + effect.id())) config.set("hallucinations.effects." + effect.id(), true);
+            if (!config.isSet("hallucinations.weights." + effect.id())) config.set("hallucinations.weights." + effect.id(), effect.defaultWeight());
+        }
+        if (!config.isSet("hallucinations.chance_tired")) config.set("hallucinations.chance_tired", 0.03);
+        if (!config.isSet("microsleep.unannounced")) config.set("microsleep.unannounced", false);
+        if (!config.isSet("microsleep.duration_max_seconds") || (config.get("microsleep.duration_max_seconds") instanceof Number n && n.intValue() == 4)) {
+            config.set("microsleep.duration_max_seconds", 2);
+            if (config.isSet("microsleep.duration_min_seconds") && config.getInt("microsleep.duration_min_seconds") > 2)
+                config.set("microsleep.duration_min_seconds", 2);
+        }
+        if (!config.isSet("rewards.second_wind.enabled")) config.set("rewards.second_wind.enabled", true);
+    }
+
+    static String effectsUpgradeLine(List<String> keptOn) {
+        String line = "Hallucinations: the hard effects of 0.32.0 (blindness, darkness, sight loss, creeper hiss, zombie steps)"
+                + " are now off and the microsleep warns first. Switch them back on under hallucinations.effects and with"
+                + " microsleep.unannounced: true.";
+        if (!keptOn.isEmpty()) line += " Kept on because you gave them an own weight: " + String.join(", ", keptOn) + ".";
+        return line + " The previous config.yml is in " + PACE_BACKUP + ".";
+    }
+
+    /** True when base and debt rate are unset or still hold the 0.32.0 defaults (0.125 and 0.0875). */
+    static boolean ratesAreOldDefaults(ConfigurationSection config) {
+        return holdsOrUnset(config, "fatigue.base_per_minute", OLD_BASE_PER_MINUTE)
+                && holdsOrUnset(config, "fatigue.debt_per_minute", OLD_DEBT_PER_MINUTE);
+    }
+
+    private static boolean holdsOrUnset(ConfigurationSection config, String key, double old) {
+        if (!config.contains(key, true)) return true;
+        return config.get(key) instanceof Number number && Math.abs(number.doubleValue() - old) < 1e-9;
+    }
+
+    static String paceUpgradeLine(double slowdown) {
+        return slowdown == DEFAULT_SLOWDOWN
+                ? "Fatigue pace: fatigue.slowdown is now " + DEFAULT_SLOWDOWN + ", players get tired 2.5 times slower than"
+                        + " before. Set it to 1.0 for the old pace. The previous config.yml is in " + PACE_BACKUP + "."
+                : "Fatigue pace: your own fatigue rates stay as they are (fatigue.slowdown: " + slowdown + "). Set it to "
+                        + DEFAULT_SLOWDOWN + " for the new default pace. The previous config.yml is in " + PACE_BACKUP + ".";
+    }
+
+    private static void backupBeforePace(File file) throws IOException {
+        java.nio.file.Path backup = file.toPath().resolveSibling(PACE_BACKUP);
+        if (!java.nio.file.Files.exists(backup))
+            java.nio.file.Files.copy(file.toPath(), backup, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
+    }
+
+    /** Fatigue or debt per minute after {@code fatigue.slowdown}: {@code raw / slowdown}, slowdown kept in its range. */
+    public static double paced(double raw, double slowdown) {
+        double factor = Double.isFinite(slowdown) ? Math.max(MIN_SLOWDOWN, Math.min(MAX_SLOWDOWN, slowdown)) : 1.0;
+        return raw / factor;
     }
 
     private void ensureResource(String name) {
@@ -142,6 +246,9 @@ public final class InsomniaConfig {
         atLeast(errors, config, "fatigue.update_interval_ticks", 20);
         atLeast(errors, config, "fatigue.base_per_minute", 0);
         atLeast(errors, config, "fatigue.debt_per_minute", 0);
+        if (config.isSet("fatigue.slowdown") && (!isNumber(config, "fatigue.slowdown")
+                || config.getDouble("fatigue.slowdown") < MIN_SLOWDOWN || config.getDouble("fatigue.slowdown") > MAX_SLOWDOWN))
+            errors.add("fatigue.slowdown must be a number between " + format(MIN_SLOWDOWN) + " and " + format(MAX_SLOWDOWN));
         if (config.isSet("fatigue.pause-afk.threshold_seconds")
                 && (!isNumber(config, "fatigue.pause-afk.threshold_seconds") || config.getDouble("fatigue.pause-afk.threshold_seconds") < 60)) {
             errors.add("fatigue.pause-afk.threshold_seconds must be a number >= 60");
@@ -167,7 +274,7 @@ public final class InsomniaConfig {
         if (config.getInt("insomnia_mobs.max_spawn_distance") < config.getInt("insomnia_mobs.min_spawn_distance")) {
             errors.add("insomnia_mobs.max_spawn_distance must be >= min_spawn_distance");
         }
-        for (String key : List.of("hallucinations.chance_exhausted", "hallucinations.chance_overmuedet",
+        for (String key : List.of("hallucinations.chance_tired", "hallucinations.chance_exhausted", "hallucinations.chance_overmuedet",
                 "hallucinations.chance_sleep_deprivation", "microsleep.chance_per_check",
                 "insomnia_mobs.base_spawn_chance", "rested.hunger_reduction")) {
             probability(errors, config, key);
@@ -276,8 +383,12 @@ public final class InsomniaConfig {
     public double debtReminderThreshold() { return main.getDouble("debt_reminder.threshold", 50.0); }
     public long debtReminderIntervalMillis() { return (long) (main.getDouble("debt_reminder.interval_minutes", 15) * 60_000L); }
     public long fatigueUpdateIntervalTicks() { return main.getLong("fatigue.update_interval_ticks", 100L); }
-    public double baseFatiguePerMinute() { return main.getDouble("fatigue.base_per_minute", 0.125); }
-    public double debtPerMinute() { return main.getDouble("fatigue.debt_per_minute", 0.0875); }
+    /** {@code fatigue.slowdown}: how many times slower than the plain rates players get tired (1.0 = 0.32.0 pace). */
+    public double slowdown() { return main.getDouble("fatigue.slowdown", DEFAULT_SLOWDOWN); }
+    /** Fatigue per minute of normal play: {@code fatigue.base_per_minute} divided by {@link #slowdown()}. */
+    public double baseFatiguePerMinute() { return paced(main.getDouble("fatigue.base_per_minute", 0.125), slowdown()); }
+    /** Sleep debt per minute: {@code fatigue.debt_per_minute} divided by {@link #slowdown()}. */
+    public double debtPerMinute() { return paced(main.getDouble("fatigue.debt_per_minute", 0.0875), slowdown()); }
     public boolean excludeCreative() { return main.getBoolean("fatigue.exclude_creative", true); }
     public boolean excludeSpectator() { return main.getBoolean("fatigue.exclude_spectator", true); }
     public boolean localAfkPauseEnabled() { return main.getBoolean("fatigue.pause-afk.enabled", false); }
@@ -354,12 +465,52 @@ public final class InsomniaConfig {
     public long hallucinationCheckMillis() { return main.getLong("hallucinations.check_interval_seconds", 10L) * 1000L; }
     public double hallucinationChance(String key, double fallback) { return main.getDouble("hallucinations." + key, fallback); }
     /** {@code hallucinations.effects.<effect>} (0.31.0): false = the effect never comes, whatever its weight. */
-    public boolean hallucinationEffectEnabled(String key) { return main.getBoolean("hallucinations.effects." + key, true); }
+    public boolean hallucinationEffectEnabled(String key) {
+        boolean shipped = at.vystorm.insomnia.service.Effect.of(key).map(at.vystorm.insomnia.service.Effect::defaultOn).orElse(true);
+        return main.getBoolean("hallucinations.effects." + key, shipped);
+    }
+    /**
+     * {@code sounds.<id>.key|volume|pitch} (0.33.0): Minecraft's own sounds by default ({@link at.vystorm.insomnia.service.SoundCues#DEFAULTS});
+     * '' is silent, an invalid key falls back to the default. The yawn still honours an own
+     * {@code hallucinations.custom_yawn_sound} of 0.32.0 (the old pack key {@code vystorm:insomnia.yawn} counts as unset).
+     */
+    public at.vystorm.insomnia.service.SoundCues.Cue cue(String id) {
+        var def = at.vystorm.insomnia.service.SoundCues.DEFAULTS.get(id);
+        if (def == null) return null;
+        String base = "sounds." + id + ".";
+        String raw = main.getString(base + "key", null);
+        if (raw == null && id.equals("yawn")) {
+            String legacy = main.getString("hallucinations.custom_yawn_sound", null);
+            if (legacy != null && !legacy.isBlank() && !legacy.equals(OLD_YAWN_KEY)) raw = legacy;
+        }
+        String key = at.vystorm.insomnia.service.SoundCues.clean(raw == null ? def.key() : raw, def.key());
+        float volume = (float) Math.max(0.0, Math.min(2.0, main.getDouble(base + "volume", def.volume())));
+        float pitch = (float) Math.max(0.5, Math.min(2.0, main.getDouble(base + "pitch", def.pitch())));
+        return new at.vystorm.insomnia.service.SoundCues.Cue(key, volume, pitch);
+    }
+
+    /** The pack key of the yawn up to 0.32.0; no pack the plugin ships has it, so it was silent. */
+    static final String OLD_YAWN_KEY = "vystorm:insomnia.yawn";
+
+    /** {@code sounds.whispers} (0.33.0): the pool of whisper sounds; empty or unset = the vanilla default pool. */
+    public List<String> whisperSounds() {
+        List<String> out = new ArrayList<>();
+        for (String raw : main.getStringList("sounds.whispers")) {
+            String key = at.vystorm.insomnia.service.SoundCues.clean(raw, "");
+            if (!key.isEmpty() && !out.contains(key)) out.add(key);
+        }
+        return out.isEmpty() ? at.vystorm.insomnia.service.SoundCues.WHISPERS : out;
+    }
+    /** {@code microsleep.unannounced} (0.33.0, default false): true = the microsleep of 0.32.0 without a warning. */
+    public boolean microsleepUnannounced() { return main.getBoolean("microsleep.unannounced", false); }
+    /** {@code rewards.second_wind.enabled} (0.33.0): the Second wind at the first Overtired of an awake cycle. */
+    public boolean secondWindEnabled() { return main.getBoolean("rewards.second_wind.enabled", true); }
     public int hallucinationWeight(String key, int fallback) {
         return hallucinationEffectEnabled(key) ? main.getInt("hallucinations.weights." + key, fallback) : 0;
     }
     public long sightLossTicks() { return main.getLong("hallucinations.sight_loss_seconds", 4L) * 20L; }
-    public String yawnSound() { return main.getString("hallucinations.custom_yawn_sound", "vystorm:insomnia.yawn"); }
+    /** The yawn's key ({@link #cue} "yawn"). */
+    public String yawnSound() { return cue("yawn").key(); }
 
     public boolean microsleepEnabled() { return main.getBoolean("microsleep.enabled", true); }
     public double microsleepMinFatigue() { return main.getDouble("microsleep.min_fatigue", 80.0); }

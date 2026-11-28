@@ -24,6 +24,7 @@ final class InsomniaConfigEditor {
             label("debt_reminder.enabled"),
             range("debt_reminder.threshold", 1.0, 100.0, 1.0),
             range("debt_reminder.interval_minutes", 1, 1440, 1),
+            range("fatigue.slowdown", 0.5, 10.0, 0.5),
             range("fatigue.base_per_minute", 0.0, 1.0, 0.0025),
             range("fatigue.debt_per_minute", 0.0, 1.0, 0.0025),
             range("sleep.fatigue_recovery_per_second", 0.0, 5.0, 0.05),
@@ -40,6 +41,7 @@ final class InsomniaConfigEditor {
             label("sleep.wake_summary"),
             label("stimulants.enabled"),
             label("hallucinations.enabled"),
+            range("hallucinations.chance_tired", 0.0, 1.0, 0.001),
             range("hallucinations.chance_exhausted", 0.0, 1.0, 0.001),
             range("hallucinations.chance_overmuedet", 0.0, 1.0, 0.001),
             range("hallucinations.chance_sleep_deprivation", 0.0, 1.0, 0.001),
@@ -85,10 +87,12 @@ final class InsomniaConfigEditor {
             label("web_page.enabled"),
             label("tutorial.enabled"),
             // 0.32.0
-            label("rankings.enabled"));
+            label("rankings.enabled"),
+            // 0.33.0
+            label("rewards.second_wind.enabled"));
 
-    /** The eight single hallucination effects, each a switch under {@code hallucinations.effects} (0.31.0). */
-    static final List<String> EFFECTS = List.of("yawn", "footsteps", "creeper", "door", "darkness", "blindness", "shadow", "sight_loss");
+    /** The single hallucination effects, each a switch under {@code hallucinations.effects} (0.31.0, five new in 0.33.0). */
+    static final List<String> EFFECTS = at.vystorm.insomnia.service.Effect.ids();
 
     /**
      * Booleans whose name does not end in {@code enabled}: declared as feature switches so {@code /vadmin features}
@@ -98,7 +102,7 @@ final class InsomniaConfigEditor {
             "fatigue.exclude_creative", "fatigue.exclude_spectator", "sleep.cancel_vanilla_night_skip", "sleep.wake_summary",
             "sleep.dialog.day_naps", "sleep.dialog.custom_time", "sleep.acceleration.action_bar",
             "player_menu.show_stage_to_players", "integrations.cityclaim", "integrations.bloodmoon",
-            "dream.world.dungeons_enabled", "dream.world.ambient_light"),
+            "dream.world.dungeons_enabled", "dream.world.ambient_light", "microsleep.unannounced"),
             EFFECTS.stream().map(effect -> "hallucinations.effects." + effect)).toList();
 
     /** Switches read only at startup. */

@@ -60,6 +60,10 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
     private RestedBonusService rested;
     private CampfireRestService campfire;
     private SleepDebtReminderService debtReminders;
+    /** 0.33.0 effects: the shared calm rules, the Watcher, Afterimages and Second wind. */
+    private at.vystorm.insomnia.service.EffectBudget effectBudget;
+    private at.vystorm.insomnia.service.WatcherService watchers;
+    private at.vystorm.insomnia.service.SecondWindService secondWind;
     private CityClaimIntegration city;
     private BloodMoonIntegration bloodMoon;
     /** The single master runtime timer (AGENTS.md); closed on disable. */
@@ -131,6 +135,25 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
             visibility = new VisibilityLocks(this);
             hallucinations = new HallucinationService(this, config, core, fatigue, sleep, visibility);
             microsleep = new MicrosleepService(this, config, core, fatigue, sleep, activity, visibility);
+            effectBudget = new at.vystorm.insomnia.service.EffectBudget();
+            java.util.function.Predicate<Player> calmVisuals =
+                    player -> api.settings().prefs().bool(this, player, at.vystorm.insomnia.sleep.SleepDialog.CALM_VISUALS, false);
+            java.util.function.Predicate<java.util.UUID> away = id -> dreams.inDream(id) || dreams.napping(id) || microsleep.isActive(id);
+            watchers = new at.vystorm.insomnia.service.WatcherService(this, core);
+            secondWind = new at.vystorm.insomnia.service.SecondWindService(config, fatigue, away);
+            microsleep.connect(effectBudget, calmVisuals);
+            microsleep.awayWhen(id -> dreams.inDream(id) || dreams.napping(id));
+            secondWind.waitWhile(id -> {
+                var verdict = effectBudget.verdict(id, System.currentTimeMillis(), at.vystorm.insomnia.api.InsomniaStage.SLEEP_DEPRIVATION,
+                        effectBudget.containerOpen(id), activity.inCombat(id, System.currentTimeMillis()));
+                return verdict == at.vystorm.insomnia.service.EffectRules.Verdict.CALM || verdict == at.vystorm.insomnia.service.EffectRules.Verdict.BUSY
+                        || verdict == at.vystorm.insomnia.service.EffectRules.Verdict.COMBAT;
+            });
+            watchers.cues(config::cue);
+            var afterimages = new at.vystorm.insomnia.service.AfterimageService(this, core);
+            afterimages.cues(config::cue);
+            hallucinations.connect(activity, effectBudget, afterimages, watchers,
+                    microsleep, secondWind, calmVisuals, away);
             campfire = new CampfireRestService(config, fatigue, sleep, activity, api.compat().platform());
             campfire.busyWhen(microsleep::isActive);
             debtReminders = new SleepDebtReminderService(config, fatigue,
@@ -138,15 +161,18 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
                     id -> dreams.inDream(id) || dreams.napping(id) || microsleep.isActive(id));
 
             mobs.cleanupOrphans();
+            watchers.cleanupOrphans();
             for (Player player : getServer().getOnlinePlayers()) {
                 microsleep.restoreAfterCrash(player);
                 fatigue.load(player, System.currentTimeMillis());
                 activity.join(player);
+                effectBudget.calm(player.getUniqueId(), System.currentTimeMillis());
             }
 
             GameplayListener gameplay = new GameplayListener(
                     this, api, config, fatigue, activity, sleep, stimulants, hallucinations, microsleep, mobs, rested, visibility);
             getServer().getPluginManager().registerEvents(gameplay, this);
+            gameplay.effects(effectBudget, watchers);
             gameplay.handleBlockEvents(api.priority().stages());
             gameplay.handleSharedEvents(api.priority().stages());
             getServer().getPluginManager().registerEvents(dreams, this);
@@ -285,6 +311,7 @@ public final class VystormInsomniaPlugin extends JavaPlugin {
         tickGuard.run("debt-reminders", now, () -> debtReminders.tick(now));
         tickGuard.run("hallucinations", now, () -> hallucinations.tick(now));
         tickGuard.run("microsleep", now, () -> microsleep.tick(now));
+        if (secondWind != null) tickGuard.run("second-wind", now, () -> secondWind.tick(now));
         tickGuard.run("mobs", now, () -> mobs.tick(now));
         if (hud != null) tickGuard.run("hud", now, hud::tick);
         if (web != null) tickGuard.run("web", now, () -> web.tick(now));

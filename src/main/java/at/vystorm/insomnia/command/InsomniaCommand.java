@@ -119,7 +119,9 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
                     catch (IllegalArgumentException ignored) { }
                     String triggerFatigue = parts.length > 3 ? parts[3].replace("fatigue=", "") : "?";
                     String triggerDebt = parts.length > 4 ? parts[4].replace("debt=", "") : "?";
-                    event = text(sender, "history.hallucination", "effect", parts.length > 1 ? parts[1] : "?",
+                    String effect = parts.length > 1 ? parts[1] : "?";
+                    if (config.messages() != null && parts.length > 1) effect = config.messages().effectName(sender, effect);
+                    event = text(sender, "history.hallucination", "effect", effect,
                             "stage", stage, "fatigue", triggerFatigue, "debt", triggerDebt);
                 } else {
                     String suffix = marker.startsWith("stimulant:") ? marker.substring("stimulant:".length()) : "";
@@ -214,8 +216,12 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
                 sender.sendMessage(text(sender, "admin.rested", "player", target.getName()));
             }
             case "effect" -> {
-                if (args.length < 4 || !hallucinations.force(target, args[3])) sender.sendMessage(text(sender, "admin.effect_unknown", "effects", hallucinations.effects()));
-                else sender.sendMessage(text(sender, "admin.effect_done"));
+                var forced = args.length < 4 ? HallucinationService.Forced.UNKNOWN : hallucinations.force(target, args[3]);
+                sender.sendMessage(switch (forced) {
+                    case DONE -> text(sender, "admin.effect_done");
+                    case REFUSED -> text(sender, "admin.effect_refused");
+                    case UNKNOWN -> text(sender, "admin.effect_unknown", "effects", String.join(", ", hallucinations.effects()));
+                });
             }
             case "spawnmob" -> {
                 Integer tier = integer(args, 3);
