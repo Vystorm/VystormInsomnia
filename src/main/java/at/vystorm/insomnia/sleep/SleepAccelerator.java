@@ -41,12 +41,16 @@ import java.util.UUID;
  * sleeps. Server thread only.
  */
 public final class SleepAccelerator implements Listener {
+    private final Plugin plugin;
     private final InsomniaConfig config;
     private final Messages texts;
     private final Vystorm.vystorm_core.API api;
     private final TaskGroup tasks;
     private final Map<UUID, Sleeper> sleepers = new HashMap<>();
     private final Map<UUID, Run> runs = new HashMap<>();
+
+    private java.util.function.Predicate<UUID> waitingForRest = id -> false;
+    public void waitingForRest(java.util.function.Predicate<UUID> waiting) { waitingForRest = waiting; }
 
     private static final class Sleeper {
         final UUID world;
@@ -60,9 +64,11 @@ public final class SleepAccelerator implements Listener {
         BukkitTask task;
         long lastTime;
         int ticks;
+        double announcedSpeed;
     }
 
     public SleepAccelerator(Plugin plugin, Vystorm.vystorm_core.API api, InsomniaConfig config, Messages texts) {
+        this.plugin = plugin;
         this.api = api;
         this.config = config;
         this.texts = texts;
@@ -80,7 +86,12 @@ public final class SleepAccelerator implements Listener {
         try { if (api.worldGenerator().worlds().managed(world)) return false; } catch (RuntimeException ignored) { return false; }
         List<String> listed = config.accelerationWorlds();
         if (!listed.isEmpty() && listed.stream().noneMatch(name -> name.equalsIgnoreCase(world.getName()))) return false;
+        if (clockFrozen(world)) return false;
         return skippingAllowed(world.getGameRuleValue(GameRule.PLAYERS_SLEEPING_PERCENTAGE));
+    }
+
+    public boolean clockFrozen(World world) {
+        return Boolean.FALSE.equals(world.getGameRuleValue(api.compat().gameplay().booleanGameRule("DO_DAYLIGHT_CYCLE", "ADVANCE_TIME")));
     }
 
     /** After a reload: stop worlds where acceleration no longer runs (their sleepers sleep on as in vanilla). */
@@ -161,7 +172,9 @@ public final class SleepAccelerator implements Listener {
 
         int players = Math.max(sleeping, countedPlayers(world));
         Boolean advance = world.getGameRuleValue(api.compat().gameplay().booleanGameRule("DO_DAYLIGHT_CYCLE", "ADVANCE_TIME"));
-        double speed = Boolean.FALSE.equals(advance) ? 1.0 : SleepSpeed.speed(sleeping, players,
+        Integer percentage = sleeping == 0 ? null : world.getGameRuleValue(GameRule.PLAYERS_SLEEPING_PERCENTAGE);
+        boolean accelerate = canAccelerate(sleeping, players, percentage, world.getTime(), config.accelerateDaytime());
+        double speed = Boolean.FALSE.equals(advance) || !accelerate ? 1.0 : SleepSpeed.speed(sleeping, players,
                 config.accelerationMinSpeed(), config.accelerationMaxSpeed(), config.accelerationCurve());
         long extra = run.carry.extra(speed, earliest - now - 1);
         if (extra > 0) {
@@ -177,10 +190,18 @@ public final class SleepAccelerator implements Listener {
         }
         if (config.accelerationActionBar() && speed > 1.0 && run.ticks++ % 20 == 0) {
             for (Player viewer : world.getPlayers()) {
+                if (viewer.getGameMode() == GameMode.SPECTATOR || (!viewer.isSleeping() && run.announcedSpeed == speed)) continue;
+                if (viewer.isSleeping() && !api.settings().prefs().bool(plugin, viewer, "sleep_updates", true)) continue;
                 api.compat().platform().sendActionBar(viewer, texts.component(viewer, "sleep_choice.action_bar", "sleeping", sleeping,
                         "players", players, "speed", SleepSpeed.label(speed, locale(viewer))));
             }
-        }
+            run.announcedSpeed = speed;
+        } else if (speed <= 1.0) run.announcedSpeed = 0;
+    }
+
+    static boolean canAccelerate(int sleeping, int players, Integer percentage, long time, boolean daytime) {
+        int needed = Math.max(1, (int) Math.ceil(players * (percentage == null ? 100 : percentage) / 100.0));
+        return skippingAllowed(percentage) && sleeping >= needed && (time >= 12000 || daytime);
     }
 
     private Locale locale(Player player) {
@@ -216,6 +237,11 @@ public final class SleepAccelerator implements Listener {
     public void onDaylightWake(PlayerBedLeaveEvent event) {
         Player player = event.getPlayer();
         Sleeper sleeper = sleepers.get(player.getUniqueId());
+        if (waitingForRest.test(player.getUniqueId()) && !player.isDead()
+                && at.vystorm.insomnia.compat.paper26.BedLeaveOrigin.automaticDaylightWake()) {
+            event.setCancelled(true);
+            return;
+        }
         if (sleeper == null || player.isDead() || !player.getWorld().getUID().equals(sleeper.world)) return;
         if (player.getWorld().getFullTime() < sleeper.target && active(player.getWorld())
                 && at.vystorm.insomnia.compat.paper26.BedLeaveOrigin.automaticDaylightWake()) {

@@ -16,7 +16,7 @@ import static org.mockito.Mockito.*;
 class InsomniaCommandTabTest {
     /** Every first-level and admin subcommand InsomniaCommand#onCommand handles. */
     private static final List<String> HANDLED = List.of("menu", "status", "history", "triggers", "admin");
-    private static final List<String> ADMIN_HANDLED = List.of("get", "setfatigue", "setdebt", "sleep", "effect", "spawnmob", "reload", "overview");
+    private static final List<String> ADMIN_HANDLED = List.of("get", "setfatigue", "setdebt", "sleep", "effect", "spawnmob", "reload", "overview", "preflight");
 
     private static CommandSender sender(Set<String> nodes) {
         CommandSender sender = mock(CommandSender.class);
@@ -92,7 +92,7 @@ class InsomniaCommandTabTest {
         verify(overview).open(admin);
 
         assertEquals(List.of(), command.onTabComplete(admin, mock(Command.class), "insomnia", new String[]{"admin", "overview", ""}));
-        assertEquals("/insomnia admin overview", InsomniaCommand.adminUsage("overview"));
+        assertEquals("/insomnia admin overview [page] [name]", InsomniaCommand.adminUsage("overview"));
     }
 
     @Test

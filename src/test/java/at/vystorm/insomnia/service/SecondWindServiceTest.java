@@ -25,6 +25,18 @@ import org.junit.jupiter.api.Test;
 class SecondWindServiceTest {
     private static final List<Double> STAGES = List.of(20.0, 40.0, 60.0, 80.0);
 
+    @Test void previewPreservesBoostAndCost() {
+        var config = mock(InsomniaConfig.class);
+        Player player = mock(Player.class);
+        var pdc = new FakePdc().container;
+        when(player.getPersistentDataContainer()).thenReturn(pdc);
+        AwakeCycle.markSecondWind(pdc, 42L);
+        var service = new SecondWindService(config, mock(FatigueService.class), id -> false);
+        service.potions = p -> fail("preview applied potions");
+        service.preview(player, 1000L);
+        assertEquals(42L, AwakeCycle.secondWindDue(pdc));
+    }
+
     @Test void dueTable() {
         record Row(boolean enabled, boolean used, double fatigue, boolean eligible, boolean due) {}
         for (Row row : List.of(

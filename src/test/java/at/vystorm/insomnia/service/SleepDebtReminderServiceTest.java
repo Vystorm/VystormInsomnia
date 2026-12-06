@@ -30,6 +30,9 @@ class SleepDebtReminderServiceTest {
         config = mock(InsomniaConfig.class);
         fatigue = mock(FatigueService.class);
         player = mock(Player.class);
+        var pdc = new at.vystorm.insomnia.testutil.FakePdc().container;
+        when(player.getPersistentDataContainer()).thenReturn(pdc);
+        pdc.set(SleepDebtReminderService.LAST, org.bukkit.persistence.PersistentDataType.LONG, -900_000L);
         UUID id = UUID.randomUUID();
         when(player.getUniqueId()).thenReturn(id);
         when(player.hasPermission("insomnia.use")).thenReturn(true);
@@ -130,6 +133,8 @@ class SleepDebtReminderServiceTest {
         reminders.tick(0);
         Player second = mock(Player.class);
         UUID id = UUID.randomUUID();
+        var secondData = new at.vystorm.insomnia.testutil.FakePdc().container;
+        when(second.getPersistentDataContainer()).thenReturn(secondData);
         when(second.getUniqueId()).thenReturn(id);
         when(second.hasPermission("insomnia.use")).thenReturn(true);
         when(fatigue.state(id)).thenReturn(Optional.of(state));
@@ -137,11 +142,11 @@ class SleepDebtReminderServiceTest {
         doReturn(List.of(player, second)).when(server).getOnlinePlayers();
         reminders.tick(1_000);
         verify(player).sendMessage("reminder");
-        verify(second).sendMessage("second");
+        verify(second, never()).sendMessage("second");
         doReturn(List.of()).when(server).getOnlinePlayers();
         reminders.tick(2_000);
         doReturn(List.of(player)).when(server).getOnlinePlayers();
         reminders.tick(3_000);
-        verify(player, times(2)).sendMessage("reminder");
+        verify(player, times(1)).sendMessage("reminder");
     }
 }

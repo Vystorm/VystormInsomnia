@@ -16,6 +16,15 @@ public final class DreamQuestStore {
                 throw new IllegalArgumentException("Invalid dream quest progress");
         }
         public boolean finished(){return stage==5;}
+        public List<String> actions() {
+            if (finished()) return List.of("status");
+            if (!active) return List.of("status", "start");
+            return switch (stage) {
+                case 1 -> List.of("status", "pause", "mercy", "courage");
+                case 3 -> List.of("status", "pause", "restore", "master");
+                default -> List.of("status", "pause");
+            };
+        }
         public String ending(){
             if(!finished())return "none";
             return path==Path.MERCY ? (decision==Decision.RESTORE?"guardian":"wanderer")
@@ -30,11 +39,48 @@ public final class DreamQuestStore {
             };
         }
     }
-    public static final class Data { public Map<String,Progress> players=new LinkedHashMap<>(); }
+    public record Stack(String material, int amount) {}
+    public record Earned(UUID player, String receipt, String dungeon, DungeonType type, int chapter,
+                         List<Stack> items) {}
+
+    public static final class Data {
+        public Map<String,Progress> players = new LinkedHashMap<>();
+        public Map<String,Earned> rewards = new LinkedHashMap<>();
+    }
+
+    private Data copy() {
+        Data next = new Data();
+        next.players.putAll(data.players);
+        next.rewards.putAll(data.rewards);
+        return next;
+    }
+
+    public List<Earned> pending() { return List.copyOf(data.rewards.values()); }
+
+    public void enqueue(Earned reward) {
+        if (data.rewards.containsKey(reward.receipt())) return;
+        Data next = copy();
+        next.rewards.put(reward.receipt(), reward);
+        store.save(next);
+        data = next;
+    }
+
+    public void delivered(Earned reward) {
+        if (!data.rewards.containsKey(reward.receipt())) return;
+        Data next = copy();
+        Progress p = progress(reward.player());
+        if (p.stage() == reward.chapter() && reward.type() != null && p.required() == reward.type()) {
+            next.players.put(reward.player().toString(), new Progress(p.stage()+1, p.path(), p.decision(), p.active()));
+        }
+        next.rewards.remove(reward.receipt());
+        store.save(next);
+        data = next;
+    }
     private final VersionedStore<Data> store;
     private Data data;
     public DreamQuestStore(VersionedStore<Data> store){
         this.store=Objects.requireNonNull(store);data=store.load();
+        if (data.rewards == null) data.rewards = new LinkedHashMap<>();
         if(data.players==null || data.players.size()>100000)throw new IllegalStateException("Invalid dream quest ledger");
         data.players.forEach((id,p)->{UUID.fromString(id);new Progress(p.stage(),p.path(),p.decision(),p.active());});
     }
@@ -61,7 +107,7 @@ public final class DreamQuestStore {
     }
     private Progress save(UUID player,Progress next){
         if(data.players.size()>=100000 && !data.players.containsKey(player.toString()))throw new IllegalStateException("Dream quest ledger full");
-        Data copy=new Data();copy.players.putAll(data.players);copy.players.put(player.toString(),next);
+        Data copy=copy();copy.players.put(player.toString(),next);
         store.save(copy);data=copy;return next;
     }
     public static String rewardId(UUID player){return "dreamquest/v1/"+player;}

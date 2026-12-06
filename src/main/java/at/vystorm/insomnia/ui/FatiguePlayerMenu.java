@@ -32,23 +32,23 @@ final class FatiguePlayerMenu {
         playerMenu.register(plugin, PlayerMenuEntry.builder(ID)
                 .priority(220)
                 .visibleWhen((viewer, target) -> visible(config.playerMenuEnabled(), config.playerMenuShowsStage(),
-                        viewer.hasPermission("insomnia.use"), viewer.hasPermission(FatigueOverview.ADMIN),
+                        viewer.hasPermission("insomnia.use"), overview.available(viewer),
                         fatigue.state(target.getUniqueId()).isPresent()))
-                .icon((viewer, target) -> icon(lang, fatigue, viewer, target))
+                .icon((viewer, target) -> icon(lang, fatigue, viewer, target, overview))
                 .onClick((viewer, target, click) -> {
-                    if (viewer.hasPermission(FatigueOverview.ADMIN)) overview.openPlayer(viewer, target.getUniqueId());
+                    if (overview.available(viewer)) overview.openPlayer(viewer, target.getUniqueId());
                     return PlayerMenu.Result.KEEP;
                 })
                 .build());
     }
 
-    private static ItemStack icon(Lang lang, FatigueService fatigue, Player viewer, Player target) {
+    private static ItemStack icon(Lang lang, FatigueService fatigue, Player viewer, Player target, FatigueOverview overview) {
         PlayerFatigueState state = fatigue.state(target.getUniqueId()).orElse(null);
         if (state == null) return null;
         InsomniaStage stage = state.insomniaStage();
         String stageName = lang.plain(viewer, "stage_name." + stage.name().toLowerCase(java.util.Locale.ROOT));
         ItemStack item = new ItemStack(material(stage));
-        if (viewer.hasPermission(FatigueOverview.ADMIN)) {
+        if (overview.available(viewer)) {
             lang.name(item, viewer, "player_menu.admin_name", "player", target.getName());
             return lang.lore(item, viewer, "player_menu.admin_lore", "stage", stageName,
                     "fatigue", FatigueOverview.fmt(state.fatigue()), "debt", FatigueOverview.fmt(state.sleepDebt()));

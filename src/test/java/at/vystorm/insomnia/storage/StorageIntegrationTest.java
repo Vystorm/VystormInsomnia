@@ -69,18 +69,18 @@ class StorageIntegrationTest {
         assertEquals(SqlPlayerStore.ImportResult.IMPORTED, store.importOnce(List.of(record(one, 40), record(two, 60)), 1L));
         assertEquals(SqlPlayerStore.ImportResult.ALREADY_IMPORTED, store.importOnce(List.of(record(UUID.randomUUID(), 1)), 2L));
         assertEquals(2, count("SELECT COUNT(*) FROM " + prefix + "_players"));
-        assertEquals(2, count("SELECT rows_imported FROM " + prefix + "_imports WHERE source = '" + PlayerFileStore.FILE + "'"));
+        assertEquals(2, count("SELECT rows_imported FROM " + prefix + "_imports WHERE server_id = 'a'"));
 
         SqlPlayerStore.Claim claim = store.claim(one, 10L, false);
         assertEquals(record(one, 40), claim.record());
     }
 
     @Test
-    void doesNotImportIntoATableThatAlreadyHasPlayers() throws SQLException {
+    void namedServerImportsMissingRowsIntoPopulatedTable() throws SQLException {
         SqlPlayerStore store = store("a");
         store.claim(UUID.randomUUID(), 1L, false);
-        assertEquals(SqlPlayerStore.ImportResult.TABLE_NOT_EMPTY, store.importOnce(List.of(record(UUID.randomUUID(), 5)), 2L));
-        assertEquals(0, count("SELECT COUNT(*) FROM " + prefix + "_imports"));
+        assertEquals(SqlPlayerStore.ImportResult.IMPORTED, store.importOnce(List.of(record(UUID.randomUUID(), 5)), 2L));
+        assertEquals(1, count("SELECT COUNT(*) FROM " + prefix + "_imports"));
     }
 
     @Test
@@ -93,6 +93,16 @@ class StorageIntegrationTest {
 
         assertTrue(store.write(List.of(record(uuid, 77.25)), Set.of(), 8_000L).isEmpty());
         assertEquals(record(uuid, 77.25), store.claim(uuid, 9_000L, false).record());
+    }
+
+    @Test void journalReplayRequiresOriginalClaim() throws SQLException {
+        var old = store("old");
+        var other = store("new");
+        UUID id = UUID.randomUUID();
+        old.claim(id, 1, false);
+        assertTrue(other.reconcile(record(id, 85), old.token(), 2));
+        assertEquals(85, other.claim(id, 3, false).record().fatigue());
+        assertFalse(old.reconcile(record(id, 12), old.token(), 4));
     }
 
     @Test

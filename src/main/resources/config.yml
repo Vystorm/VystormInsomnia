@@ -87,7 +87,8 @@ storage:
   # yaml  = plugins/VystormInsomnia/data/fatigue.yml (Core VersionedStore; default, for single servers)
   # mysql = the shared Vystorm database. The credentials are NOT here but only in Core's
   #         plugins/vystorm_core/config.yml under database.shared (needs Vystorm Core 0.14.0+).
-  #         On the first start with an empty table, fatigue.yml is imported once and kept as backup.
+  #         Each named server imports missing players once and keeps fatigue.yml as backup.
+  #         With the default server ID, only an empty table is imported.
   #         If the database is not available in mysql mode, the plugin disables itself instead of
   #         falling back to fatigue.yml, so no server writes stale data next to the database.
   type: yaml
@@ -116,7 +117,7 @@ fatigue:
   exclude_spectator: true
   pause-afk:
     # Local input inactivity only; this does not set or claim an external AFK status.
-    enabled: false
+    enabled: true
     threshold_seconds: 300 # minimum 60
   stages: [20.0, 40.0, 60.0, 80.0]
   dirty_flush_seconds: 300
@@ -150,7 +151,6 @@ sleep:
   fatigue_recovery_per_second: 1.0
   debt_recovery_per_second: 0.5
   quality_recheck_seconds: 10
-  independent_from_night_skip: true
   # Stops the vanilla night skip completely (also without time acceleration below).
   cancel_vanilla_night_skip: false
   # Getting up before fully rested shows how long you slept and how much fatigue and sleep debt it took away.
@@ -175,6 +175,8 @@ sleep:
   # speed = min_speed + (max_speed - min_speed) * (sleeping / players) ^ curve (game ticks per server tick).
   # Spectators and players ignored for sleeping (AFK plugins set that) are not counted.
   acceleration:
+    # Allow sleeping players to advance daylight toward a later wake target.
+    daytime: false
     # Replace the vanilla night skip with time acceleration (false = vanilla behaviour).
     enabled: true
     # Lowest speed, approached when only a small share sleeps (1.0-100.0). With the defaults 1 of 4 gives 4x.
@@ -370,7 +372,7 @@ player_menu:
   show_stage_to_players: true
 
 integrations:
-  # Better sleep in CityClaim towns and rentals; worse sleep and more insomnia mobs during a BloodMoon. Restart needed.
+  # Better sleep in CityClaim towns and rentals; worse sleep and more insomnia mobs during a BloodMoon. Switches apply on reload; restart after installing a dependency.
   cityclaim: true
   bloodmoon: true
 

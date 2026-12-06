@@ -31,7 +31,7 @@ import java.util.UUID;
  */
 public final class FatigueOverview {
     public static final String ADMIN = "insomnia.admin";
-    /** Most players listed as buttons; the rest is summed up in one line. */
+    /** Maximum player buttons per overview page. */
     static final int MAX_ROWS = 40;
     /** Fatigue change of the -/+ buttons. */
     static final double STEP = 20.0;
@@ -47,6 +47,11 @@ public final class FatigueOverview {
     private final RestedBonusService rested;
     private final CampfireRestService campfire;
     private InsomniaMenu menu;
+    private java.util.function.BooleanSupplier enabled = () -> true;
+
+    public void enabledWhen(java.util.function.BooleanSupplier enabled) { this.enabled = enabled; }
+
+    boolean available(CommandSender viewer) { return enabled.getAsBoolean() && viewer.hasPermission(ADMIN); }
 
     public FatigueOverview(Plugin plugin, API api, Messages texts, FatigueService fatigue, SleepService sleep,
                            RestedBonusService rested, CampfireRestService campfire) {
@@ -85,6 +90,11 @@ public final class FatigueOverview {
         return order(rows);
     }
 
+    public List<String> pages() {
+        return java.util.stream.IntStream.rangeClosed(1, Math.max(1, (rows().size() + MAX_ROWS - 1) / MAX_ROWS))
+                .mapToObj(Integer::toString).toList();
+    }
+
     private Row row(Player player, PlayerFatigueState state) {
         UUID id = player.getUniqueId();
         return new Row(id, player.getName(), state.insomniaStage(), state.fatigue(), state.sleepDebt(),
@@ -93,14 +103,28 @@ public final class FatigueOverview {
 
     /** Opens the overview dialog for players; the console gets the same list as chat lines. */
     public void open(CommandSender viewer) {
-        if (!viewer.hasPermission(ADMIN)) {
+        open(viewer, 1, "");
+    }
+
+    static List<Row> matching(List<Row> rows, String filter) {
+        String needle = filter.strip().toLowerCase(Locale.ROOT);
+        return rows.stream().filter(row -> row.name().toLowerCase(Locale.ROOT).contains(needle)).toList();
+    }
+
+    public void open(CommandSender viewer, int requestedPage, String filter) {
+        if (!available(viewer)) {
             viewer.sendMessage(texts.chat(viewer, "no_permission"));
             return;
         }
-        List<Row> rows = rows();
+        List<Row> rows = matching(rows(), filter);
+        int pages = Math.max(1, (rows.size() + MAX_ROWS - 1) / MAX_ROWS);
+        int page = Math.clamp(requestedPage, 1, pages);
+        int start = (page - 1) * MAX_ROWS;
+        List<Row> visible = rows.subList(start, Math.min(start + MAX_ROWS, rows.size()));
         if (!(viewer instanceof Player admin)) {
             viewer.sendMessage(texts.chat(viewer, "overview.chat_title", "count", rows.size()));
-            for (Row row : rows) viewer.sendMessage(texts.text(viewer, "overview.chat_line", "player", row.name(),
+            viewer.sendMessage(texts.text(viewer, "history.page", "page", page, "pages", pages));
+            for (Row row : visible) viewer.sendMessage(texts.text(viewer, "overview.chat_line", "player", row.name(),
                     "stage", texts.stageName(viewer, row.stage()), "fatigue", fmt(row.fatigue()), "debt", fmt(row.debt()),
                     "state", stateLabel(viewer, row)));
             if (rows.isEmpty()) viewer.sendMessage(texts.text(viewer, "overview.empty"));
@@ -109,25 +133,33 @@ public final class FatigueOverview {
         List<DialogBody> body = new ArrayList<>();
         body.add(DialogBody.plainMessage(texts.component(admin, rows.isEmpty() ? "overview.empty" : "overview.intro",
                 "count", rows.size()), 300));
-        if (rows.size() > MAX_ROWS) body.add(DialogBody.plainMessage(texts.component(admin, "overview.more",
-                "count", rows.size() - MAX_ROWS), 300));
+        body.add(line(admin, "history.page", "page", page, "pages", pages));
+        var search = Vystorm.vystorm_core.compat.dialog.DialogInput.text("filter", texts.component(admin, "qol.search")).initial(filter).build();
         List<DialogButton> buttons = new ArrayList<>();
-        for (Row row : rows.subList(0, Math.min(MAX_ROWS, rows.size()))) {
+        for (Row row : visible) {
             UUID target = row.id();
             buttons.add(new DialogButton(texts.component(admin, "overview.row", "player", row.name(),
                     "stage", texts.stageName(admin, row.stage()), "fatigue", fmt(row.fatigue()), "state", stateLabel(admin, row)),
                     texts.component(admin, "overview.row_hover", "debt", fmt(row.debt())),
-                    (p, response) -> openPlayer(p, target)));
+                    (p, response) -> openPlayer(p, target, page, filter)));
         }
-        buttons.add(new DialogButton(texts.component(admin, "dialog.refresh"), (p, response) -> open(p)));
+        buttons.add(new DialogButton(texts.component(admin, "qol.search"), (p, r) ->
+                open(p, 1, Objects.toString(r.getText("filter"), ""))));
+        if (page > 1) buttons.add(new DialogButton(texts.component(admin, "qol.previous"), (p, r) -> open(p, page - 1, filter)));
+        if (page < pages) buttons.add(new DialogButton(texts.component(admin, "qol.next"), (p, r) -> open(p, page + 1, filter)));
+        buttons.add(new DialogButton(texts.component(admin, "dialog.refresh"), (p, r) -> open(p, page, filter)));
         if (menu != null) buttons.add(new DialogButton(texts.component(admin, "overview.back_menu"), (p, response) -> menu.open(p)));
-        api.dialogs().open(plugin, admin, new DialogRequest(texts.component(admin, "overview.title"), body, List.of(), buttons,
-                p -> p.isOnline() && p.hasPermission(ADMIN), () -> {}, texts.text(admin, "dialog.close"), 2));
+        api.dialogs().open(plugin, admin, new DialogRequest(texts.component(admin, "overview.title"), body, List.of(search), buttons,
+                p -> p.isOnline() && available(p), () -> {}, texts.text(admin, "dialog.close"), 2));
     }
 
     /** Values and quick actions for one online player. */
     public void openPlayer(Player admin, UUID targetId) {
-        if (!admin.hasPermission(ADMIN)) {
+        openPlayer(admin, targetId, 1, "");
+    }
+
+    private void openPlayer(Player admin, UUID targetId, int page, String filter) {
+        if (!available(admin)) {
             admin.sendMessage(texts.chat(admin, "no_permission"));
             return;
         }
@@ -148,19 +180,25 @@ public final class FatigueOverview {
         if (!status.isEmpty()) body.add(line(admin, "overview.activity", "state", status));
 
         List<DialogButton> buttons = new ArrayList<>();
-        buttons.add(action(admin, "overview.action.rest", targetId, (p, t) -> {
+        buttons.add(action(admin, "overview.action.rest", targetId, page, filter, true, (p, t) -> {
+            double before = fatigue.fatigue(t.getUniqueId());
+            double debtBefore = fatigue.sleepDebt(t.getUniqueId());
             sleep.forceRest(t, System.currentTimeMillis());
+            fatigue.audit(p, t, before, debtBefore);
             p.sendMessage(texts.text(p, "admin.rested", "player", t.getName()));
         }));
-        buttons.add(action(admin, "overview.action.clear_debt", targetId, (p, t) -> {
+        buttons.add(action(admin, "overview.action.clear_debt", targetId, page, filter, true, (p, t) -> {
+            double before = fatigue.fatigue(t.getUniqueId());
+            double debtBefore = fatigue.sleepDebt(t.getUniqueId());
             fatigue.setDebt(t.getUniqueId(), 0.0);
+            fatigue.audit(p, t, before, debtBefore);
             p.sendMessage(texts.text(p, "admin.set_debt", "player", t.getName(), "value", fmt(fatigue.sleepDebt(t.getUniqueId()))));
         }));
-        buttons.add(action(admin, "overview.action.less", targetId, (p, t) -> changeFatigue(p, t, -STEP)));
-        buttons.add(action(admin, "overview.action.more", targetId, (p, t) -> changeFatigue(p, t, STEP)));
-        buttons.add(new DialogButton(texts.component(admin, "overview.back"), (p, response) -> open(p)));
+        buttons.add(action(admin, "overview.action.less", targetId, page, filter, false, (p, t) -> changeFatigue(p, t, -STEP)));
+        buttons.add(action(admin, "overview.action.more", targetId, page, filter, false, (p, t) -> changeFatigue(p, t, STEP)));
+        buttons.add(new DialogButton(texts.component(admin, "overview.back"), (p, response) -> open(p, page, filter)));
         api.dialogs().open(plugin, admin, new DialogRequest(texts.component(admin, "overview.player_title", "player", target.getName()),
-                body, List.of(), buttons, p -> p.isOnline() && p.hasPermission(ADMIN), () -> {}, texts.text(admin, "dialog.close"), 2));
+                body, List.of(), buttons, p -> p.isOnline() && available(p), () -> {}, texts.text(admin, "dialog.close"), 2));
     }
 
     /** New effective fatigue after a quick action, clamped to 0-100. */
@@ -180,19 +218,32 @@ public final class FatigueOverview {
         UUID id = target.getUniqueId();
         PlayerFatigueState state = fatigue.state(id).orElse(null);
         if (state == null) return;
+        double before = fatigue.fatigue(target.getUniqueId());
+        double debtBefore = fatigue.sleepDebt(target.getUniqueId());
         fatigue.setFatigue(id, rawAfterShift(state, delta));
+        fatigue.audit(admin, target, before, debtBefore);
         admin.sendMessage(texts.text(admin, "admin.set_fatigue", "player", target.getName(), "value", fmt(fatigue.fatigue(id))));
     }
 
     /** A button that re-checks permission and target at click time, runs the action and reopens the player dialog. */
-    private DialogButton action(Player admin, String key, UUID targetId,
+    private DialogButton action(Player admin, String key, UUID targetId, int page, String filter, boolean confirm,
                                 java.util.function.BiConsumer<Player, Player> action) {
-        return new DialogButton(texts.component(admin, key), (p, response) -> {
+        java.util.function.Consumer<Player> apply = p -> {
+            if (!available(p)) { p.sendMessage(texts.chat(p, "no_permission")); return; }
             Player target = Bukkit.getPlayer(targetId);
-            if (!p.hasPermission(ADMIN)) { p.sendMessage(texts.chat(p, "no_permission")); return; }
-            if (target == null || fatigue.state(targetId).isEmpty()) { p.sendMessage(texts.chat(p, "player_not_found")); return; }
+            if (target == null || !fatigue.ready(targetId)) { p.sendMessage(texts.chat(p, "player_not_found")); return; }
             action.accept(p, target);
-            openPlayer(p, targetId);
+            openPlayer(p, targetId, page, filter);
+        };
+        return new DialogButton(texts.component(admin, key), (p, response) -> {
+            if (!confirm) { apply.accept(p); return; }
+            Player target = Bukkit.getPlayer(targetId);
+            if (!available(p) || target == null || !fatigue.ready(targetId)) return;
+            var state = fatigue.require(targetId);
+            Confirmation.open(plugin, api, texts, p, texts.plain(p,
+                    key.equals("overview.action.rest") ? "qol.rest_confirm" : "qol.debt_confirm",
+                    "player", target.getName(), "fatigue", fmt(state.fatigue()), "debt", fmt(state.sleepDebt())),
+                    this::available, apply, viewer -> openPlayer(viewer, targetId, page, filter));
         });
     }
 

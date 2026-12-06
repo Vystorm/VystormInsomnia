@@ -76,10 +76,10 @@ public final class SecondWindService {
         }
     }
 
-    /** The boost itself; also the admin preview ({@code /insomnia admin effect <player> second_wind}). */
+    /** Sound and description for the admin preview ({@code /insomnia admin effect <player> second_wind}). */
     public void preview(Player player, long now) {
-        AwakeCycle.previewSecondWind(player.getPersistentDataContainer(), now + DURATION_MILLIS);
-        boost(player);
+        cue(player);
+        player.sendMessage(config.message(player, "wind_preview", "minutes", DURATION_TICKS / 1200, "fatigue", (int) COST));
     }
 
     /** Speed I and Haste I; replaced in unit tests (potion types need the server registry). */
@@ -90,7 +90,11 @@ public final class SecondWindService {
 
     private void boost(Player player) {
         potions.accept(player);
-        SoundCues.play(player, player.getLocation(), config.cue("second_wind"), SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("second_wind").key());
+        cue(player);
         player.sendMessage(config.message(player, "second_wind.start", "minutes", DURATION_TICKS / 1200, "fatigue", (int) COST));
+    }
+
+    private void cue(Player player) {
+        SoundCues.play(config.volumeFor(player), player, player.getLocation(), config.cue("second_wind"), SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("second_wind").key());
     }
 }

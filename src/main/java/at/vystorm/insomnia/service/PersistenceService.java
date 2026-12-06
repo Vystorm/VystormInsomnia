@@ -35,10 +35,54 @@ import java.util.function.Consumer;
 public final class PersistenceService {
     private static final int WRITE_ATTEMPTS = 3;
     private static final long LOAD_RETRY_MILLIS = 500L;
-    private static final int LOAD_FAILURE_ATTEMPTS = 5;
+    private final java.util.concurrent.ConcurrentMap<UUID, Object> loads = new java.util.concurrent.ConcurrentHashMap<>();
+    public void cancelLoad(UUID uuid) { loads.remove(uuid); }
     /** File mode: how long the record of a player who left may wait in memory before data/fatigue.yml is written. */
     static final long QUIT_WRITE_DELAY_MILLIS = 5_000L;
     private long pendingSince;
+    public record Departed(String token, PlayerRecord record) {}
+    public static final class QuitJournal {
+        public java.util.Map<UUID, Departed> players = new java.util.LinkedHashMap<>();
+        public java.util.Map<UUID, Departed> conflicts = new java.util.LinkedHashMap<>();
+    }
+    private Vystorm.vystorm_core.storage.VersionedStore<QuitJournal> journal;
+    private QuitJournal departures = new QuitJournal();
+    private volatile boolean needsReplay;
+    private long nextReplay;
+
+    private String journalFile() { return "quit-" + settings.tablePrefix() + "-" + settings.serverId() + ".json"; }
+
+    private void openJournal() {
+        if (journal != null) return;
+        try {
+            var opened = core.api().data().versioned().open(plugin, core.api(), "data", journalFile(), QuitJournal.class,
+                    1, java.util.Map.of(), QuitJournal::new);
+            QuitJournal saved = opened.load();
+            if (saved.conflicts == null) saved.conflicts = new java.util.LinkedHashMap<>();
+            if (saved.players == null) throw new IllegalStateException("Invalid departing player journal");
+            departures = saved;
+            journal = opened;
+        } catch (Exception failure) { throw new IllegalStateException("Could not open " + journalFile(), failure); }
+    }
+
+    private void replay(SqlPlayerStore store) throws SQLException {
+        if (departures.players.isEmpty()) {
+            if (needsReplay) journal.save(departures);
+            needsReplay = false;
+            return;
+        }
+        for (var entry : List.copyOf(departures.players.entrySet())) {
+            Departed old = entry.getValue();
+            if (!store.reconcile(old.record(), old.token(), System.currentTimeMillis())) {
+                departures.conflicts.put(entry.getKey(), old);
+                core.high("Quit claim for " + entry.getKey() + " expired. Latest local values retained in " + journalFile());
+            }
+            departures.players.remove(entry.getKey());
+        }
+        journal.save(departures);
+        needsReplay = false;
+    }
+
 
     private final Plugin plugin;
     private final CoreBridge core;
@@ -118,6 +162,12 @@ public final class PersistenceService {
         SqlPlayerStore store = new SqlPlayerStore(core.api().database(), dataSource, settings.tablePrefix(), settings.serverId(), token);
         try {
             store.migrate();
+            if (new java.io.File(plugin.getDataFolder(), "data/" + journalFile()).isFile()) { openJournal(); replay(store); }
+            if (!legacy.isEmpty() && !StorageSettings.DEFAULT_SERVER_ID.equals(settings.serverId())) {
+                var plan = store.preflight(legacy);
+                core.mid("YAML import preflight: " + plan.missing().size() + " missing; " + plan.existing().size()
+                        + " existing shared players retained");
+            }
             SqlPlayerStore.ImportResult result = null;
             SQLException last = null;
             for (int attempt = 0; attempt < 3 && result == null; attempt++) {
@@ -130,7 +180,7 @@ public final class PersistenceService {
             }
             if (result == null) throw last;
             switch (result) {
-                case IMPORTED -> core.mid("Imported " + legacy.size() + " players from " + PlayerFileStore.FILE + " into "
+                case IMPORTED -> core.mid("Imported missing player records from " + PlayerFileStore.FILE + " into "
                         + store.playersTable() + " (the file stays as backup)");
                 case TABLE_NOT_EMPTY -> {
                     if (!legacy.isEmpty()) core.mid(PlayerFileStore.FILE + " not imported: " + store.playersTable() + " already has data");
@@ -177,29 +227,35 @@ public final class PersistenceService {
             return;
         }
         long deadline = System.currentTimeMillis() + settings.claimWaitSeconds() * 1000L;
-        ready.thenAcceptAsync(store -> attemptLoad(store, uuid, deadline, 0, false, loaded), io);
+        Object request = new Object();
+        loads.put(uuid, request);
+        ready.thenAcceptAsync(store -> attemptLoad(store, uuid, deadline, 0, false, loaded, request), io);
     }
 
     private void attemptLoad(SqlPlayerStore store, UUID uuid, long deadline, int failures, boolean waitLogged,
-                             Consumer<PlayerFatigueState> loaded) {
+                             Consumer<PlayerFatigueState> loaded, Object request) {
+        if (loads.get(uuid) != request || io.isShutdown()) return;
         long now = System.currentTimeMillis();
         try {
+            if (needsReplay) replay(store);
             SqlPlayerStore.Claim claim = store.claim(uuid, now, now >= deadline);
             if (claim.busy()) {
                 if (!waitLogged) core.mid("Player " + uuid + " is still held by server " + claim.heldBy() + ", waiting for its save");
-                io.schedule(() -> attemptLoad(store, uuid, deadline, failures, true, loaded), LOAD_RETRY_MILLIS, TimeUnit.MILLISECONDS);
+                io.schedule(() -> attemptLoad(store, uuid, deadline, failures, true, loaded, request), LOAD_RETRY_MILLIS, TimeUnit.MILLISECONDS);
                 return;
             }
             if (now >= deadline && waitLogged) core.high("Took over player " + uuid + " from another server after "
                     + settings.claimWaitSeconds() + " s; its last unsaved changes may be lost");
             PlayerRecord record = claim.record();
-            mainThread.execute(() -> loaded.accept(record.toState(System.currentTimeMillis())));
+            mainThread.execute(() -> {
+                loads.remove(uuid, request);
+                loaded.accept(record.toState(System.currentTimeMillis()));
+            });
         } catch (SQLException | RuntimeException failure) {
-            if (failures + 1 >= LOAD_FAILURE_ATTEMPTS) {
-                core.high("Loading player " + uuid + " failed, Insomnia stays inactive for them until they rejoin: " + failure.getMessage());
-                return;
-            }
-            io.schedule(() -> attemptLoad(store, uuid, deadline, failures + 1, waitLogged, loaded), 2L, TimeUnit.SECONDS);
+            if (failures == 0) core.high("Loading " + uuid + " failed; retrying while connected: " + failure.getMessage());
+            int backoff = Math.min(failures + 1, 6);
+            if (!io.isShutdown()) io.schedule(() -> attemptLoad(store, uuid, deadline, backoff, waitLogged, loaded, request),
+                    Math.min(60, 1 << backoff), TimeUnit.SECONDS);
         }
     }
 
@@ -236,7 +292,16 @@ public final class PersistenceService {
      * {@link #QUIT_WRITE_DELAY_MILLIS}. Called every second from the runtime task. MySQL: nothing to do.
      */
     public void flushPending(long now) {
-        if (!synchronous() || yaml == null || !yaml.pending()) return;
+        if (!synchronous()) {
+            if (needsReplay && now >= nextReplay && !io.isShutdown()) {
+                nextReplay = now + 5_000L;
+                ready.thenAcceptAsync(store -> {
+                    try { replay(store); } catch (SQLException failure) { core.high("Quit journal retry: " + failure.getMessage()); }
+                }, io);
+            }
+            return;
+        }
+        if (yaml == null || !yaml.pending()) return;
         if (now - pendingSince >= QUIT_WRITE_DELAY_MILLIS) yaml.flush();
     }
 
@@ -306,6 +371,15 @@ public final class PersistenceService {
         for (int attempt = 1; attempt <= WRITE_ATTEMPTS; attempt++) {
             try {
                 List<UUID> rejected = store.write(records, release, System.currentTimeMillis());
+                if (rejected.stream().anyMatch(release::contains)) {
+                    openJournal();
+                    for (PlayerRecord record : records) {
+                        if (release.contains(record.uuid()) && rejected.contains(record.uuid())) {
+                            departures.conflicts.put(record.uuid(), new Departed(store.token(), record));
+                        }
+                    }
+                    journal.save(departures);
+                }
                 for (UUID uuid : rejected) {
                     core.high("Not saved: player " + uuid + " is now held by another server (claim taken over)");
                 }
@@ -316,7 +390,14 @@ public final class PersistenceService {
             }
         }
         core.high("Saving " + records.size() + " player(s) to MySQL failed: " + last.getMessage()
-                + (release.isEmpty() ? "; retried at the next flush" : "; changes since the last save are lost"));
+                + (release.isEmpty() ? "; retried at the next flush" : "; journaling departed players"));
+        if (!release.isEmpty()) {
+            openJournal();
+            for (PlayerRecord record : records) if (release.contains(record.uuid()))
+                departures.players.put(record.uuid(), new Departed(store.token(), record));
+            needsReplay = true;
+            journal.save(departures);
+        }
         if (release.isEmpty()) {
             try { mainThread.execute(() -> states.forEach(PlayerFatigueState::markDirty)); }
             catch (RuntimeException ignored) { } // plugin already disabled

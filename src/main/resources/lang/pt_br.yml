@@ -15,8 +15,7 @@ dream:
   hint_cloud_ruins: '&aExplore os marcadores do chão em ordem da entrada. Interaja com a pedra de ouro no final.'
   hint_crystal_vault: '&bCristal VaultClique com o botão direito das quatro pedras de cristal em ordem da entrada para a última
     câmara. Uma pedra errada reinicia a sequência.'
-  hint_nightmare_keep: '&5Entre no centro da arena e derrote suas ondas. Apenas suas próprias mortes contam, recompensas vão
-    em segurança para seu Dream Pouch.'
+  hint_nightmare_keep: "&5Entre na arena. As eliminações do grupo contam para suas ondas e seu saque."
   tower_departing: '&dA torre está virando seu sonho. Fique parado por um momento.'
   tower_arrived: '&bVocê chegou ao lado do espelho {side}. Seu temporizador de sonhos continua correndo.'
   tower_failed: '&eA transferência falhou. Você fica deste lado.'
@@ -79,9 +78,9 @@ history:
   hallucination: Alucinação {effect}; estágio {stage}, fadiga {fatigue}%, dívida de sono {debt}%
   empty: '&7Sem história recente.'
   no_triggers: '&7Nenhuma alucinação registrou esta sessão.'
-  memory_only: '&8História recente é apenas memória e está limpa no logout/restart.'
+  memory_only: "&8Os eventos recentes são salvos entre as sessões."
 sleep_deep: '&bVocê caiu em sono profundo.'
-sleep_rested: '&aVocê acorda completamente descansado.'
+sleep_rested: "&aVocê descansou completamente."
 sleep_summary: '&7Você dormiu {seconds} s: fadiga &f{fatigue_before}% → {fatigue_after}%&7, dívida de sono &f{debt_before}%
   → {debt_after}%&7. Durma até estar completamente descansado para o efeito completo.'
 status_stimulant: '&eCafeína: {minutes} min {seconds} s restantes; {uses} doses desde o repouso total. Fadiga após o acidente
@@ -338,10 +337,10 @@ setting:
   integrations:
     cityclaim:
       label: Integração da cidade
-      desc: Qualidade do sono nas cidades
+      desc: "Qualidade do sono na cidade. Aplicado ao recarregar."
     bloodmoon:
       label: Integração da lua de sangue
-      desc: Dorme pior durante uma lua de sangue; faz efeito após um reinício
+      desc: "Penalidade de sono durante a lua de sangue. Aplicado ao recarregar."
   rest:
     campfire:
       enabled:
@@ -463,7 +462,7 @@ web:
     sleeping: Você está dormindo.
     history: Histórico
     history-empty: Sem histórico ainda - uma amostra por minuto enquanto você está online.
-    history-hint: Últimos {count} minutos (uma amostra por minuto, esta sessão de jogo apenas).
+    history-hint: "Os eventos recentes são salvos entre as sessões. ({count})"
     thresholds: Estágios de {values} % fadiga
     legend-fatigue: Fadiga
     legend-debt: Dívida de dormir
@@ -575,7 +574,7 @@ sleep_choice:
     hour_desc: Hora (0-23) para "até meu próprio tempo"
 commands:
   insomnia:
-    description: 'Fadiga e sono: menu, status, história, gatilhos e administração'
+    description: 'Fadiga e sono: menu, status, história, gatilhos e administração (/insomnia, /vinsomnia)'
     aliases: []
     sub:
       menu:
@@ -645,11 +644,16 @@ commands:
             args:
               player: PLAYER
               value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "Comparar os dados locais com o banco compartilhado"
           reload:
             name: reload
             aliases: []
             description: Verifique e recarregue a configuração
           overview:
+            usage: "[PÁGINA] [NOME]"
             name: overview
             aliases: []
             description: Fadiga visão geral de todos os jogadores online
@@ -679,6 +683,10 @@ commands:
         name: "leave"
         aliases: []
         description: "Sair do sonho compartilhado"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Tentar novamente uma onda bloqueada"
       weekly:
         name: "weekly"
         aliases: []
@@ -764,8 +772,8 @@ placeholder:
   caffeine_doses: "Doses de estimulante desde o último descanso completo"
 rankings:
   nights:
-    label: "Noites dormidas"
-    description: "Noites em que o jogador dormiu em uma cama até ficar descansado"
+    label: "Descansos completos na cama"
+    description: "Descansos completos na cama"
   dreams:
     label: "Sonhos"
     description: "Visitas ao Reino dos sonhos"
@@ -796,3 +804,77 @@ effect:
   blindness: 'cegueira'
   sight_loss: 'os outros sumiram'
   second_wind: 'segundo fôlego'
+
+area-flag:
+  fatigue: "Acúmulo de fadiga"
+  fatigue-desc: "Os jogadores não acumulam fadiga passiva nem dívida de sono aqui."
+  hallucinations: "Alucinações"
+  hallucinations-desc: "Os jogadores não têm alucinações nem veem imagens residuais aqui."
+  insomnia-mobs: "Criaturas da insônia"
+  insomnia-mobs-desc: "Criaturas da insônia e Observadores não podem surgir aqui."
+  microsleep: "Microssono"
+  microsleep-desc: "Os jogadores não têm episódios de microssono aqui."
+  day-naps: "Cochilos diurnos"
+  day-naps-desc: "Os jogadores não podem cochilar de dia nas camas desta área."
+  dream-world: "Entrada nos sonhos"
+  dream-world-desc: "Os jogadores não podem entrar no mundo dos sonhos pelas camas desta área."
+  rest-bonus: "Bônus de descanso"
+  rest-bonus-desc: "O descanso na fogueira, o conforto do quarto e os bônus de quem está descansado não têm efeito aqui."
+
+qol:
+  realm: "Reino dos sonhos"
+  quest: "Missão"
+  pouch: "Bolsa dos sonhos"
+  weekly: "Pesadelo semanal"
+  companions: "Companheiros"
+  claim: "Resgatar uma recompensa"
+  pending: "Recompensas pendentes: {count}"
+  outside: "Acorde para resgatar suas recompensas."
+  invite: "Convidar {player}"
+  join: "Juntar-se a {player}"
+  home: "Início do Core"
+  confirm: "Confirmar"
+  previous: "Página anterior"
+  next: "Próxima página"
+  search: "Buscar por nome"
+  rest_confirm: "Dar descanso completo a {player}? Fadiga {fatigue} → 0, dívida {debt} → 0. Os estimulantes são zerados e o bônus de descanso começa."
+  debt_confirm: "Zerar a dívida de {player}? {debt} → 0."
+  quest_confirm: "Escolher {branch} permanentemente?"
+  quest_invalid: "Ação indisponível. Ações atuais: {actions}."
+
+wind_preview: "Prévia: Velocidade I e Pressa I por {minutes} min, depois +{fatigue} de fadiga."
+dream_navigation: "Use /dream para ver as coordenadas das masmorras."
+bed_rest: "Recuperação completa em {seconds} s."
+dose_exhausted: "Tolerância máxima. Descanse totalmente antes da próxima dose."
+site_absent: "Este mundo não tem o local deste desafio."
+banked: "{count} recompensas entregues. Restam {left}."
+resumed: "O acompanhamento da fadiga foi retomado."
+rest_until_full: "Acordar após o descanso completo ({seconds}s)"
+dream_void: "Você caiu para fora do sonho."
+dream_hit: "Um golpe fatal acordou você."
+dream_return: "{count} recompensas guardadas. Enigmas e ondas incompletos recomeçam."
+personal_volume: "Volume das alucinações (%)"
+personal_volume_desc: "Use 0 para silenciar os sons de fadiga."
+entry_enabled: "Ativar esta entrada"
+entry_desc: "Usar esta entrada ao carregar."
+day_clock: "Acelerar o dia durante o sono"
+day_clock_desc: "Permitir que os jogadores dormindo acelerem também o dia."
+invite_pref: "Convites para sonhos"
+invite_desc: "Receba convites de outros sonhadores. Recuse com /dream leave."
+invite_muted: "Este jogador desativou os convites."
+declined: "Convites pendentes recusados."
+wave_progress: "{player}: onda {wave}, {kills}/{total} eliminações."
+wake_bar: "Mostrar velocidade do sono"
+wake_bar_desc: "Exibir atualizações enquanto durmo."
+dream_wait: "Aguarde mais um pouco para sonhar novamente."
+wave_stalled: "Sem local seguro. O tempo está pausado. Use /dream retry para tentar de novo."
+coffee_name: "Café"
+tired_night: "Você está cansado. Durma em uma cama segura esta noite."
+tired_fire: "Você está cansado. Descanse perto da fogueira acesa."
+tired_nap: "Você está cansado o suficiente para uma soneca."
+bed_support: "As duas metades da cama precisam de blocos sólidos embaixo."
+bed_space: "Deixe dois blocos livres sobre cada metade da cama."
+import_plan: "Ausentes: {missing}. Existentes: {existing}. Os dados compartilhados têm prioridade."
+bed_bonus: "Recuperação em {seconds} s, qualidade {quality}×. Descanso: {minutes} min, XP ×{xp}."
+wave_replacement: "O guardião caiu sem um abate do grupo. Outro aparecerá."
+frozen_clock: "O relógio está parado. Você pode descansar em tempo real."

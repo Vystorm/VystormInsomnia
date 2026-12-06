@@ -97,17 +97,22 @@ public final class SqlPlayerStore {
     }
 
     private ImportResult importIn(Connection connection, Collection<PlayerRecord> records, long now) throws SQLException {
-        try (PreparedStatement ps = connection.prepareStatement("SELECT 1 FROM " + imports + " WHERE source = ? FOR UPDATE")) {
-            ps.setString(1, IMPORT_SOURCE);
+        String source = StorageSettings.DEFAULT_SERVER_ID.equals(serverId) ? IMPORT_SOURCE
+                : UUID.nameUUIDFromBytes((IMPORT_SOURCE + "/" + serverId).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString();
+        try (PreparedStatement ps = connection.prepareStatement("SELECT 1 FROM " + imports + " WHERE source = ? OR (source = ? AND server_id = ?) FOR UPDATE")) {
+            ps.setString(1, source);
+            ps.setString(2, IMPORT_SOURCE);
+            ps.setString(3, serverId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return ImportResult.ALREADY_IMPORTED;
             }
         }
         try (PreparedStatement ps = connection.prepareStatement("SELECT 1 FROM " + players + " LIMIT 1");
              ResultSet rs = ps.executeQuery()) {
-            if (rs.next()) return ImportResult.TABLE_NOT_EMPTY;
+            if (StorageSettings.DEFAULT_SERVER_ID.equals(serverId) && rs.next()) return ImportResult.TABLE_NOT_EMPTY;
         }
         if (records.isEmpty()) return ImportResult.NOTHING_TO_IMPORT;
+        int inserted = 0;
         try (PreparedStatement ps = connection.prepareStatement("INSERT IGNORE INTO " + players
                 + " (uuid, fatigue, sleep_debt, stimulant_suppression, stimulant_crash_pending, stimulant_uses,"
                 + " stimulant_until, awake_since, last_sleep, last_microsleep, rested_until, updated_at)"
@@ -118,17 +123,35 @@ public final class SqlPlayerStore {
                 ps.setLong(12, now);
                 ps.addBatch();
             }
-            ps.executeBatch();
+            for (int count : ps.executeBatch()) if (count != 0) inserted++;
         }
         try (PreparedStatement ps = connection.prepareStatement("INSERT INTO " + imports
                 + " (source, server_id, rows_imported, imported_at) VALUES (?,?,?,?)")) {
-            ps.setString(1, IMPORT_SOURCE);
+            ps.setString(1, source);
             ps.setString(2, serverId);
-            ps.setInt(3, records.size());
+            ps.setInt(3, inserted);
             ps.setLong(4, now);
             ps.executeUpdate();
         }
         return ImportResult.IMPORTED;
+    }
+
+    public record ImportPlan(List<UUID> missing, List<UUID> existing) {}
+
+    /** Classifies local records without modifying the shared rows. */
+    public ImportPlan preflight(Collection<PlayerRecord> records) throws SQLException {
+        List<UUID> missing = new ArrayList<>(), existing = new ArrayList<>();
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement ps = connection.prepareStatement("SELECT 1 FROM " + players + " WHERE uuid = ?")) {
+            for (PlayerRecord record : records) {
+                ps.setString(1, record.uuid().toString());
+                try (ResultSet rs = ps.executeQuery()) { (rs.next() ? existing : missing).add(record.uuid()); }
+            }
+        } catch (SQLException failure) {
+            if (!"42S02".equals(failure.getSQLState())) throw failure;
+            return new ImportPlan(records.stream().map(PlayerRecord::uuid).toList(), List.of());
+        }
+        return new ImportPlan(List.copyOf(missing), List.copyOf(existing));
     }
 
     /** Result of {@link #claim}: the record, or the server that still holds the player. */
@@ -193,6 +216,16 @@ public final class SqlPlayerStore {
      * @return players whose row is claimed by another server; their data was not written
      */
     public List<UUID> write(Collection<PlayerRecord> records, Set<UUID> release, long now) throws SQLException {
+        return write(records, release, now, token, true);
+    }
+
+    /** Replays a departed session only while the original claim token still owns the row. */
+    public boolean reconcile(PlayerRecord record, String ownerToken, long now) throws SQLException {
+        return write(List.of(record), Set.of(record.uuid()), now, ownerToken, false).isEmpty();
+    }
+
+    private List<UUID> write(Collection<PlayerRecord> records, Set<UUID> release, long now, String ownerToken,
+                             boolean allowUnclaimed) throws SQLException {
         List<UUID> rejected = new ArrayList<>();
         if (records.isEmpty()) return rejected;
         try (Connection connection = dataSource.getConnection()) {
@@ -201,7 +234,7 @@ public final class SqlPlayerStore {
                     + " stimulant_suppression = ?, stimulant_crash_pending = ?, stimulant_uses = ?, stimulant_until = ?,"
                     + " awake_since = ?, last_sleep = ?, last_microsleep = ?, rested_until = ?, updated_at = ?,"
                     + " claim_token = IF(?, NULL, claim_token), claim_server = IF(?, NULL, claim_server)"
-                    + " WHERE uuid = ? AND (claim_token IS NULL OR claim_token = ?)")) {
+                    + " WHERE uuid = ? AND (claim_token = ? OR (claim_token IS NULL AND ?))")) {
                 for (PlayerRecord record : records) {
                     boolean releaseIt = release.contains(record.uuid());
                     bindValues(ps, 1, record);
@@ -209,7 +242,8 @@ public final class SqlPlayerStore {
                     ps.setBoolean(12, releaseIt);
                     ps.setBoolean(13, releaseIt);
                     ps.setString(14, record.uuid().toString());
-                    ps.setString(15, token);
+                    ps.setString(15, ownerToken);
+                    ps.setBoolean(16, allowUnclaimed && !releaseIt);
                     if (ps.executeUpdate() == 0) rejected.add(record.uuid());
                 }
                 connection.commit();

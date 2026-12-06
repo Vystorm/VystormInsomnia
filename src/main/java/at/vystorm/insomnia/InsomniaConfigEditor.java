@@ -106,7 +106,7 @@ final class InsomniaConfigEditor {
             EFFECTS.stream().map(effect -> "hallucinations.effects." + effect)).toList();
 
     /** Switches read only at startup. */
-    static final List<String> RESTART = List.of("integrations", "dream.world", "web_page", "tutorial");
+    static final List<String> RESTART = List.of("dream.world", "web_page", "tutorial");
 
     private InsomniaConfigEditor() {}
 
@@ -127,6 +127,14 @@ final class InsomniaConfigEditor {
             if (entry.ranged()) editor.range(plugin, entry.path(), entry.min(), entry.max(), entry.step());
         }
         for (String path : DECLARED) editor.feature(plugin, path, lang.ref("setting." + path + ".label"), lang.ref("setting." + path + ".desc"));
+        for (String section : List.of("tiers", "stimulants")) {
+            var entries = org.bukkit.configuration.file.YamlConfiguration.loadConfiguration(
+                    new java.io.File(plugin.getDataFolder(), section.equals("tiers") ? "mobs.yml" : "stimulants.yml"))
+                    .getConfigurationSection(section);
+            if (entries != null) for (String id : entries.getKeys(false)) editor.label(plugin, section + "." + id + ".enabled",
+                    lang.ref("entry_enabled"), lang.ref("entry_desc"));
+        }
+        editor.label(plugin, "sleep.acceleration.daytime", lang.ref("day_clock"), lang.ref("day_clock_desc"));
         editor.hidden(plugin, "config_version");
         editor.activation(plugin, "storage", SettingPolicy.Activation.RESTART);
         for (String path : RESTART) editor.activation(plugin, path, SettingPolicy.Activation.RESTART);

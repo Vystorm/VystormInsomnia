@@ -56,7 +56,10 @@ class DreamDungeonInteractionTest {
         when(reward.getMaxStackSize()).thenReturn(64);
         when(f.config.dreamRewards(f.dungeon.id())).thenReturn(List.of("test_reward:2"));
         try (var materials = mockStatic(Material.class);
-             var items = mockConstruction(ItemStack.class);
+             var items = mockConstruction(ItemStack.class, (item, args) -> {
+                 when(item.getType()).thenReturn(Material.DIAMOND);
+                 when(item.getAmount()).thenReturn(2);
+             });
              var bukkit = mockStatic(Bukkit.class)) {
             materials.when(() -> Material.matchMaterial("test_reward")).thenReturn(reward);
             for (int i = 0; i < 4; i++) f.click(player, i);
@@ -168,6 +171,8 @@ class DreamDungeonInteractionTest {
             ManagedWorld managed = mock(ManagedWorld.class);
             when(managed.world()).thenReturn(world);
             set(service, "active", active); set(service, "config", config); set(service, "worldId", "test:dream");
+            set(service, "companions", new DreamCompanions());
+            set(service, "quests", new DreamQuestStoreTest.Memory().open());
             set(service, "generator", generator); set(service, "world", managed); set(service, "pouch", pouch);
             set(service, "pendingRewards", new LinkedHashMap<>()); set(service, "warnedClaims", new HashSet<>());
             set(service, "mobKey", mobKey); set(service, "ownerKey", ownerKey); set(service, "visitKey", visitKey);

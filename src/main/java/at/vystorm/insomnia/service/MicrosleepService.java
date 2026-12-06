@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import Vystorm.vystorm_core.schedule.TaskGroup;
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.core.CoreBridge;
@@ -209,10 +211,11 @@ public final class MicrosleepService {
     public boolean warn(Player player, long now, boolean blinkOnly) {
         UUID uuid = player.getUniqueId();
         if (active.containsKey(uuid) || warnings.containsKey(uuid) || sleep.isSleeping(uuid) || player.isDead()) return false;
+        if (config.denied(Key.MICROSLEEP, player) || config.denied(Key.HALLUCINATIONS, player)) return false;
         long input = activity == null ? 0L : activity.lastInputAt(uuid);
         warnings.put(uuid, new Warning(now, now + WARNING_MILLIS, blinkOnly, input));
         actionBar(player, "nodding_off.warning");
-        SoundCues.play(player, player.getLocation(), config.cue("yawn"), org.bukkit.SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
+        SoundCues.play(config.volumeFor(player), player, player.getLocation(), config.cue("yawn"), org.bukkit.SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
         return true;
     }
 
@@ -235,9 +238,10 @@ public final class MicrosleepService {
             WarningStep step = step(warning, now, input, busy);
             if (step == WarningStep.WAIT) continue;
             warnings.remove(uuid);
+            if (config.denied(Key.MICROSLEEP, player) || config.denied(Key.HALLUCINATIONS, player)) continue;
             if (step == WarningStep.AVERTED) {
                 actionBar(player, "nodding_off.averted");
-                SoundCues.play(player, player.getLocation(), config.cue("nodding_off_averted"), org.bukkit.SoundCategory.PLAYERS, null);
+                SoundCues.play(config.volumeFor(player), player, player.getLocation(), config.cue("nodding_off_averted"), org.bukkit.SoundCategory.PLAYERS, null);
                 if (fatigue.ready(uuid) && fatigue.state(uuid).isPresent())
                     fatigue.markHistory(uuid, now, HallucinationService.marker("nodding_off_averted", fatigue.stage(uuid), fatigue.fatigue(uuid), fatigue.sleepDebt(uuid)));
             } else if (warning.blinkOnly()) {
@@ -266,6 +270,7 @@ public final class MicrosleepService {
         if (!safeToDozeOff(player, now)) return false;
         if (recoveryRemaining(player, now) > 0 || player.getPersistentDataContainer().has(SESSION_KEY, PersistentDataType.STRING)) return false;
 
+        if (config.denied(Key.MICROSLEEP, player)) return false;
         Location origin = player.getLocation().clone();
         // The body carries no real items: equipment is only mirrored to viewers as packets (see mirrorEquipment),
         // so nothing on the stand can be taken, dropped or duplicated.

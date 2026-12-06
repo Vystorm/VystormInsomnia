@@ -18,7 +18,7 @@ public final class SleepDebtReminderService {
     private final FatigueService fatigue;
     private final Predicate<Player> optedIn;
     private final Predicate<UUID> busy;
-    private final Map<UUID, Long> lastReminder = new HashMap<>();
+    static final org.bukkit.NamespacedKey LAST = new org.bukkit.NamespacedKey("vystorminsomnia", "debt_reminder_at");
 
     public SleepDebtReminderService(InsomniaConfig config, FatigueService fatigue,
                                     Predicate<Player> optedIn, Predicate<UUID> busy) {
@@ -29,22 +29,21 @@ public final class SleepDebtReminderService {
     }
 
     public void tick(long now) {
-        var online = new HashSet<UUID>();
         for (Player player : Bukkit.getOnlinePlayers()) {
             UUID id = player.getUniqueId();
-            online.add(id);
             if (!config.debtReminderEnabled() || !config.fatigueEnabled()) continue;
+            var data = player.getPersistentDataContainer();
+            var type = org.bukkit.persistence.PersistentDataType.LONG;
+            Long last = data.get(LAST, type);
+            if (last == null) { data.set(LAST, type, now); continue; }
             PlayerFatigueState state = fatigue.state(id).orElse(null);
             if (state == null || state.sleepDebt() < config.debtReminderThreshold()) continue;
             if (player.isDead() || player.isSleeping() || fatigue.isSleeping(id) || busy.test(id)
                     || fatigue.pausedReason(player, now) != null || !player.hasPermission("insomnia.use")
                     || !optedIn.test(player)) continue;
-            Long last = lastReminder.get(id);
-            if (last != null && now - last < config.debtReminderIntervalMillis()) continue;
+            if (now - last < config.debtReminderIntervalMillis()) continue;
             player.sendMessage(config.message(player, "debt_reminder.message", "debt", Math.round(state.sleepDebt())));
-            lastReminder.put(id, now);
+            data.set(LAST, type, now);
         }
-        // Keep cooldowns through recovery, opt-out and reload to avoid reminders around a fluctuating threshold.
-        lastReminder.keySet().retainAll(online);
     }
 }

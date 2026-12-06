@@ -1,7 +1,10 @@
 package at.vystorm.insomnia.config;
 
 import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
+import at.vystorm.insomnia.InsomniaFlags;
 import at.vystorm.insomnia.ui.Messages;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
@@ -23,8 +26,30 @@ import java.util.List;
  */
 public final class InsomniaConfig {
     private final JavaPlugin plugin;
+    private java.util.function.ToDoubleFunction<Player> volume = p -> 100.0;
+    public void personalVolume(java.util.function.ToDoubleFunction<Player> preference) { volume = preference; }
+    public float volumeFor(Player player) { return (float) Math.clamp(volume.applyAsDouble(player) / 100.0, 0, 1); }
     private FileConfiguration main;
     private Messages texts;
+    private InsomniaFlags flags = InsomniaFlags.NONE;
+
+    public void bindFlags(InsomniaFlags flags) { this.flags = flags; }
+
+    public boolean denied(InsomniaFlags.Key key, Player player) {
+        return flags != InsomniaFlags.NONE && flags.denied(key, player, player.getLocation(), false);
+    }
+
+    public boolean deniedAt(InsomniaFlags.Key key, Player player, Location at) {
+        return flags.denied(key, player, at, false);
+    }
+
+    public boolean deniedAt(InsomniaFlags.Key key, Location at) {
+        return flags.denied(key, null, at, false);
+    }
+
+    public boolean deniedOrTell(InsomniaFlags.Key key, Player player, Location at) {
+        return flags.denied(key, player, at, true);
+    }
     private YamlConfiguration stimulants;
     private YamlConfiguration mobs;
 
@@ -69,7 +94,7 @@ public final class InsomniaConfig {
         YamlConfiguration newStimulants = strictLoad(new File(plugin.getDataFolder(), "stimulants.yml"));
         YamlConfiguration newMobs = strictLoad(new File(plugin.getDataFolder(), "mobs.yml"));
 
-        List<String> errors = validate(candidate);
+        List<String> errors = validate(candidate, plugin.getServer() != null);
         validateFiniteNumbers(newStimulants, "stimulants.yml: ", errors);
         validateFiniteNumbers(newMobs, "mobs.yml: ", errors);
         if (!errors.isEmpty()) throw new IllegalArgumentException(String.join("; ", errors));
@@ -227,9 +252,27 @@ public final class InsomniaConfig {
     }
 
     /** Every problem in the main configuration; empty when it is usable. */
-    static List<String> validate(ConfigurationSection config) {
+    static List<String> validate(ConfigurationSection config) { return validate(config, false); }
+
+    private static List<String> validate(ConfigurationSection config, boolean itemRegistryAvailable) {
         List<String> errors = new ArrayList<>();
         validateFiniteNumbers(config, "", errors);
+        for (String ending : List.of("guardian", "wanderer", "liberator", "sovereign")) {
+            String key = "dream.quests.rewards." + ending;
+            if (!config.contains(key)) continue;
+            List<String> rewards = config.getStringList(key);
+            if (rewards.isEmpty() || rewards.size() > 36) errors.add(key + " must contain 1..36 rewards");
+            for (String spec : rewards) {
+                String[] parts = spec.split(":", -1);
+                try {
+                    var material = org.bukkit.Material.valueOf(parts[0].trim().toUpperCase(java.util.Locale.ROOT));
+                    int count = parts.length == 1 ? 1 : Integer.parseInt(parts[1].trim());
+                    if (parts.length > 2 || count < 1 || count > 99 || material == org.bukkit.Material.AIR
+                            || (itemRegistryAvailable && (!material.isItem() || count > material.getMaxStackSize())))
+                        errors.add(key + ": invalid reward " + spec);
+                } catch (IllegalArgumentException ex) { errors.add(key + ": invalid reward " + spec); }
+            }
+        }
         for (String key : List.of("debt_reminder.threshold", "debt_reminder.interval_minutes")) {
             double value = config.getDouble(key, key.endsWith("threshold") ? 50.0 : 15.0);
             double max = key.endsWith("threshold") ? 100.0 : 1440.0;
@@ -391,7 +434,7 @@ public final class InsomniaConfig {
     public double debtPerMinute() { return paced(main.getDouble("fatigue.debt_per_minute", 0.0875), slowdown()); }
     public boolean excludeCreative() { return main.getBoolean("fatigue.exclude_creative", true); }
     public boolean excludeSpectator() { return main.getBoolean("fatigue.exclude_spectator", true); }
-    public boolean localAfkPauseEnabled() { return main.getBoolean("fatigue.pause-afk.enabled", false); }
+    public boolean localAfkPauseEnabled() { return main.getBoolean("fatigue.pause-afk.enabled", true); }
     public int localAfkThresholdSeconds() { return main.getInt("fatigue.pause-afk.threshold_seconds", 300); }
     public long localAfkThresholdMillis() { return localAfkThresholdSeconds() * 1000L; }
     public long dirtyFlushSeconds() { return main.getLong("fatigue.dirty_flush_seconds", 300L); }
@@ -450,6 +493,7 @@ public final class InsomniaConfig {
     }
 
     /** Time acceleration instead of the vanilla instant night skip. */
+    public boolean accelerateDaytime() { return main.getBoolean("sleep.acceleration.daytime", false); }
     public boolean accelerationEnabled() { return sleepEnabled() && main.getBoolean("sleep.acceleration.enabled", true); }
     public double accelerationMinSpeed() { return main.getDouble("sleep.acceleration.min_speed", 2.0); }
     public double accelerationMaxSpeed() { return main.getDouble("sleep.acceleration.max_speed", 10.0); }

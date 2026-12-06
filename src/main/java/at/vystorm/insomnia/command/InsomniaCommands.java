@@ -28,13 +28,13 @@ public final class InsomniaCommands {
      */
     public static List<CommandSpec> specs(InsomniaCommand c, DreamCommand d, InsomniaConfig config) {
         return List.of(
-                CommandSpec.command("insomnia").permission(InsomniaCommand.USE)
+                CommandSpec.command("insomnia").aliases("vinsomnia").permission(InsomniaCommand.USE)
                         .executes(ctx -> run(ctx, c))
                         .sub("menu", s -> hide(s, config, InsomniaConfig::menuEnabled).executes(ctx -> run(ctx, c, "menu")))
                         .sub("status", s -> hide(s, config, InsomniaConfig::menuEnabled).playerOnly().executes(ctx -> run(ctx, c, "status")))
-                        .sub("history", s -> hide(s, config, InsomniaConfig::menuEnabled).playerOnly().arg(Arg.word("page").optional().suggests(List.of("1", "2", "3")))
+                        .sub("history", s -> hide(s, config, InsomniaConfig::menuEnabled).playerOnly().arg(Arg.word("page").optional().suggests((ctx, prefix) -> c.pages(ctx.player(), false)))
                                 .executes(ctx -> run(ctx, c, "history", ctx.get("page"))))
-                        .sub("triggers", s -> hide(s, config, InsomniaConfig::menuEnabled).playerOnly().arg(Arg.word("page").optional().suggests(List.of("1", "2", "3")))
+                        .sub("triggers", s -> hide(s, config, InsomniaConfig::menuEnabled).playerOnly().arg(Arg.word("page").optional().suggests((ctx, prefix) -> c.pages(ctx.player(), true)))
                                 .executes(ctx -> run(ctx, c, "triggers", ctx.get("page"))))
                         .sub("admin", s -> s.permission(InsomniaCommand.ADMIN)
                                 .executes(ctx -> run(ctx, c, "admin"))
@@ -45,7 +45,11 @@ public final class InsomniaCommands {
                                 .sub("effect", a -> valued(hide(a, config, InsomniaConfig::adminToolsEnabled), c, "effect", (ctx, prefix) -> c.effectNames()))
                                 .sub("spawnmob", a -> valued(hide(a, config, InsomniaConfig::adminToolsEnabled), c, "spawnmob", (ctx, prefix) -> c.mobTiers()))
                                 .sub("reload", a -> a.executes(ctx -> run(ctx, c, "admin", "reload")))
-                                .sub("overview", a -> hide(a, config, InsomniaConfig::adminToolsEnabled).executes(ctx -> run(ctx, c, "admin", "overview"))))
+                                .sub("overview", a -> hide(a, config, InsomniaConfig::adminToolsEnabled)
+                                        .arg(Arg.word("page").optional().suggests((ctx, prefix) -> c.overviewPages()))
+                                        .arg(Arg.playerName("filter").optional())
+                                        .executes(ctx -> run(ctx, c, "admin", "overview", ctx.get("page"), ctx.get("filter"))))
+                                .sub("preflight", a -> hide(a, config, InsomniaConfig::adminToolsEnabled).executes(ctx -> run(ctx, c, "admin", "preflight"))))
                         .build(),
                 dream("dream", d, config),
                 dream("wake", d, config),
@@ -71,11 +75,12 @@ public final class InsomniaCommands {
 CommandSpec.command(name), config, InsomniaConfig::dreamEnabled).permission("insomnia.dream").playerOnly()
                 .executes(ctx -> d.run(ctx.player(), name));
         if(name.equals("dream"))command.sub("quest", s -> hide(s, config, InsomniaConfig::dreamQuestsEnabled).permission("insomnia.dream.quest")
-                .arg(Arg.word("action").optional().suggests((ctx,prefix) -> List.of("status","start","pause","mercy","courage","restore","master").stream().map(ctx::valueName).toList()))
+                .arg(Arg.word("action").optional().suggests((ctx,prefix) -> d.questActions(ctx.player()).stream().map(ctx::valueName).toList()))
                 .executes(ctx -> {String raw=ctx.get("action");String action=raw==null?null:ctx.keyword(raw,"status","start","pause","mercy","courage","restore","master");d.quest(ctx.player(),action==null?raw:action);}));
-        if(name.equals("dream"))command.sub("invite", s -> hide(s, config, InsomniaConfig::dreamCompanionsEnabled).arg(Arg.playerName("player")).executes(ctx -> d.invite(ctx.player(), ctx.get("player"))))
-                .sub("join", s -> hide(s, config, InsomniaConfig::dreamCompanionsEnabled).arg(Arg.playerName("player").optional()).executes(ctx -> d.join(ctx.player(), ctx.get("player"))))
+        if(name.equals("dream"))command.sub("invite", s -> hide(s, config, InsomniaConfig::dreamCompanionsEnabled).arg(Arg.word("player").suggests((ctx, prefix) -> d.companionNames(ctx.player(), false))).executes(ctx -> d.invite(ctx.player(), ctx.get("player"))))
+                .sub("join", s -> hide(s, config, InsomniaConfig::dreamCompanionsEnabled).arg(Arg.word("player").optional().suggests((ctx, prefix) -> d.companionNames(ctx.player(), true))).executes(ctx -> d.join(ctx.player(), ctx.get("player"))))
                 .sub("leave", s -> hide(s, config, InsomniaConfig::dreamCompanionsEnabled).executes(ctx -> d.leave(ctx.player())))
+                .sub("retry", s -> s.executes(ctx -> d.retry(ctx.player())))
                 .sub("weekly", s -> hide(s, config, InsomniaConfig::dreamWeeklyEnabled).executes(ctx -> d.weekly(ctx.player())));
         return command.build();
     }

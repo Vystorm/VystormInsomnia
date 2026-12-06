@@ -37,6 +37,17 @@ public final class InsomniaMenu {
     private FatiguePanel panel;
     private InsomniaWeb web;
     private FatigueOverview overview;
+    private DreamMenu dreams;
+    private java.util.function.BiFunction<org.bukkit.command.CommandSender, Player, List<String>> context = (s,p) -> List.of();
+    public void context(java.util.function.BiFunction<org.bukkit.command.CommandSender, Player, List<String>> context) { this.context = context; }
+    public void dreams(DreamMenu dreams) { this.dreams = dreams; }
+    List<Component> contextLines(Player player) {
+        return context.apply(player, player).stream().map(net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()::deserialize)
+                .map(Component.class::cast).toList();
+    }
+    boolean hasOverview(Player player) { return overview != null && overview.available(player); }
+    void openOverview(Player player) { overview.open(player); }
+    DreamMenu dreams() { return dreams; }
 
     public InsomniaMenu(Plugin plugin, API api, Messages texts, FatigueService fatigue, SleepService sleep,
                         RestedBonusService rested, Runnable reload) {
@@ -61,7 +72,7 @@ public final class InsomniaMenu {
     public void register(FatiguePanel panel, InsomniaWeb web) {
         this.panel = panel;
         this.web = web;
-        if (panel != null) panel.register(this::open, web != null);
+        if (panel != null) { panel.menu(this); panel.register(this::open, web != null); }
         else api.gui().registerMenu(plugin, FatiguePanel.NAME, texts.ref("menu.title"), Material.RED_BED,
                 p -> enabled.getAsBoolean() && p.hasPermission("insomnia.use"), this::open, MenuCategory.CHARACTER.group(),
                 texts.ref("menu.description"));
@@ -160,7 +171,9 @@ public final class InsomniaMenu {
         if (sleep.isSleeping(player.getUniqueId())) lines.add(texts.component(player, "dialog.sleeping"));
         lines.add(Component.text(texts.hint(player, stage), NamedTextColor.GRAY));
 
+        lines.addAll(contextLines(player));
         List<DialogButton> buttons = new ArrayList<>();
+        if (dreams != null && dreams.available(player)) buttons.add(new DialogButton(texts.component(player, "qol.realm"), (p,r) -> dreams.open(p)));
         buttons.add(new DialogButton(texts.component(player, "dialog.refresh"), (p, r) -> open(p)));
         buttons.add(new DialogButton(texts.component(player, "panel.tab-history"), (p, r) -> openHistory(p, false)));
         buttons.add(new DialogButton(texts.component(player, "panel.tab-triggers"), (p, r) -> openHistory(p, true)));
@@ -168,7 +181,7 @@ public final class InsomniaMenu {
         if (player.hasPermission(ADMIN)) buttons.add(new DialogButton(coreLang.translatable("menu.settings-button"), (p, r) -> {
             if (!api.settings().openSection(p, settingsKey(plugin))) coreLang.send(p, "common.settings-unavailable");
         }));
-        if (overview != null && player.hasPermission(ADMIN))
+        if (hasOverview(player))
             buttons.add(new DialogButton(texts.component(player, "overview.button"), (p, r) -> overview.open(p)));
         if (web != null && web.available()) buttons.add(new DialogButton(texts.component(player, "dialog.web"), (p, r) -> web.open(p, null)));
         buttons.add(new DialogButton(Component.text("← ").append(coreLang.translatable(MenuCategory.CHARACTER.langKey() + ".title")),

@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.model.PlayerFatigueState;
 import org.bukkit.Bukkit;
@@ -22,7 +24,7 @@ public final class RestedBonusService {
     }
 
     public void grant(Player player, long now) {
-        if (!config.restedEnabled() || !fatigue.ready(player.getUniqueId())) return;
+        if (!config.restedEnabled() || !fatigue.ready(player.getUniqueId()) || config.denied(Key.REST_BONUS, player)) return;
         fatigue.require(player.getUniqueId()).restedUntilEpochMillis(now + config.restedDurationMillis());
     }
 
@@ -34,15 +36,16 @@ public final class RestedBonusService {
 
     public void applyXp(PlayerExpChangeEvent event, long now) {
         if (event.getAmount() <= 0 || !active(event.getPlayer().getUniqueId(), now)) return;
-        int adjusted = Math.max(event.getAmount(), (int) Math.round(event.getAmount() * config.restedXpMultiplier()));
-        event.setAmount(adjusted);
+        if (config.denied(Key.REST_BONUS, event.getPlayer())) return;
+        fatigue.state(event.getPlayer().getUniqueId()).ifPresent(state ->
+                event.setAmount(state.restedXp(event.getAmount(), config.restedXpMultiplier())));
     }
 
     public void applyHunger(FoodLevelChangeEvent event, long now) {
         if (!(event.getEntity() instanceof Player player)) return;
         if (!active(player.getUniqueId(), now)) return;
         int current = player.getFoodLevel();
-        if (event.getFoodLevel() >= current) return;
+        if (event.getFoodLevel() >= current || config.denied(Key.REST_BONUS, player)) return;
         int loss = current - event.getFoodLevel();
         double keepFraction = Math.max(0.0, Math.min(1.0, config.restedHungerReduction()));
         double expectedLoss = loss * (1.0 - keepFraction);
@@ -61,7 +64,7 @@ public final class RestedBonusService {
             if (!active(player.getUniqueId(), now) || activity.inCombat(player.getUniqueId(), now)) continue;
             if (player.isDead() || player.getHealth() <= 0.0) continue;
             double max = player.getMaxHealth();
-            if (player.getHealth() < max) player.setHealth(Math.min(max, player.getHealth() + amount));
+            if (player.getHealth() < max && !config.denied(Key.REST_BONUS, player)) player.setHealth(Math.min(max, player.getHealth() + amount));
         }
     }
 

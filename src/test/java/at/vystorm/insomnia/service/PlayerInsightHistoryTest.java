@@ -7,6 +7,18 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
 class PlayerInsightHistoryTest {
+    @Test void frequentSamplesKeepRareEventsAcrossReload() {
+        var history = new PlayerInsightHistory();
+        UUID player = UUID.randomUUID();
+        history.mark(player, 0, 80, 40, "hallucination:yawn");
+        for (int i = 1; i < 100; i++) history.sample(player, i * 60_000L, 80, 40);
+        var reloaded = new PlayerInsightHistory();
+        reloaded.restore(player, history.encode(player));
+        assertEquals(history.recent(player), reloaded.recent(player));
+        assertEquals("hallucination:yawn", reloaded.recent(player).getFirst().marker());
+        assertEquals(9, reloaded.recent(player).size());
+    }
+
     @Test
     void keepsBoundedSamplesAndActualEventMarkersPerPlayer() {
         PlayerInsightHistory history = new PlayerInsightHistory();

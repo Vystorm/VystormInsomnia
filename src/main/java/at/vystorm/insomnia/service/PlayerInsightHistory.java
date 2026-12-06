@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Bounded, memory-only personal fatigue timeline. Entries are discarded on logout/restart. */
+/** Bounded personal fatigue timeline restored from player data on join. */
 public final class PlayerInsightHistory {
     public static final int MAX_ENTRIES = 24;
     public record Entry(long atMillis, double fatigue, double debt, String marker) {}
@@ -28,12 +28,28 @@ public final class PlayerInsightHistory {
     private void add(UUID player, Entry entry) {
         Deque<Entry> history = entries.computeIfAbsent(player, ignored -> new ArrayDeque<>());
         history.addLast(entry);
-        while (history.size() > MAX_ENTRIES) history.removeFirst();
+        if (history.size() > MAX_ENTRIES || (entry.marker().equals("sample") &&
+                history.stream().filter(row -> row.marker().equals("sample")).count() > 8)) {
+            Entry sample = history.stream().filter(row -> row.marker().equals("sample")).findFirst().orElse(null);
+            if (sample != null) history.remove(sample);
+            else history.removeFirst();
+        }
     }
 
     public List<Entry> recent(UUID player) {
         Deque<Entry> history = entries.get(player);
         return history == null ? List.of() : List.copyOf(new ArrayList<>(history));
+    }
+
+    private static final com.google.gson.Gson JSON = new com.google.gson.Gson();
+    public String encode(UUID player) { return JSON.toJson(recent(player)); }
+
+    public void restore(UUID player, String saved) {
+        if (saved == null || saved.isBlank() || saved.length() > 65536) return;
+        try {
+            Entry[] rows = JSON.fromJson(saved, Entry[].class);
+            if (rows != null) for (Entry row : rows) if (row != null && row.marker() != null) add(player, row);
+        } catch (com.google.gson.JsonParseException ignored) { /* discard malformed history only */ }
     }
 
     public void forget(UUID player) { entries.remove(player); }

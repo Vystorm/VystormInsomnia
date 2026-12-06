@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.model.PlayerFatigueState;
 import at.vystorm.insomnia.ui.Messages;
@@ -72,6 +74,10 @@ public final class CampfireRestService {
         PlayerFatigueState state = fatigue.state(id).orElse(null);
         double floor = config.campfireMinFatigue();
         boolean eligible = state != null && state.fatigue() > floor && eligible(player, now);
+        if ((eligible || tracker.resting(id)) && config.denied(Key.REST_BONUS, player)) {
+            tracker.forget(id);
+            return;
+        }
         RestTracker.Step step = tracker.update(id, world.getUID(), at.getX(), at.getY(), at.getZ(), now, eligible,
                 config.campfireSettleMillis(), () -> campfireNear(at, config.campfireRadius()));
         switch (step) {
@@ -107,7 +113,7 @@ public final class CampfireRestService {
     }
 
     /** A lit campfire or soul campfire within {@code radius} blocks (two below to one above the feet). */
-    static boolean campfireNear(Location at, int radius) {
+    public static boolean campfireNear(Location at, int radius) {
         World world = at.getWorld();
         if (world == null) return false;
         int bx = at.getBlockX(), by = at.getBlockY(), bz = at.getBlockZ();

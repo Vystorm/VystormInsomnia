@@ -12,15 +12,15 @@ In the dream, `/dream invite <player>` asks another dreamer to join you. Compani
 
 `/dream quest status` displays the current chapter, required dungeon or ending. `/dream quest pause` pauses progression without erasing it; `start` resumes it. Ordinary dungeon exploration and loot still work while the campaign is paused. Only actual completed puzzles, waypoint routes and owned combat waves advance the corresponding active chapter. Choices cannot skip chapters or rewrite a finished ending.
 
-`insomnia.dream.quest` defaults to true. `dream.quests.enabled` controls the campaign; `dream.quests.rewards.<ending>` defines each ending's item rewards. Player progress is stored through Core VersionedStore in `data/dream-quests.json`, independently of temporary dream visits. Waking, reconnecting and restarting retain chapters and choices. The completed state is saved before its one-time Core RewardPouch credit; its permanent per-player receipt prevents repeated status commands or restarts from awarding it again. Use `/dreamloot` outside the dream to claim pending entries, one per use. The campaign reuses the existing dream world, visit snapshots, reward pouch and master runtime task. Story text, choices and help are available in all seven languages.
+`insomnia.dream.quest` defaults to true. `dream.quests.enabled` controls the campaign; `dream.quests.rewards.<ending>` defines each ending's item rewards. Player progress is stored through Core VersionedStore in `data/dream-quests.json`, independently of temporary dream visits. Waking, reconnecting and restarting retain chapters and choices. The completed state is saved before its one-time Core RewardPouch credit; its permanent per-player receipt prevents repeated status commands or restarts from awarding it again. Use `/dreamloot` outside the dream to claim as many pending entries as fit. The campaign reuses the existing dream world, visit snapshots, reward pouch and master runtime task. Story text, choices and help are available in all seven languages.
 
 ## Existing gameplay
 
 - **Fatigue and sleep debt:** separate values from 0–100, with five stages at 0/20/40/60/80. With the defaults each stage takes about 6 h 40 min of normal play; `fatigue.slowdown` sets the whole pace in one value (1.0 = the pace up to 0.32.0, 2.5 = default, 3.0 = three times as long). Sprinting, swimming, mining and combat increase the active fatigue rate. The highest active multiplier applies, rather than multiplying all activities together.
 - **Actual-time sleep:** falling asleep, light sleep and deep sleep normally take about a minute. A partial rest reduces fatigue and debt; full deep sleep clears them and grants Rested. Roofs, lighting, nearby monsters, weather and furnishings influence sleep quality.
 - **Bedrooms and campfire rest:** six furnishing categories contribute comfort. Campfires provide bounded emergency fatigue relief after settling nearby; they do not repay sleep debt or grant Rested.
-- **Sleep choices and acceleration:** choose a wake-up time, enter a dream or get up through a dialog or clickable chat. Night speed follows the proportion of sleepers; individual wake times, disabled worlds and gamerules remain respected. Bedrock/Floodgate and older servers receive the chat fallback.
-- **Stimulants:** configurable coffee and energy drinks temporarily suppress visible fatigue. Repeated use increases tolerance and the later crash; underlying sleep debt remains. Status shows remaining duration and the expected crash.
+- **Sleep choices and acceleration:** choose a wake-up time, enter a dream or get up through a dialog or clickable chat. Night acceleration starts when the world’s required sleeping percentage is reached. Daytime acceleration is a separate setup choice; individual wake times, disabled worlds and gamerules remain respected. Bedrock/Floodgate and older servers receive the chat fallback.
+- **Stimulants:** coffee (craft a honey bottle with cocoa beans on new installations) and configurable energy drinks temporarily suppress visible fatigue. Repeated use increases tolerance and the later crash; underlying sleep debt remains. Status shows remaining duration and the expected crash.
 - **Personal hallucinations and nodding off:** only the tired player sees or hears them, and they grow with the stage (see "Hallucinations" below). During a microsleep a protected equipment mirror remains as an ArmorStand body; damage wakes and hurts its owner. Game mode, flight and visibility are restored on exit or recovery.
 - **Personal mobs and loot:** three fatigue-dependent tiers, owner-only targeting, damage and drop pickup, cleanup on sleep/disconnect and a bounded Echo Shard reward window. Other players cannot farm someone else's encounter.
 - **Dream Realm:** seeded floating terrain with five biomes, upper islands, vegetation, rocks, trails and three dungeons. Cloud Ruins use waypoints, Crystal Vault uses a sequence puzzle, and Nightmare Keep uses owned enemy waves. The world is finite and deliberately separate from WorldForge terrain generation.
@@ -65,7 +65,7 @@ An own `hallucinations.custom_yawn_sound` of 0.32.0 is still used for the yawn; 
 
 ## Feature switches (0.31.0)
 
-Every feature has its own on/off switch in `config.yml`, listed with a one-line description in all seven languages in `/vadmin features`. Changes apply at once, except `web_page.enabled`, `tutorial.enabled`, `integrations.*` and the dream world layout (`dream.world.*`), which apply at the next restart. Core adds new switches to an existing `config.yml` with their comments; a missing switch counts as on.
+Every feature has its own on/off switch in `config.yml`, listed with a one-line description in all seven languages in `/vadmin features`. Changes apply at once, except `web_page.enabled`, `tutorial.enabled` and the dream world layout (`dream.world.*`), which apply at the next restart. Core adds new switches to an existing `config.yml` with their comments; a missing switch counts as on.
 
 - Master switch of the sleep: `sleep.enabled`. Off: beds behave as in vanilla (no sleep stages, no recovery from sleep, no dialog, no time acceleration, no naps, no new rested bonus). The Dream Realm keeps working through `/dream`. Stored fatigue is kept.
 - New in 0.31.0: `sleep.quality.enabled`, `sleep.quality.cozy.enabled`, `activity.enabled`, `hallucinations.effects.<effect>` (one per effect), `dream.world.sky_islands.enabled`, `dream.world.natural_accents.enabled`, `dream.world.natural_objects.enabled`, `dream.world.decorations.enabled`, `menu.enabled`, `admin_tools.enabled` (`/insomnia admin reload` always works), `client_hud.enabled`, `web_page.enabled`, `tutorial.enabled`.
@@ -86,7 +86,7 @@ With Vystorm Core 0.67.0 or newer the plugin offers two rankings in its namespac
 
 | Source id | Counts | Needs |
 | --- | --- | --- |
-| `sleep:nights` | Nights the player slept in a bed until fully rested | `sleep.enabled` |
+| `sleep:nights` | Completed bed rests, including daytime naps | `sleep.enabled` |
 | `sleep:dreams` | Visits to the Dream Realm | `dream.enabled` |
 
 Counting starts with 0.32.0. The counts and the players' last known names are kept in `plugins/VystormInsomnia/data/sleep-counts.json` (a Core store like `data/fatigue.yml`), written together with the regular save of changed player data (`dirty_flush_seconds`) and when the server stops; older versions of the plugin ignore the file. With `storage.type: mysql` the counts stay in this file on each server.
@@ -99,13 +99,27 @@ elements:
   - {type: top, source: "sleep:nights", x: 16, y: 48, rows: 10}
 ```
 
-`rankings.enabled: false` removes both rankings at the next `/insomnia admin reload` and stops counting; the counts already kept stay. `/vadmin placeholders rankings sleep` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.65.0 or newer.
+`rankings.enabled: false` removes both rankings at the next `/insomnia admin reload` and stops counting; the counts already kept stay. `/vadmin placeholders rankings sleep` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; full mode needs Vystorm Core 0.65.0 or newer.
+
+## Area flags
+
+With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Protect's area menu. Denying a flag switches off the following feature locally. Existing server settings still apply.
+
+| Flag | Effect of denial |
+|---|---|
+| `fatigue` | Awake players stop gaining passive fatigue and sleep debt. |
+| `hallucinations` | Players experience no new hallucinations, including afterimages. |
+| `insomnia-mobs` | Personal insomnia mobs and Watchers cannot spawn at that spot. |
+| `microsleep` | Players do not nod off or start a microsleep. |
+| `day-naps` | Beds follow the normal daytime sleep rules. |
+| `dream-world` | Players cannot enter the Dream Realm from a bed in the area. |
+| `rest-bonus` | Campfire recovery, bedroom comfort and Rested bonuses are disabled. |
 
 ## Installation
 
-Install Vystorm Core **0.65.0 or newer** and this JAR in `plugins/`. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Use **Java 25** on 26.x servers and Java 21 on Paper 1.20.6.
+Install this JAR in `plugins/` for basic fatigue and bed recovery. Add [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) **0.65.0 or newer** for the full feature set. Lite mode stores fatigue separately in `lite-fatigue.yml`. Full mode has been tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Use **Java 25** on 26.x servers and Java 21 on Paper 1.20.6.
 
-The first start creates `config.yml`, `stimulants.yml`, `mobs.yml` and language files. English, German, Simplified Chinese, French, Brazilian Portuguese, Italian and Russian follow Core's player language settings. Native dialogs and other modern Paper functionality remain in use where available; guarded Bukkit/chat implementations serve the other supported runtimes. Materials and entity types absent from an older server are diagnosed.
+The first start with compatible Core creates `config.yml`, `stimulants.yml`, `mobs.yml` and language files. English, German, Simplified Chinese, French, Brazilian Portuguese, Italian and Russian follow Core's player language settings. Native dialogs and other modern Paper functionality remain in use where available; guarded Bukkit/chat implementations serve the other supported runtimes. Materials and entity types absent from an older server are diagnosed.
 
 VystormCityClaim and BloodMoon are optional. City/rental sleep bonuses use CityClaim's regions published through Core. BloodMoon modifiers use its public registered service. Neither integration is a hard dependency.
 
@@ -113,10 +127,10 @@ VystormCityClaim and BloodMoon are optional. City/rental sleep bonuses use CityC
 
 | Command | Purpose |
 |---|---|
-| `/insomnia [menu]` | Open the personal fatigue menu |
+| `/insomnia [menu]`, `/vinsomnia [menu]` | Open the personal fatigue menu |
 | `/insomnia status` | Stages, estimated progression, stimulant forecast and sleep quality |
 | `/insomnia history [page]`, `/insomnia triggers [page]` | Read recent session history and hallucination explanations (also the History and Hallucinations tabs of the fatigue menu) |
-| `/insomnia admin overview` | Inspect online players and targeted administrator actions |
+| `/insomnia admin overview [page] [name]` | Inspect online players and targeted administrator actions |
 | `/insomnia admin get <player>` | Inspect a player's values |
 | `/insomnia admin setfatigue|setdebt <player> <value>` | Set 0–100 or use signed changes such as `+10` |
 | `/insomnia admin sleep <player>` | Fully rest a player |
@@ -131,11 +145,13 @@ VystormCityClaim and BloodMoon are optional. City/rental sleep bonuses use CityC
 
 ## Configuration and storage
 
-Use `/vadmin config VystormInsomnia` or edit the three YAML configuration files. Invalid reloads retain the previous valid configuration. Major sections are `fatigue`, `activity`, `sleep`, `dream`, `hallucinations`, `microsleep`, `insomnia_mobs`, `rested`, `rest.campfire`, `debt_reminder` and `player_menu`. Dream generation/seed changes require a restart. Storage and integration switches also require a restart.
+Use `/vadmin config VystormInsomnia` or edit the three YAML configuration files. Invalid reloads retain the previous valid configuration. Major sections are `fatigue`, `activity`, `sleep`, `dream`, `hallucinations`, `microsleep`, `insomnia_mobs`, `rested`, `rest.campfire`, `debt_reminder` and `player_menu`. Dream generation/seed changes require a restart. Storage changes require a restart. Reloading applies CityClaim and BloodMoon switches. Restart after installing a new dependency so its service can be discovered.
+
+Before switching a network to MySQL, configure a distinct server ID on each server and run `/insomnia admin preflight` against Core’s shared database. It lists local player IDs missing from the shared table and overlapping IDs. At startup each named server imports its missing records once. Existing shared values win.
 
 File-backed fatigue uses Core VersionedStore in `data/fatigue.yml`. Optional MySQL/MariaDB fatigue persistence uses Core's shared database settings, versioned migrations, server claims and one-time file import. Dream visits, quest progress and reward pouches use their own local Core-backed stores; the campaign is **per server**, not a network-wide SQL quest system. Do not copy an active server's player snapshots or reward ledgers between servers.
 
-The pre-0.5 `data/players.yml` and `messages.yml` formats are not imported. Custom messages belong under the matching keys in `lang/<language>.yml`. Core restores missing default stimulant/mob entries; edit an unwanted entry instead of only deleting it.
+The pre-0.5 `data/players.yml` and `messages.yml` formats are not imported. Custom messages belong under the matching keys in `lang/<language>.yml`. Core restores missing default stimulant/mob entries; set an unwanted entry’s `enabled` switch to false.
 
 ## API and validation
 

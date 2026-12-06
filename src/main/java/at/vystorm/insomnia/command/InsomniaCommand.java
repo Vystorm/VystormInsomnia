@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.command;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.api.InsomniaStage;
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.model.PlayerFatigueState;
@@ -31,6 +33,8 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
     private final InsomniaMobService mobs;
     private final RestedBonusService rested;
     private final Runnable reload;
+    private java.util.function.Consumer<CommandSender> importPreflight;
+    public void importPreflight(java.util.function.Consumer<CommandSender> preflight) { importPreflight = preflight; }
     private final InsomniaMenu menu;
     private at.vystorm.insomnia.ui.FatigueOverview overview;
     private at.vystorm.insomnia.service.CampfireRestService campfire;
@@ -54,7 +58,7 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
     public static final String ADMIN = "insomnia.admin";
     /** First-level subcommands for players with {@link #USE}; "admin" needs {@link #ADMIN}. */
     public static final List<String> PLAYER_SUBCOMMANDS = List.of("menu", "status", "history", "triggers");
-    public static final List<String> ADMIN_SUBCOMMANDS = List.of("get", "setfatigue", "setdebt", "sleep", "effect", "spawnmob", "reload", "overview");
+    public static final List<String> ADMIN_SUBCOMMANDS = List.of("get", "setfatigue", "setdebt", "sleep", "effect", "spawnmob", "reload", "overview", "preflight");
 
     /** Admin overview for {@code /insomnia admin overview}; without it the subcommand shows the admin usage. */
     public void overview(at.vystorm.insomnia.ui.FatigueOverview overview) { this.overview = overview; }
@@ -96,10 +100,9 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
             if (!(sender instanceof Player player)) { sender.sendMessage(config.message(sender, "player_only")); return true; }
             if (!fatigue.ready(player.getUniqueId())) { sender.sendMessage(config.message(sender, "data_loading")); return true; }
             boolean triggers = args[0].equalsIgnoreCase("triggers");
-            var entries = fatigue.recentHistory(player.getUniqueId()).reversed().stream()
-                    .filter(entry -> !triggers || entry.marker().startsWith("hallucination:")).toList();
-            int pages = Math.max(1, (entries.size() + 7) / 8);
-            Integer page = args.length == 2 ? integer(args, 1) : 1;
+            var entries = entries(player, triggers);
+            int pages = pageCount(entries.size());
+            Integer page = args.length == 2 ? integer(args, 1) : Integer.valueOf(1);
             if (page == null || page < 1 || page > pages) {
                 sender.sendMessage(text(sender, "history.invalid_page", "pages", pages)); return true;
             }
@@ -112,7 +115,8 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
                         marker.equals("sleep_completed") ? "history.sleep_completed" : marker.equals("rest_started") ? "history.rest_started" : marker.startsWith("stimulant:") ? "history.stimulant" :
                         marker.startsWith("hallucination:") ? "history.hallucination" : "history.sample";
                 String event;
-                if (marker.startsWith("hallucination:")) {
+                if (marker.startsWith("admin:")) event = marker.substring(6);
+                else if (marker.startsWith("hallucination:")) {
                     String[] parts = marker.split(":");
                     String stage = parts.length > 2 ? parts[2] : "unknown";
                     try { stage = stageName(sender, at.vystorm.insomnia.api.InsomniaStage.valueOf(stage.toUpperCase(Locale.ROOT))); }
@@ -164,8 +168,17 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
             sender.sendMessage(config.message(sender, OFF));
             return true;
         }
+        if (sub.equals("preflight")) {
+            if (importPreflight != null) importPreflight.accept(sender);
+            return true;
+        }
         if (sub.equals("overview")) {
-            if (overview != null) overview.open(sender);
+            if (overview != null && args.length == 2) overview.open(sender);
+            else if (overview != null) {
+                Integer page = args.length > 2 ? integer(args, 2) : Integer.valueOf(1);
+                if (page == null || page < 1) sender.sendMessage(adminUsage("overview"));
+                else overview.open(sender, page, args.length > 3 ? args[3] : "");
+            }
             else sender.sendMessage(config.message(sender, "admin_usage"));
             return true;
         }
@@ -199,7 +212,10 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
                 Double value = number(args, 3, fatigue.fatigue(target.getUniqueId()));
                 if (value == null) sender.sendMessage(config.message(sender, "invalid_number"));
                 else {
+                    double before = fatigue.fatigue(target.getUniqueId());
+                    double debtBefore = fatigue.sleepDebt(target.getUniqueId());
                     fatigue.setFatigue(target.getUniqueId(), rawForShown(fatigue.require(target.getUniqueId()), value));
+                    fatigue.audit(sender, target, before, debtBefore);
                     sender.sendMessage(text(sender, "admin.set_fatigue", "player", target.getName(), "value", fmt(fatigue.fatigue(target.getUniqueId()))));
                 }
             }
@@ -207,12 +223,18 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
                 Double value = number(args, 3, fatigue.sleepDebt(target.getUniqueId()));
                 if (value == null) sender.sendMessage(config.message(sender, "invalid_number"));
                 else {
+                    double before = fatigue.fatigue(target.getUniqueId());
+                    double debtBefore = fatigue.sleepDebt(target.getUniqueId());
                     fatigue.setDebt(target.getUniqueId(), value);
+                    fatigue.audit(sender, target, before, debtBefore);
                     sender.sendMessage(text(sender, "admin.set_debt", "player", target.getName(), "value", fmt(fatigue.sleepDebt(target.getUniqueId()))));
                 }
             }
             case "sleep" -> {
+                double before = fatigue.fatigue(target.getUniqueId());
+                double debtBefore = fatigue.sleepDebt(target.getUniqueId());
                 sleep.forceRest(target, System.currentTimeMillis());
+                fatigue.audit(sender, target, before, debtBefore);
                 sender.sendMessage(text(sender, "admin.rested", "player", target.getName()));
             }
             case "effect" -> {
@@ -233,6 +255,21 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
         return true;
     }
 
+    private List<at.vystorm.insomnia.service.PlayerInsightHistory.Entry> entries(Player player, boolean triggers) {
+        return fatigue.recentHistory(player.getUniqueId()).reversed().stream()
+                .filter(entry -> !triggers || entry.marker().startsWith("hallucination:")).toList();
+    }
+
+    private static int pageCount(int count) { return Math.max(1, (count + 7) / 8); }
+
+    List<String> overviewPages() { return overview == null ? List.of() : overview.pages(); }
+
+    List<String> pages(Player player, boolean triggers) {
+        if (player == null || !fatigue.ready(player.getUniqueId())) return List.of();
+        return java.util.stream.IntStream.rangeClosed(1, pageCount(entries(player, triggers).size()))
+                .mapToObj(Integer::toString).toList();
+    }
+
     private void status(CommandSender sender, Player target) {
         if (!fatigue.ready(target.getUniqueId())) {
             sender.sendMessage(config.message(sender, "data_loading"));
@@ -245,32 +282,39 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
                 "stage", stageName(sender, state.insomniaStage()),
                 "rested", restedLeft(sender, target));
         sender.sendMessage((sender.equals(target) ? "" : target.getName() + ": ") + message);
+        contextLines(sender, target).forEach(sender::sendMessage);
+    }
+
+    public List<String> contextLines(CommandSender sender, Player target) {
+        PlayerFatigueState state = fatigue.require(target.getUniqueId());
+        List<String> lines = new ArrayList<>();
         var stimulant = at.vystorm.insomnia.service.StimulantForecast.of(state, System.currentTimeMillis());
-        if (stimulant != null) sender.sendMessage(text(sender, "status_stimulant",
+        if (stimulant != null) lines.add(text(sender, "status_stimulant",
                 "minutes", stimulant.seconds() / 60, "seconds", stimulant.seconds() % 60,
                 "uses", stimulant.uses(), "fatigue", fmt(stimulant.fatigueAfterCrash())));
         long grace = at.vystorm.insomnia.service.MicrosleepService.recoveryRemaining(target, System.currentTimeMillis());
-        if (grace > 0) sender.sendMessage(config.message(sender, "microsleep_grace", "seconds", (grace + 999) / 1000));
+        if (grace > 0) lines.add(config.message(sender, "microsleep_grace", "seconds", (grace + 999) / 1000));
         if (target.isOnline() && sleep != null) {
             org.bukkit.Location bed = nearbyBed(target);
-            if (bed != null && config.cozyEnabled()) sender.sendMessage(sleep.cozyLine(sender, "status_cozy", sleep.comfortAt(bed)));
+            if (bed != null && config.cozyEnabled() && !config.denied(Key.REST_BONUS, target)) lines.add(sleep.cozyLine(sender, "status_cozy", sleep.comfortAt(bed)));
         }
         if (target.isOnline()) {
             String reason = fatigue.pausedReason(target);
-            if (campfire != null && campfire.resting(target.getUniqueId())) sender.sendMessage(text(sender, "rest.status"));
-            if ("local_afk".equals(reason)) sender.sendMessage(text(sender, "fatigue.paused_local_afk", "seconds", config.localAfkThresholdSeconds()));
-            else if (reason != null) sender.sendMessage(text(sender, "fatigue.paused_" + reason));
-            else if (config.fatigueEnabled() && !target.isSleeping()) nextStage(sender, state.fatigue());
+            if (campfire != null && campfire.resting(target.getUniqueId())) lines.add(text(sender, "rest.status"));
+            if ("local_afk".equals(reason)) lines.add(text(sender, "fatigue.paused_local_afk", "seconds", config.localAfkThresholdSeconds()));
+            else if (reason != null) lines.add(text(sender, "fatigue.paused_" + reason));
+            else if (config.fatigueEnabled() && !target.isSleeping()) nextStage(sender, state.fatigue(), lines);
         }
+        return lines;
     }
 
     /** "Next stage X in about 1 h 20 min of normal play", estimated from the base rate without activity bonuses. */
-    private void nextStage(CommandSender sender, double fatigueValue) {
+    private void nextStage(CommandSender sender, double fatigueValue, List<String> lines) {
         List<Double> thresholds = config.stageThresholds();
         long minutes = minutesToNextStage(fatigueValue, thresholds, config.baseFatiguePerMinute());
         if (minutes < 0) return;
         InsomniaStage next = InsomniaStage.values()[InsomniaStage.fromFatigue(fatigueValue, thresholds).ordinal() + 1];
-        sender.sendMessage(minutes < 60
+        lines.add(minutes < 60
                 ? text(sender, "status_next.minutes", "stage", stageName(sender, next), "minutes", Math.max(1, minutes))
                 : text(sender, "status_next.hours", "stage", stageName(sender, next), "hours", minutes / 60, "minutes", minutes % 60));
     }
@@ -327,7 +371,7 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
             case "effect" -> "/insomnia admin effect <player> <effect>";
             case "spawnmob" -> "/insomnia admin spawnmob <player> <tier>";
             case "reload" -> "/insomnia admin reload";
-            case "overview" -> "/insomnia admin overview";
+            case "overview" -> "/insomnia admin overview [page] [name]";
             default -> "/insomnia admin " + sub + " <player>";
         };
     }
@@ -373,6 +417,9 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             if (sender.hasPermission(USE)) values.addAll(PLAYER_SUBCOMMANDS);
             if (admin) values.add("admin");
+        } else if (args.length == 2 && sender instanceof Player player && sender.hasPermission(USE)
+                && (args[0].equalsIgnoreCase("history") || args[0].equalsIgnoreCase("triggers"))) {
+            values.addAll(pages(player, args[0].equalsIgnoreCase("triggers")));
         } else if (!args[0].equalsIgnoreCase("admin") || !admin) {
             return List.of();
         } else if (args.length == 2) values.addAll(ADMIN_SUBCOMMANDS);

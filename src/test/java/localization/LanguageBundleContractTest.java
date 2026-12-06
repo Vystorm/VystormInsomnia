@@ -54,8 +54,8 @@ class LanguageBundleContractTest {
     @Test void givenPackagedLanguages_whenLoaded_thenCompleteAndRuntimeTokensPreserved() throws Exception {
         for (String code : LANGUAGES) compare("lang/en.yml", "lang/" + code + ".yml");
     }
-    @Test void givenEnglishTutorial_whenPackaged_thenAllFourTranslationsArePresent() throws Exception {
-        if (getClass().getClassLoader().getResource("tutorial_en.yml") != null)
-            for (String code : LANGUAGES) compare("tutorial_en.yml", "tutorial_" + code + ".yml");
+    @Test void everySupportedLanguageHasTheCompleteTutorial() throws Exception {
+        assertEquals(load("tutorial_en.yml").keySet(), load("tutorial.yml").keySet());
+        for (String code : List.of("fr", "it", "ru", "pt_br", "zh_cn")) compare("tutorial_en.yml", "tutorial_" + code + ".yml");
     }
 }

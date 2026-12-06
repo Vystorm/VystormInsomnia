@@ -72,6 +72,10 @@ public final class SoundCues {
     }
 
     /** Plays the cue for this player only; never throws (a key the server refuses falls back, then stays silent). */
+    public static void play(float scale, Player player, Location at, Cue cue, SoundCategory category, String fallbackKey) {
+        if (scale > 0 && cue != null) play(player, at, new Cue(cue.key(), cue.volume() * scale, cue.pitch()), category, fallbackKey);
+    }
+
     public static void play(Player player, Location at, Cue cue, SoundCategory category, String fallbackKey) {
         if (cue == null || cue.silent()) return;
         try {

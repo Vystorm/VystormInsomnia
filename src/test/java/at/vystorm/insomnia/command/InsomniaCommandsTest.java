@@ -71,6 +71,19 @@ class InsomniaCommandsTest {
 
     private Player admin(Locale locale) { return player(locale, InsomniaCommand.USE, InsomniaCommand.ADMIN, "insomnia.dream"); }
 
+    @Test void commandTreeUsesCallerSpecificSuggestionsAndStableAlias() {
+        var p = player(Locale.US, InsomniaCommand.USE, "insomnia.dream", "insomnia.dream.quest");
+        assertTrue(InsomniaCommands.specs(insomnia, dreams).getFirst().aliases().contains("vinsomnia"));
+        when(insomnia.pages(p, true)).thenReturn(List.of("1"));
+        assertEquals(List.of("1"), trees.get("insomnia").suggest(p, "vinsomnia", new String[]{"triggers", ""}));
+        when(dreams.questActions(p)).thenReturn(List.of("pause", "courage"));
+        assertEquals(List.of("courage"), trees.get("dream").suggest(p, "dream", new String[]{"quest", "c"}));
+        when(dreams.companionNames(p, false)).thenReturn(List.of("Alex"));
+        when(dreams.companionNames(p, true)).thenReturn(List.of("Sam"));
+        assertEquals(List.of("Alex"), trees.get("dream").suggest(p, "dream", new String[]{"invite", ""}));
+        assertEquals(List.of("Sam"), trees.get("dream").suggest(p, "dream", new String[]{"join", ""}));
+    }
+
     private void run(CommandSender sender, String label, String... args) { trees.get(label).execute(sender, label, args); }
 
     @Test
@@ -86,7 +99,7 @@ class InsomniaCommandsTest {
         assertEquals(List.of("menu", "status", "history", "triggers", "help"), r.suggest(player(Locale.US, InsomniaCommand.USE), "insomnia", none));
         assertEquals(List.of("menü", "status", "verlauf", "auslöser", "admin", "hilfe"), r.suggest(admin(Locale.GERMANY), "schlaflos", none));
         assertEquals(List.of("菜单", "状态", "记录", "触发", "管理", "帮助"), r.suggest(admin(Locale.SIMPLIFIED_CHINESE), "失眠", none));
-        assertEquals(List.of("abfragen", "müdigkeit", "schlafschuld", "ausruhen", "effekt", "mob", "neuladen", "übersicht"),
+        assertEquals(List.of("abfragen", "müdigkeit", "schlafschuld", "ausruhen", "effekt", "mob", "neuladen", "übersicht", "preflight"),
                 r.suggest(admin(Locale.GERMANY), "insomnia", new String[]{"admin", ""}));
         assertEquals(List.of("whisper", "shadow"), r.suggest(admin(Locale.US), "insomnia", new String[]{"admin", "effect", "Bob", ""}));
         assertEquals(List.of("+10"), r.suggest(admin(Locale.US), "insomnia", new String[]{"admin", "setfatigue", "Bob", "+"}));
@@ -171,7 +184,7 @@ class InsomniaCommandsTest {
         assertTrue(all.contains("/schlaflos admin neuladen – Konfiguration prüfen und neu laden"), all);
         chat.clear();
         trees.get("insomnia").execute(admin(Locale.GERMANY), "schlaflos", new String[]{"hilfe", "admin", "2"});
-        assertTrue(String.join("\n", chat).contains("/schlaflos admin übersicht – Müdigkeits-Übersicht"), chat.toString());
+        assertTrue(String.join("\n", chat).contains("/schlaflos admin übersicht [SEITE] [NAME] – Müdigkeits-Übersicht"), chat.toString());
     }
 
     @Test

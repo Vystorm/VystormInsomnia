@@ -2,6 +2,8 @@ package at.vystorm.insomnia.service;
 
 import Vystorm.vystorm_core.visual.BlockPosition;
 import Vystorm.vystorm_core.visual.BlockView;
+import at.vystorm.insomnia.InsomniaFlags.Key;
+import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.core.CoreBridge;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -42,7 +44,10 @@ public final class AfterimageService {
     private final Random random = new Random();
     private final Map<UUID, Active> active = new HashMap<>();
 
-    public AfterimageService(Plugin plugin, CoreBridge core) {
+    private final InsomniaConfig config;
+
+    public AfterimageService(Plugin plugin, CoreBridge core, InsomniaConfig config) {
+        this.config = config;
         this.plugin = plugin;
         this.core = core;
     }
@@ -115,7 +120,7 @@ public final class AfterimageService {
             double dx = p.x() + 0.5 - eye.getX(), dy = p.y() + 0.5 - eye.getY(), dz = p.z() + 0.5 - eye.getZ();
             double angle = AfterimageSpots.angle3d(look.getX(), look.getY(), look.getZ(), dx, dy, dz);
             if (AfterimageSpots.vanishes(angle, Math.hypot(dx, dz))) {
-                SoundCues.play(player, new Location(eye.getWorld(), p.x() + 0.5, p.y() + 0.5, p.z() + 0.5), cues.apply("afterimage_vanish"),
+                if (!config.denied(Key.HALLUCINATIONS, player)) SoundCues.play(config.volumeFor(player), player, new Location(eye.getWorld(), p.x() + 0.5, p.y() + 0.5, p.z() + 0.5), cues.apply("afterimage_vanish"),
                         org.bukkit.SoundCategory.AMBIENT, null);
                 end(player.getUniqueId());
                 return;
@@ -128,7 +133,8 @@ public final class AfterimageService {
         for (UUID id : active.keySet().toArray(UUID[]::new)) {
             Active shown = active.get(id);
             Player player = Bukkit.getPlayer(id);
-            if (player == null || !player.isOnline() || now >= shown.until() || shown.view().isClosed()) end(id);
+            if (player == null || !player.isOnline() || now >= shown.until() || shown.view().isClosed()
+                    || config.denied(Key.HALLUCINATIONS, player)) end(id);
             else check(player);
         }
     }

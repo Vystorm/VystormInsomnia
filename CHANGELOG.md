@@ -1,3 +1,23 @@
+## 0.35.0-26.2 — 2026-12-06
+
+- Small XP pickups accumulate the Rested bonus. A full bed rest clears pending Second Wind fatigue. Staff can preview the heartbeat without applying the boost or its cost.
+- Sleep warnings only announce worsening fatigue. Dream admission uses the fatigue at bed entry. Companions no longer trigger their own Keep waves when helping a host.
+- Dream loot and eligible chapters survive storage retries and restarts. A pouch claim delivers as many consecutive entries as fit. The Keep reports party progress and lets players retry a blocked wave.
+- Sleep setup explains the pace, inactivity pause and shared clock policy. Players can wake on full recovery, mute fatigue sounds or dream invitations, and read the tutorial in Simplified Chinese.
+- New installations can craft coffee with honey and cocoa. Players keep doses that tolerance would make ineffective. Owners can disable individual stimulants and mob tiers.
+- Fatigue history survives reconnects. Admin adjustments record the operator and meter changes. Named servers can preview shared database imports, import missing players and journal failed departing saves.
+- The unused sleep.independent_from_night_skip setting has been removed from new configs. Existing copies can be removed. Sleep recovery continues independently of night skips.
+
+- The Fatigue menu shows the next stage, stimulant crash and pause reason. Its Dream Realm tab opens quests, rewards, the weekly challenge and companion invitations. Permanent quest choices now ask for confirmation.
+- Admins can search and page through all online players. Full rest and debt resets ask for confirmation, and disabling admin tools also disables menu actions.
+- Sleep chat supports custom hours and remembered choices. Use `/vinsomnia` as a shortcut for `/insomnia`; history, quest and invitation suggestions reflect what is currently available.
+
+- Insomnia now runs without Vystorm Core. Players get tired while awake, see a message when their fatigue stage changes, and recover by sleeping in a bed. Lite mode saves fatigue separately across restarts. Install Vystorm Core 0.65.0 or newer for dreams, encounters, menus and server settings.
+
+## 0.34.0-26.2
+
+- With Vystorm Core 0.74.0 or newer and Vystorm Protect, the Plugins menu lets admins turn off fatigue gain, hallucinations, personal mob and Watcher spawns, microsleeps, day naps, dream entry and rest bonuses per area. Without this integration, gameplay stays the same.
+
 ## 0.33.0-26.2 — 2026-11-27
 
 - The fatigue menu (`/insomnia`, or Fatigue in `/vmenu`) has three tabs now: **Status** as before, **History** with your recent fatigue and sleep-debt values and when you slept, rested or drank something, and **Hallucinations** with the hallucinations you had and the stage, fatigue and sleep debt that caused them. Until now these lists were only `/insomnia history` and `/insomnia triggers`. All 24 entries of the session are shown at once, newest first, with the time as minutes ago.

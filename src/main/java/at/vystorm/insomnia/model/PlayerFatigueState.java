@@ -7,6 +7,15 @@ import java.util.List;
 import java.util.UUID;
 
 public final class PlayerFatigueState {
+    private double xpRemainder;
+
+    public int restedXp(int amount, double multiplier) {
+        double bonus = xpRemainder + amount * Math.max(0.0, multiplier - 1.0);
+        double whole = Math.floor(bonus + 1e-10);
+        xpRemainder = Math.max(0.0, bonus - whole);
+        return (int) Math.min(Integer.MAX_VALUE, amount + whole);
+    }
+
     private final UUID playerUuid;
     private double fatigue;
     private double sleepDebt;

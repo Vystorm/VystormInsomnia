@@ -21,6 +21,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class InsomniaConfigValidationTest {
+    @Test void refusesInvalidEndingRewards() throws Exception {
+        for (String invalid : List.of("MISSING_ITEM:1", "DIAMOND:0", "STONE:no")) {
+            var yaml = bundled();
+            yaml.set("dream.quests.rewards.guardian", List.of(invalid));
+            assertTrue(InsomniaConfig.validate(yaml).stream().anyMatch(s -> s.contains("rewards.guardian")));
+        }
+    }
+
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.ValueSource(strings = {"fatigue.base_per_minute", "rested.regeneration_per_5_seconds",
             "activity.sprint", "sleep.quality.base", "rest.campfire.min_fatigue", "microsleep.chance_per_check",

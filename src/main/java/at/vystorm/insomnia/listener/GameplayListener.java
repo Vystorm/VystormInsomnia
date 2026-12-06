@@ -162,6 +162,13 @@ public final class GameplayListener implements Listener {
      * Handlers that received cancelled events before still do.
      */
     public void handleSharedEvents(Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages stages) {
+        stages.handle(plugin, PlayerItemConsumeEvent.class, EventStage.PROTECT, event -> {
+            if (stimulants.exhausted(event.getPlayer(), event.getItem())) {
+                event.setCancelled(true);
+                event.getPlayer().sendMessage(config.message(event.getPlayer(), "dose_exhausted"));
+            }
+        });
+        stages.handle(plugin, PlayerItemConsumeEvent.class, EventStage.OBSERVE, this::onConsume);
         stages.handle(plugin, PlayerInteractEvent.class, EventStage.OBSERVE, this::onInteract);
         stages.handle(plugin, PlayerInteractEntityEvent.class, EventStage.OBSERVE, this::onInteractEntity);
         stages.handle(plugin, EntityDamageByEntityEvent.class, EventStage.PROTECT, this::onMobDamage);
@@ -276,7 +283,6 @@ public final class GameplayListener implements Listener {
         if (budget != null) budget.calm(event.getPlayer().getUniqueId(), System.currentTimeMillis());
     }
 
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onConsume(PlayerItemConsumeEvent event) {
         activity.input(event.getPlayer().getUniqueId(), System.currentTimeMillis());
         stimulants.consume(event.getPlayer(), event.getItem(), System.currentTimeMillis());
@@ -376,8 +382,9 @@ public final class GameplayListener implements Listener {
 
     @EventHandler
     public void onStageChange(InsomniaStageChangeEvent event) {
+        if (event.current().ordinal() <= event.previous().ordinal()) return;
         String key = switch (event.current()) {
-            case TIRED -> "stage_tired";
+            case TIRED -> tiredAdvice(event.player());
             case EXHAUSTED -> "stage_exhausted";
             case OVERMUEDET -> "stage_overmuedet";
             case SLEEP_DEPRIVATION -> "stage_sleep_deprivation";
@@ -387,6 +394,20 @@ public final class GameplayListener implements Listener {
         if (stageToasts != null && stageToasts.show(event.player(), event.current(), key)) return;
         String label = config.messages() == null ? "Müdigkeit" : config.messages().ref("menu.chat_button");
         at.vystorm.insomnia.ui.ChatLinks.withMenu(api, event.player(), config.message(event.player(), key), label);
+    }
+
+    private String tiredAdvice(Player player) {
+        double value = fatigue.fatigue(player.getUniqueId());
+        if (config.campfireRestEnabled() && value > config.campfireMinFatigue()
+                && !config.denied(at.vystorm.insomnia.InsomniaFlags.Key.REST_BONUS, player)
+                && at.vystorm.insomnia.service.CampfireRestService.campfireNear(player.getLocation(), config.campfireRadius()))
+            return "tired_fire";
+        if (!config.sleepEnabled() || player.getWorld().getEnvironment() != org.bukkit.World.Environment.NORMAL)
+            return "stage_name.tired";
+        if (player.getWorld().getTime() < 12000 && config.daytimeBedSleepEnabled()
+                && value >= config.dreamMinimumFatigue() && !config.denied(at.vystorm.insomnia.InsomniaFlags.Key.DAY_NAPS, player))
+            return "tired_nap";
+        return "tired_night";
     }
 
     private static Player playerFromDamager(Entity entity) {

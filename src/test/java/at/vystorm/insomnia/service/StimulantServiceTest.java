@@ -80,12 +80,27 @@ class StimulantServiceTest {
         assertEquals(35.0, state.stimulantSuppression(), 1e-9);
         service.consume(player, coffee, 0L);                        // 50 %
         assertEquals(45.0, state.stimulantSuppression(), 1e-9);
-        service.consume(player, coffee, 0L);                        // limit of 3 reached: no effect
+        assertTrue(service.exhausted(player, coffee));
+        assertFalse(service.consume(player, coffee, 0L));
         assertEquals(45.0, state.stimulantSuppression(), 1e-9);
-        assertEquals(4, state.stimulantUses());
-        // crash still grows, but at least a quarter of the full crash per use
-        assertEquals(10.0 + 7.5 + 5.0 + 2.5, state.stimulantCrashPending(), 1e-9);
+        assertEquals(3, state.stimulantUses());
+        // the refused dose adds no crash
+        assertEquals(10.0 + 7.5 + 5.0, state.stimulantCrashPending(), 1e-9);
         assertEquals(60_000L, state.stimulantUntilEpochMillis());
+    }
+
+    @Test void disabledAndTaggedCoffeeLeaveOrdinaryHoneyAlone() {
+        var root = config.stimulants();
+        root.set("coffee.nbt_key", "insomnia_stimulant");
+        root.set("coffee.nbt_value", "coffee");
+        service.reload();
+        ItemStack honey = item(Material.HONEY_BOTTLE);
+        assertFalse(service.consume(player, honey, 0));
+        when(core.getNbt(honey, "insomnia_stimulant")).thenReturn("coffee");
+        assertTrue(service.consume(player, honey, 0));
+        root.set("coffee.enabled", false);
+        service.reload();
+        assertFalse(service.consume(player, honey, 1000));
     }
 
     @Test

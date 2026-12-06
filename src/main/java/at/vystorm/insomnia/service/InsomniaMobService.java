@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.core.CoreBridge;
 import at.vystorm.insomnia.integration.BloodMoonIntegration;
@@ -95,6 +97,7 @@ public final class InsomniaMobService {
                     problems.add("mobs.yml: tier '" + key + "' is not a section and was skipped");
                     continue;
                 }
+                if (!section.getBoolean("enabled", true)) continue;
                 int id;
                 try { id = Integer.parseInt(key); }
                 catch (NumberFormatException ignored) {
@@ -199,7 +202,8 @@ public final class InsomniaMobService {
             if (now < due) continue;
             nextCheck.put(owner, now + config.mobCheckMillis());
             double chance = config.mobSpawnChance() * Math.max(0.0, bloodMoon.insomniaSpawnMultiplier(player));
-            if (random.nextDouble() <= Math.min(1.0, chance)) spawn(player, tierFor(fatigue.fatigue(owner)).id(), now);
+            Tier tier = tierFor(fatigue.fatigue(owner));
+            if (tier != null && random.nextDouble() <= Math.min(1.0, chance)) spawn(player, tier.id(), now);
         }
     }
 
@@ -208,7 +212,7 @@ public final class InsomniaMobService {
         if (tier == null || mobs.size() >= config.maxMobsGlobal()) return false;
         if (byOwner.getOrDefault(owner.getUniqueId(), Set.of()).size() >= config.maxMobsPerPlayer()) return false;
         Location location = spawnLocation(owner);
-        if (location == null) return false;
+        if (location == null || config.deniedAt(Key.INSOMNIA_MOBS, location)) return false;
         EntityType type = tier.types().get(random.nextInt(tier.types().size()));
         Class<? extends Entity> entityClass = type.getEntityClass();
         if (entityClass == null || !LivingEntity.class.isAssignableFrom(entityClass)) return false;
@@ -436,7 +440,7 @@ public final class InsomniaMobService {
     }
 
     private Tier tierFor(double value) {
-        Tier selected = tiers.get(0);
+        Tier selected = null;
         for (Tier tier : tiers) if (value >= tier.minFatigue()) selected = tier;
         return selected;
     }

@@ -339,13 +339,13 @@ class InsomniaSwitchesTest {
     }
 
     @Test void givenReload_whenASwitchChanged_thenCommandListsAreRefreshedAndNothingIsRegisteredAgain() throws Exception {
-        VystormInsomniaPlugin plugin = mock(VystormInsomniaPlugin.class, CALLS_REAL_METHODS);
+        FullMode plugin = mock(FullMode.class, CALLS_REAL_METHODS);
         InsomniaConfig config = SwitchDefaults.on(mock(InsomniaConfig.class));
         var api = mock(Vystorm.vystorm_core.API.class);
         var commands = mock(Vystorm.vystorm_core._uiMethods.commands.CommandInterface.class);
         when(api.command()).thenReturn(commands);
         for (var field : List.of("config", "api", "core", "stimulants", "mobs")) {
-            var f = VystormInsomniaPlugin.class.getDeclaredField(field);
+            var f = FullMode.class.getDeclaredField(field);
             f.setAccessible(true);
             f.set(plugin, switch (field) {
                 case "config" -> config;
@@ -397,7 +397,8 @@ class InsomniaSwitchesTest {
         InsomniaConfig off = with("web_page.enabled", false, "tutorial.enabled", false);
         assertFalse(off.webPageEnabled());
         assertFalse(off.tutorialEnabled());
-        assertTrue(InsomniaConfigEditor.RESTART.containsAll(List.of("web_page", "tutorial", "integrations")));
+        assertTrue(InsomniaConfigEditor.RESTART.containsAll(List.of("web_page", "tutorial")));
+        assertFalse(InsomniaConfigEditor.RESTART.contains("integrations"));
     }
 
     private static <T> T eq(T value) { return org.mockito.ArgumentMatchers.eq(value); }

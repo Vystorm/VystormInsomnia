@@ -15,7 +15,7 @@ dream:
   dungeon_direction: '&b{name} &7– 入口位于 &f{x}, {y}, {z}&7。从抵达点出发的泥土小径通往那里。使用 &f/dream &7可再次列出这些地点。'
   hint_cloud_ruins: '&a云中遗迹：从入口开始按顺序探索地面标记。在终点与金色奖励石互动。'
   hint_crystal_vault: '&b水晶宝库：从入口到最后一个房间，按顺序右键四块水晶地面石。踩错一块会重置顺序。'
-  hint_nightmare_keep: '&5梦魇堡垒：进入竞技场中心，击败你的梦境监守者波次。只计算你自己的击杀；奖励会安全地放入你的梦境袋。'
+  hint_nightmare_keep: "&5进入竞技场。队友击杀也计入你的波次，奖励进入你的战利品袋。"
   tower_departing: '&d高塔正在翻转你的梦境。请站着别动。'
   tower_arrived: '&b你到达了镜像面 {side}。你的梦境计时仍在继续。'
   tower_failed: '&e转移失败。你仍留在这一面。'
@@ -77,9 +77,9 @@ history:
   hallucination: '幻觉 {effect}；阶段 {stage}，疲劳 {fatigue}%，睡眠负债 {debt}%'
   empty: '&7暂无最近记录。'
   no_triggers: '&7本次会话未记录到幻觉。'
-  memory_only: '&8最近记录仅保存在内存中，登出或重启后会清除。'
+  memory_only: "&8近期事件会保留到下次登录。"
 sleep_deep: '&b你进入了深度睡眠。'
-sleep_rested: '&a你醒来了，精力充沛。'
+sleep_rested: "&a你已完全恢复。"
 sleep_summary: '&7你睡了 {seconds} 秒：疲劳 &f{fatigue_before}% → {fatigue_after}%&7，睡眠负债 &f{debt_before}% → {debt_after}%&7。睡到完全恢复才能获得全部效果。'
 status_stimulant: '&e咖啡因：剩余 {minutes} 分 {seconds} 秒；自上次充分休息后已服用 {uses} 次。按当前数值计算，反弹后的疲劳为 &f{fatigue}%&e（活动和睡眠会改变此数值）。'
 stimulant: '&e咖啡因暂时压制了你的疲劳。'
@@ -342,10 +342,10 @@ setting:
   integrations:
     cityclaim:
       label: '城市集成'
-      desc: '城市中的睡眠质量；重启后生效'
+      desc: "城市睡眠质量. 重新加载配置后生效。"
     bloodmoon:
       label: '血月集成'
-      desc: '血月期间睡眠更差；重启后生效'
+      desc: "血月期间的睡眠惩罚. 重新加载配置后生效。"
   rest:
     campfire:
       enabled:
@@ -471,7 +471,7 @@ web:
     sleeping: '你正在睡觉。'
     history: '记录'
     history-empty: '暂无记录——在线时每分钟采样一次。'
-    history-hint: '最近 {count} 分钟（每分钟采样一次，仅限本次游戏会话）。'
+    history-hint: "近期事件会保留到下次登录。 ({count})"
     thresholds: '阶段起始疲劳：{values} %'
     legend-fatigue: '疲劳'
     legend-debt: '睡眠负债'
@@ -585,7 +585,7 @@ sleep_choice:
 # 子命令的 "name" 和 "aliases" 在所有语言中都可使用，英文始终有效。
 commands:
   insomnia:
-    description: "疲劳与睡眠：菜单、状态、记录、触发和管理"
+    description: "疲劳与睡眠：菜单、状态、记录、触发和管理 (/insomnia, /vinsomnia)"
     aliases: [失眠]
     sub:
       menu:
@@ -655,11 +655,16 @@ commands:
             args:
               player: 玩家
               value: 等级
+          preflight:
+            name: preflight
+            aliases: []
+            description: "比较本地疲劳记录和共享数据库"
           reload:
             name: 重载
             aliases: []
             description: "检查并重新加载配置"
           overview:
+            usage: "[页码] [玩家名]"
             name: 总览
             aliases: []
             description: "所有在线玩家的疲劳总览"
@@ -689,6 +694,10 @@ commands:
         name: "离开"
         aliases: []
         description: "离开共享梦境"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "重试受阻的梦魇波次"
       weekly:
         name: "每周"
         aliases: []
@@ -774,8 +783,8 @@ placeholder:
   caffeine_doses: "上次完整休息后服用的兴奋剂剂数"
 rankings:
   nights:
-    label: "睡过的夜晚"
-    description: "玩家在床上睡到完全休息的夜晚数"
+    label: "完整床上休息次数"
+    description: "完整床上休息次数"
   dreams:
     label: "梦境"
     description: "进入梦境的次数"
@@ -806,3 +815,77 @@ effect:
   blindness: '失明'
   sight_loss: '其他人消失了'
   second_wind: '第二口气'
+
+area-flag:
+  fatigue: "疲劳积累"
+  fatigue-desc: "玩家在此处不会因保持清醒而累积疲劳或睡眠债。"
+  hallucinations: "幻觉"
+  hallucinations-desc: "玩家在此处不会产生幻觉或看到残像。"
+  insomnia-mobs: "失眠生物"
+  insomnia-mobs-desc: "失眠生物和观察者不会在此处生成。"
+  microsleep: "微睡眠"
+  microsleep-desc: "玩家在此处不会打瞌睡。"
+  day-naps: "日间小睡"
+  day-naps-desc: "玩家无法在此区域的床上进行日间小睡。"
+  dream-world: "梦境入口"
+  dream-world-desc: "玩家无法从此区域的床进入梦境。"
+  rest-bonus: "休息加成"
+  rest-bonus-desc: "营火休息、卧室舒适度和充分休息加成在此处均不生效。"
+
+qol:
+  realm: "梦境"
+  quest: "梦境任务"
+  pouch: "梦境奖励袋"
+  weekly: "每周噩梦"
+  companions: "梦境伙伴"
+  claim: "领取一份奖励"
+  pending: "待领取奖励：{count}"
+  outside: "醒来后即可领取奖励。"
+  invite: "邀请 {player}"
+  join: "加入 {player} 的梦境"
+  home: "核心主页"
+  confirm: "确认"
+  previous: "上一页"
+  next: "下一页"
+  search: "按名字搜索"
+  rest_confirm: "让 {player} 完全休息？疲劳 {fatigue} → 0，睡眠债 {debt} → 0。重置兴奋剂并开始休息加成。"
+  debt_confirm: "清除 {player} 的睡眠债？{debt} → 0。"
+  quest_confirm: "永久选择「{branch}」？"
+  quest_invalid: "当前无法执行此操作。可用操作：{actions}。"
+
+wind_preview: "预览：速度 I 和急迫 I 持续 {minutes} 分钟，之后疲劳增加 {fatigue}。"
+dream_navigation: "输入 /dream 查看地牢坐标。"
+bed_rest: "距离完全恢复还有 {seconds} 秒。"
+dose_exhausted: "已达到耐受上限，请完全休息后再使用。"
+site_absent: "此梦境世界中没有这项挑战所需的地点。"
+banked: "已领取 {count} 份奖励，剩余 {left} 份。"
+resumed: "疲劳记录已恢复。"
+rest_until_full: "完全恢复后起床 ({seconds}s)"
+dream_void: "你坠出了梦境。"
+dream_hit: "致命一击使你醒来。"
+dream_return: "已保存 {count} 份奖励。未完成的谜题和波次会重置。"
+personal_volume: "幻听音量（%）"
+personal_volume_desc: "设为 0 可关闭个人疲劳音效。"
+entry_enabled: "启用此条目"
+entry_desc: "加载配置时使用此条目。"
+day_clock: "睡眠期间加速白天"
+day_clock_desc: "允许睡眠中的玩家同时加快白天的时间。"
+invite_pref: "梦境邀请"
+invite_desc: "接收其他玩家的梦境邀请。输入 /dream leave 拒绝邀请。"
+invite_muted: "该玩家已关闭梦境邀请。"
+declined: "已拒绝待处理的邀请。"
+wave_progress: "{player} 的第 {wave} 波：已计入 {kills}/{total} 次击杀。"
+wake_bar: "显示睡眠速度"
+wake_bar_desc: "在我睡觉时持续显示时间流速。"
+dream_wait: "梦境仍在冷却，请稍后再试。"
+wave_stalled: "没有安全生成点，梦境计时已暂停。输入 /dream retry 重试本波。"
+coffee_name: "咖啡"
+tired_night: "你累了，夜间可以在安全的床上休息。"
+tired_fire: "你累了，可以在附近点燃的营火旁休息。"
+tired_nap: "你已经足够疲劳，可以在白天小睡。"
+bed_support: "床的两半下方都需要实体方块支撑。"
+bed_space: "请清空床的两半上方各两格空间。"
+import_plan: "缺少：{missing}。已存在：{existing}。共享数据优先。"
+bed_bonus: "完全恢复还需 {seconds} 秒，质量 {quality} 倍。休息加成持续 {minutes} 分钟，经验 {xp} 倍。"
+wave_replacement: "这次击杀不属于队伍，将补充一名守卫。"
+frozen_clock: "世界时间已冻结，休息仍按现实时间进行。"

@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.model.PlayerFatigueState;
 import java.lang.reflect.Field;
@@ -14,6 +16,37 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class RestedBonusServiceTest {
+    @Test void twentySmallPickupsEarnOneExtraPoint() throws Exception {
+        UUID id = UUID.randomUUID();
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(id);
+        var config = mock(InsomniaConfig.class);
+        when(config.restedEnabled()).thenReturn(true);
+        when(config.restedXpMultiplier()).thenReturn(1.05);
+        var service = new RestedBonusService(config, fatigueWith(id, 20_000L), mock(ActivityService.class));
+        int sum = 0;
+        for (int i = 0; i < 20; i++) {
+            var event = new PlayerExpChangeEvent(player, 1);
+            service.applyXp(event, 1000L);
+            sum += event.getAmount();
+        }
+        assertEquals(21, sum);
+    }
+
+    @Test void areaDenialSuppressesAnExistingXpBonus() throws Exception {
+        UUID id = UUID.randomUUID();
+        Player player = mock(Player.class);
+        when(player.getUniqueId()).thenReturn(id);
+        InsomniaConfig config = mock(InsomniaConfig.class);
+        when(config.restedEnabled()).thenReturn(true);
+        when(config.restedXpMultiplier()).thenReturn(1.5);
+        when(config.denied(Key.REST_BONUS, player)).thenReturn(true);
+        var service = new RestedBonusService(config, fatigueWith(id, 20_000L), mock(ActivityService.class));
+        var event = new PlayerExpChangeEvent(player, 8);
+        service.applyXp(event, 10_000L);
+        assertEquals(8, event.getAmount());
+    }
+
     @Test
     void tenPercentHungerReductionPreservesNinetyOfOneHundredSinglePointLosses() throws Exception {
         UUID id = UUID.randomUUID();

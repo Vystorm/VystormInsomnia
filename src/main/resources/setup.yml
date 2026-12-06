@@ -27,13 +27,13 @@
         {
           "id": "slow",
           "label": {
-            "en": "Slowly",
-            "de": "Langsam",
-            "fr": "Lentement",
-            "it": "Lentamente",
-            "pt_br": "Devagar",
-            "ru": "Медленно",
-            "zh_cn": "慢"
+            "en": "Slowly (≈ 13 h 20 min)",
+            "de": "Langsam (≈ 13 h 20 min)",
+            "fr": "Lentement (≈ 13 h 20 min)",
+            "it": "Lentamente (≈ 13 h 20 min)",
+            "pt_br": "Devagar (≈ 13 h 20 min)",
+            "ru": "Медленно (≈ 13 h 20 min)",
+            "zh_cn": "慢 (≈ 13 h 20 min)"
           },
           "set": {
             "config.yml:fatigue.enabled": true,
@@ -44,13 +44,13 @@
         {
           "id": "normal",
           "label": {
-            "en": "Normally",
-            "de": "Normal",
-            "fr": "Normalement",
-            "it": "Normalmente",
-            "pt_br": "Normal",
-            "ru": "Обычно",
-            "zh_cn": "普通"
+            "en": "Normally (≈ 6 h 40 min)",
+            "de": "Normal (≈ 6 h 40 min)",
+            "fr": "Normalement (≈ 6 h 40 min)",
+            "it": "Normalmente (≈ 6 h 40 min)",
+            "pt_br": "Normal (≈ 6 h 40 min)",
+            "ru": "Обычно (≈ 6 h 40 min)",
+            "zh_cn": "普通 (≈ 6 h 40 min)"
           },
           "set": {
             "config.yml:fatigue.enabled": true,
@@ -61,13 +61,13 @@
         {
           "id": "fast",
           "label": {
-            "en": "Quickly",
-            "de": "Schnell",
-            "fr": "Rapidement",
-            "it": "Velocemente",
-            "pt_br": "Rápido",
-            "ru": "Быстро",
-            "zh_cn": "快"
+            "en": "Quickly (≈ 2 h 40 min)",
+            "de": "Schnell (≈ 2 h 40 min)",
+            "fr": "Rapidement (≈ 2 h 40 min)",
+            "it": "Velocemente (≈ 2 h 40 min)",
+            "pt_br": "Rápido (≈ 2 h 40 min)",
+            "ru": "Быстро (≈ 2 h 40 min)",
+            "zh_cn": "快 (≈ 2 h 40 min)"
           },
           "set": {
             "config.yml:fatigue.enabled": true,
@@ -257,6 +257,148 @@
           },
           "set": {
             "config.yml:dream.weekly.enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "inactivity",
+      "text": {
+        "en": "Pause fatigue after how much inactivity?",
+        "de": "Nach welcher Inaktivität soll Müdigkeit pausieren?",
+        "fr": "Après quelle inactivité suspendre la fatigue ?",
+        "it": "Dopo quanta inattività sospendere la fatica?",
+        "pt_br": "Após quanto tempo de inatividade pausar a fadiga?",
+        "ru": "Через сколько минут бездействия приостановить усталость?",
+        "zh_cn": "停止活动多久后暂停增加疲劳？"
+      },
+      "type": "choice",
+      "recommended": "five",
+      "options": [
+        {
+          "id": "five",
+          "label": {
+            "en": "5 min",
+            "de": "5 min",
+            "fr": "5 min",
+            "it": "5 min",
+            "pt_br": "5 min",
+            "ru": "5 min",
+            "zh_cn": "5 分钟"
+          },
+          "set": {
+            "config.yml:fatigue.pause-afk.enabled": true,
+            "config.yml:fatigue.pause-afk.threshold_seconds": 300
+          }
+        },
+        {
+          "id": "ten",
+          "label": {
+            "en": "10 min",
+            "de": "10 min",
+            "fr": "10 min",
+            "it": "10 min",
+            "pt_br": "10 min",
+            "ru": "10 min",
+            "zh_cn": "10 分钟"
+          },
+          "set": {
+            "config.yml:fatigue.pause-afk.enabled": true,
+            "config.yml:fatigue.pause-afk.threshold_seconds": 600
+          }
+        },
+        {
+          "id": "fifteen",
+          "label": {
+            "en": "15 min",
+            "de": "15 min",
+            "fr": "15 min",
+            "it": "15 min",
+            "pt_br": "15 min",
+            "ru": "15 min",
+            "zh_cn": "15 分钟"
+          },
+          "set": {
+            "config.yml:fatigue.pause-afk.enabled": true,
+            "config.yml:fatigue.pause-afk.threshold_seconds": 900
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "it": "Disattivo",
+            "pt_br": "Desligado",
+            "ru": "Выкл.",
+            "zh_cn": "关闭"
+          },
+          "set": {
+            "config.yml:fatigue.pause-afk.enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "id": "clock",
+      "text": {
+        "en": "Speed up the shared clock when enough players sleep?",
+        "de": "Gemeinsame Uhr bei genügend Schlafenden beschleunigen?",
+        "fr": "Accélérer le temps si assez de joueurs dorment ?",
+        "it": "Accelerare il tempo quando dormono abbastanza giocatori?",
+        "pt_br": "Acelerar o tempo quando jogadores suficientes dormem?",
+        "ru": "Ускорять время, когда спит достаточно игроков?",
+        "zh_cn": "达到睡眠人数要求时是否加快时间？"
+      },
+      "type": "choice",
+      "recommended": "night",
+      "options": [
+        {
+          "id": "night",
+          "label": {
+            "en": "Night only",
+            "de": "Nur nachts",
+            "fr": "La nuit",
+            "it": "Solo di notte",
+            "pt_br": "Só à noite",
+            "ru": "Только ночью",
+            "zh_cn": "仅夜间"
+          },
+          "set": {
+            "config.yml:sleep.acceleration.enabled": true,
+            "config.yml:sleep.acceleration.daytime": false
+          }
+        },
+        {
+          "id": "both",
+          "label": {
+            "en": "Day and night",
+            "de": "Tag und Nacht",
+            "fr": "Jour et nuit",
+            "it": "Giorno e notte",
+            "pt_br": "Dia e noite",
+            "ru": "Днём и ночью",
+            "zh_cn": "白天和夜间"
+          },
+          "set": {
+            "config.yml:sleep.acceleration.enabled": true,
+            "config.yml:sleep.acceleration.daytime": true
+          }
+        },
+        {
+          "id": "off",
+          "label": {
+            "en": "Off",
+            "de": "Aus",
+            "fr": "Désactivé",
+            "it": "Disattivo",
+            "pt_br": "Desligado",
+            "ru": "Выкл.",
+            "zh_cn": "关闭"
+          },
+          "set": {
+            "config.yml:sleep.acceleration.enabled": false
           }
         }
       ]

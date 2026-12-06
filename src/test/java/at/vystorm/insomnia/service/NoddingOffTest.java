@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyFloat;
@@ -27,6 +29,12 @@ import org.junit.jupiter.api.Test;
 
 /** Nodding off (0.33.0): a warning first; moving shakes it off, staying idle ends in the blink or the microsleep. */
 class NoddingOffTest {
+    @Test void deniedMicrosleepStartsNoWarning() {
+        when(config.denied(Key.MICROSLEEP, player)).thenReturn(true);
+        assertFalse(service.warn(player, 1000L, false));
+        assertFalse(service.warning(id));
+    }
+
     private Server server;
     private InsomniaConfig config;
     private FatigueService fatigue;
@@ -42,6 +50,7 @@ class NoddingOffTest {
     @BeforeEach void setUp() {
         server = TestServer.fresh();
         config = mock(InsomniaConfig.class);
+        when(config.volumeFor(org.mockito.ArgumentMatchers.any())).thenReturn(1f);
         when(config.cue(anyString())).thenAnswer(i -> SoundCues.DEFAULTS.get(i.getArgument(0)));
         when(config.message(any(), anyString())).thenAnswer(i -> i.getArgument(1));
         when(config.microsleepMinSeconds()).thenReturn(1);

@@ -32,6 +32,17 @@ class DreamReloadTest {
         }
     }
 
+    @Test void oneClaimStopsAtFirstFullInventoryAndReportsRemainingEntries() throws Exception {
+        var pouch = mock(RewardPouch.class);
+        var player = mock(Player.class);
+        var id = UUID.randomUUID();
+        when(player.getUniqueId()).thenReturn(id);
+        when(pouch.pending(id)).thenReturn(3, 2);
+        when(pouch.claim(player)).thenReturn(RewardPouch.ClaimResult.DELIVERED, RewardPouch.ClaimResult.FULL);
+        assertEquals(RewardPouch.ClaimResult.FULL, service(pouch).claim(player));
+        verify(pouch, times(2)).claim(player);
+    }
+
     @Test
     void disablingDreamEntryDoesNotDiscardPendingDungeonCredits() throws Exception {
         RewardPouch pouch = mock(RewardPouch.class);
@@ -40,10 +51,10 @@ class DreamReloadTest {
         String claim = "session:crystal-vault";
         ItemStack[] items = {mock(ItemStack.class)};
         Class<?> rewardType = Class.forName(DreamService.class.getName() + "$PendingReward");
-        var constructor = rewardType.getDeclaredConstructor(UUID.class, String.class, String.class, ItemStack[].class);
+        var constructor = rewardType.getDeclaredConstructor(UUID.class, String.class, String.class, ItemStack[].class, DreamQuestStore.Earned.class);
         constructor.setAccessible(true);
         var pending = new HashMap<String, Object>();
-        pending.put(claim, constructor.newInstance(id, claim, "crystal-vault", items));
+        pending.put(claim, constructor.newInstance(id, claim, "crystal-vault", items, null));
         field(service, "pendingRewards", pending);
         try (var worlds = mockStatic(ManagedWorlds.class); var bukkit = mockStatic(Bukkit.class)) {
             service.reload();

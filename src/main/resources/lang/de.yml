@@ -16,7 +16,7 @@ dream:
   dungeon_direction: '&b{name} &7– Eingang bei &f{x}, {y}, {z}&7. Erdspuren führen vom Start dorthin. &f/dream &7zeigt die Ziele erneut.'
   hint_cloud_ruins: '&aWolkenruinen: Erkunde die Bodenmarkierungen der Reihe nach vom Eingang aus. Am Ende wartet der goldene Belohnungsstein.'
   hint_crystal_vault: '&bKristallgewölbe: Klicke die vier Kristallsteine im Boden vom Eingang bis zur letzten Kammer mit rechts an. Eine falsche Reihenfolge setzt das Rätsel zurück.'
-  hint_nightmare_keep: '&5Nachtmahrfeste: Betritt die Arenamitte und besiege deine Wächterwellen. Nur deine eigenen Siege zählen; die Beute landet sicher im Traumbeutel.'
+  hint_nightmare_keep: "&5Betritt die Arena. Die Kills deiner Gruppe zählen für deine Wellen und Beute."
   tower_departing: '&dDer Turm richtet deinen Traum neu aus. Bleib kurz stehen.'
   tower_arrived: '&bDu bist auf der Spiegelseite {side}. Deine Traumzeit läuft weiter.'
   tower_failed: '&eDer Wechsel war nicht möglich. Du bleibst auf dieser Seite.'
@@ -78,9 +78,9 @@ history:
   hallucination: 'Halluzination: {effect}; Stufe {stage}, Müdigkeit {fatigue}%, Schlafschuld {debt}%'
   empty: '&7Kein aktueller Verlauf.'
   no_triggers: '&7In dieser Sitzung wurden keine Halluzinationen aufgezeichnet.'
-  memory_only: '&8Der Verlauf liegt nur im Arbeitsspeicher und wird bei Logout/Neustart gelöscht.'
+  memory_only: "&8Letzte Ereignisse bleiben nach der Abmeldung gespeichert."
 sleep_deep: '&bDu bist in den Tiefschlaf gefallen.'
-sleep_rested: '&aDu wachst vollständig erholt auf.'
+sleep_rested: "&aDu bist vollständig erholt."
 sleep_summary: '&7Du hast {seconds} s geschlafen: Müdigkeit &f{fatigue_before}% → {fatigue_after}%&7, Schlafschuld &f{debt_before}% → {debt_after}%&7. Schlaf, bis du ganz erholt bist, für die volle Wirkung.'
 status_stimulant: '&eKoffein: noch {minutes} min {seconds} s; {uses} Einnahmen seit dem Ausschlafen. Müdigkeit nach dem Absturz anhand aktueller Werte: &f{fatigue}%&e (Aktivität und Schlaf können das ändern).'
 stimulant: '&eDas Koffein unterdrückt deine Müdigkeit vorübergehend.'
@@ -343,10 +343,10 @@ setting:
   integrations:
     cityclaim:
       label: 'Städte-Anbindung'
-      desc: 'Schlafqualität in Städten; erst nach Neustart wirksam'
+      desc: "Schlafqualität in Städten. Gilt nach dem Neuladen."
     bloodmoon:
       label: 'Blutmond-Anbindung'
-      desc: 'Schlechterer Schlaf im Blutmond; erst nach Neustart wirksam'
+      desc: "Schlafmalus beim Blutmond. Gilt nach dem Neuladen."
   rest:
     campfire:
       enabled:
@@ -472,7 +472,7 @@ web:
     sleeping: 'Du schläfst gerade.'
     history: 'Verlauf'
     history-empty: 'Noch kein Verlauf – ein Messpunkt pro Minute, solange du online bist.'
-    history-hint: 'Letzte {count} Minuten (ein Messpunkt pro Minute, nur diese Spielsitzung).'
+    history-hint: "Letzte Ereignisse bleiben nach der Abmeldung gespeichert. ({count})"
     thresholds: 'Stufen ab {values} % Müdigkeit'
     legend-fatigue: 'Müdigkeit'
     legend-debt: 'Schlafschuld'
@@ -587,7 +587,7 @@ sleep_choice:
 # Englisch geht immer.
 commands:
   insomnia:
-    description: "Müdigkeit und Schlaf: Menü, Status, Verlauf, Auslöser und Verwaltung"
+    description: "Müdigkeit und Schlaf: Menü, Status, Verlauf, Auslöser und Verwaltung (/insomnia, /vinsomnia)"
     aliases: [schlaflos]
     sub:
       menu:
@@ -657,11 +657,16 @@ commands:
             args:
               player: SPIELER
               value: STUFE
+          preflight:
+            name: preflight
+            aliases: []
+            description: "Lokale Müdigkeitsdaten mit der gemeinsamen Datenbank vergleichen"
           reload:
             name: neuladen
             aliases: []
             description: "Konfiguration prüfen und neu laden"
           overview:
+            usage: "[SEITE] [NAME]"
             name: übersicht
             aliases: [uebersicht]
             description: "Müdigkeits-Übersicht aller Spieler online"
@@ -691,6 +696,10 @@ commands:
         name: "verlassen"
         aliases: []
         description: "Den geteilten Traum verlassen"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Eine blockierte Albtraumwelle erneut versuchen"
       weekly:
         name: "woche"
         aliases: []
@@ -776,8 +785,8 @@ placeholder:
   caffeine_doses: "Wachmacher-Dosen seit dem letzten vollen Schlaf"
 rankings:
   nights:
-    label: "Geschlafene Nächte"
-    description: "Nächte, in denen der Spieler im Bett geschlafen hat, bis er ausgeruht war"
+    label: "Vollständige Bettruhe"
+    description: "Vollständige Bettruhe"
   dreams:
     label: "Träume"
     description: "Besuche in der Traumwelt"
@@ -808,3 +817,77 @@ effect:
   blindness: 'Blindheit'
   sight_loss: 'andere verschwunden'
   second_wind: 'zweiter Wind'
+
+area-flag:
+  fatigue: "Müdigkeitszunahme"
+  fatigue-desc: "Spieler bauen hier im Wachzustand keine Müdigkeit oder Schlafschuld auf."
+  hallucinations: "Halluzinationen"
+  hallucinations-desc: "Spieler erleben hier keine Halluzinationen oder Nachbilder."
+  insomnia-mobs: "Insomnia-Kreaturen"
+  insomnia-mobs-desc: "Insomnia-Kreaturen und Beobachter können hier nicht erscheinen."
+  microsleep: "Sekundenschlaf"
+  microsleep-desc: "Spieler nicken hier nicht ein."
+  day-naps: "Tagschlaf"
+  day-naps-desc: "Spieler können hier tagsüber kein Nickerchen im Bett machen."
+  dream-world: "Traumeintritt"
+  dream-world-desc: "Spieler können von Betten in diesem Gebiet aus die Traumwelt nicht betreten."
+  rest-bonus: "Erholungsboni"
+  rest-bonus-desc: "Lagerfeuerrast, Schlafzimmerkomfort und Ausgeruht-Boni haben hier keine Wirkung."
+
+qol:
+  realm: "Traumreich"
+  quest: "Aufgabe"
+  pouch: "Traumbeutel"
+  weekly: "Wöchentlicher Albtraum"
+  companions: "Gefährten"
+  claim: "Eine Belohnung abholen"
+  pending: "Offene Belohnungen: {count}"
+  outside: "Wache auf, um Belohnungen abzuholen."
+  invite: "{player} einladen"
+  join: "{player} beitreten"
+  home: "Core-Startseite"
+  confirm: "Bestätigen"
+  previous: "Vorherige Seite"
+  next: "Nächste Seite"
+  search: "Nach Namen suchen"
+  rest_confirm: "{player} vollständig erholen? Müdigkeit {fatigue} → 0, Schlafschuld {debt} → 0. Stimulanzien werden zurückgesetzt und der Erholungsbonus beginnt."
+  debt_confirm: "Schlafschuld von {player} löschen? {debt} → 0."
+  quest_confirm: "{branch} endgültig wählen?"
+  quest_invalid: "Diese Aktion ist nicht verfügbar. Mögliche Aktionen: {actions}."
+
+wind_preview: "Vorschau: Tempo I und Eile I für {minutes} Min., danach +{fatigue} Müdigkeit."
+dream_navigation: "Mit /dream siehst du die Koordinaten der Verliese."
+bed_rest: "Vollständig erholt in {seconds} s."
+dose_exhausted: "Deine Toleranz ist erschöpft. Ruhe dich vor der nächsten Dosis vollständig aus."
+site_absent: "In dieser Traumwelt fehlt der Ort für diese Herausforderung."
+banked: "{count} Beuteeinträge abgeholt. Übrig: {left}."
+resumed: "Müdigkeit wird wieder erfasst."
+rest_until_full: "Nach vollständiger Erholung aufstehen ({seconds}s)"
+dream_void: "Du bist aus dem Traum gefallen."
+dream_hit: "Ein tödlicher Treffer hat dich geweckt."
+dream_return: "{count} Beuteeinträge gesichert. Offene Rätsel und Wellen beginnen von vorn."
+personal_volume: "Lautstärke der Halluzinationen (%)"
+personal_volume_desc: "0 schaltet persönliche Müdigkeitsgeräusche stumm."
+entry_enabled: "Eintrag aktivieren"
+entry_desc: "Diesen Eintrag beim Laden verwenden."
+day_clock: "Tageszeit beim Schlafen beschleunigen"
+day_clock_desc: "Schlafende dürfen auch den Tag beschleunigen."
+invite_pref: "Traumeinladungen"
+invite_desc: "Einladungen von anderen Träumenden erhalten. Mit /dream leave ablehnen."
+invite_muted: "Dieser Spieler hat Traumeinladungen stummgeschaltet."
+declined: "Offene Einladungen abgelehnt."
+wave_progress: "{player}: Welle {wave}, {kills}/{total} Kills angerechnet."
+wake_bar: "Schlaftempo anzeigen"
+wake_bar_desc: "Uhrtempo während meines Schlafs laufend anzeigen."
+dream_wait: "Deine Traumwartezeit läuft noch. Ruhe dich noch etwas aus."
+wave_stalled: "Kein sicherer Spawn. Die Traumzeit pausiert. Mit /dream retry die Welle erneut versuchen."
+coffee_name: "Kaffee"
+tired_night: "Du bist müde. Schlafe heute Nacht in einem sicheren Bett."
+tired_fire: "Du bist müde. Ruhe dich am nahen Lagerfeuer aus."
+tired_nap: "Du bist müde genug für ein Nickerchen am Tag."
+bed_support: "Unter beiden Betthälften müssen feste Blöcke liegen."
+bed_space: "Lass über beiden Betthälften zwei Blöcke frei."
+import_plan: "Fehlend: {missing}. Vorhanden: {existing}. Gemeinsame Daten haben Vorrang."
+bed_bonus: "Volle Erholung in {seconds} s, Qualität {quality}×. Ausgeruht: {minutes} Min., {xp}× EP."
+wave_replacement: "Kein Gruppenkill: Ein Ersatzwächter erscheint."
+frozen_clock: "Die Weltuhr steht. Erholung läuft in Echtzeit weiter."

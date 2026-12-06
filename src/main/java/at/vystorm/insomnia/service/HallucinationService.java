@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.api.InsomniaStage;
 import at.vystorm.insomnia.config.InsomniaConfig;
 import Vystorm.vystorm_core.schedule.TaskGroup;
@@ -202,8 +204,9 @@ public final class HallucinationService {
 
     /** @return false when the effect could not be shown here (no spot, already showing) */
     private boolean apply(Player player, Effect effect, InsomniaStage stage, long now, boolean preview) {
+        if (config.denied(Key.HALLUCINATIONS, player)) return false;
         switch (effect) {
-            case YAWN -> SoundCues.play(player, player.getLocation(), config.cue("yawn"), SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
+            case YAWN -> SoundCues.play(config.volumeFor(player), player, player.getLocation(), config.cue("yawn"), SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
             case HEAVY_EYELIDS -> { return eyelids(player, stage, now); }
             case WHISPERS -> whisper(player, now);
             case AFTERIMAGE -> { return afterimages != null && afterimages.show(player, now); }
@@ -215,9 +218,9 @@ public final class HallucinationService {
                 // the pool shows it at Overtired: warning and a one-second blink; the preview shows the full nod-off
                 return microsleep != null && microsleep.warn(player, now, !preview && stage != InsomniaStage.SLEEP_DEPRIVATION);
             }
-            case FOOTSTEPS -> player.playSound(player.getLocation(), "minecraft:entity.zombie.step", SoundCategory.HOSTILE, 0.7f, 0.75f);
-            case CREEPER -> player.playSound(player.getLocation(), "minecraft:entity.creeper.primed", SoundCategory.HOSTILE, 0.9f, 1.0f);
-            case DOOR -> player.playSound(player.getLocation(), "minecraft:block.wooden_door.close", SoundCategory.BLOCKS, 0.7f, 0.8f);
+            case FOOTSTEPS -> SoundCues.play(config.volumeFor(player), player, player.getLocation(), new SoundCues.Cue("minecraft:entity.zombie.step", 0.7f, 0.75f), SoundCategory.HOSTILE, null);
+            case CREEPER -> SoundCues.play(config.volumeFor(player), player, player.getLocation(), new SoundCues.Cue("minecraft:entity.creeper.primed", 0.9f, 1.0f), SoundCategory.HOSTILE, null);
+            case DOOR -> SoundCues.play(config.volumeFor(player), player, player.getLocation(), new SoundCues.Cue("minecraft:block.wooden_door.close", 0.7f, 0.8f), SoundCategory.BLOCKS, null);
             case DARKNESS -> player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, 60, 0, false, false, false));
             case BLINDNESS -> player.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, 40, 0, false, false, false));
             case SHADOW -> {
@@ -239,7 +242,7 @@ public final class HallucinationService {
         UUID id = player.getUniqueId();
         long since = activity == null ? now : activity.lastInputAt(id);
         boolean yawnFirst = stage.ordinal() >= InsomniaStage.OVERMUEDET.ordinal();
-        if (yawnFirst) SoundCues.play(player, player.getLocation(), config.cue("yawn"), SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
+        if (yawnFirst) SoundCues.play(config.volumeFor(player), player, player.getLocation(), config.cue("yawn"), SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
         eyelidsUntil.put(id, now + 6_000L);
         tasks.later(yawnFirst ? 20L : 1L, () -> pulse(id, since));
         tasks.later(yawnFirst ? 80L : 60L, () -> pulse(id, since));
@@ -254,7 +257,7 @@ public final class HallucinationService {
         long now = System.currentTimeMillis();
         // the calm rules again: the pulse comes up to four seconds after the check
         if (player.isDead() || budget.busyNow(id, now) || (activity != null && activity.inCombat(id, now))
-                || (sleep != null && sleep.isSleeping(id)) || away.test(id)) { eyelidsUntil.remove(id); return; }
+                || (sleep != null && sleep.isSleeping(id)) || away.test(id) || config.denied(Key.HALLUCINATIONS, player)) { eyelidsUntil.remove(id); return; }
         player.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, EYELID_TICKS, 0, false, false, false));
     }
 
@@ -273,7 +276,7 @@ public final class HallucinationService {
         if (key == null) return;
         // odd pitch: lower than natural, so the soul sighs and cave sounds read as voices
         var cue = new SoundCues.Cue(key, volume, (float) (0.55 + random.nextDouble() * 0.3));
-        SoundCues.play(player, at, cue, SoundCues.WHISPER_CATEGORY, SoundCues.WHISPERS.get(0));
+        SoundCues.play(config.volumeFor(player), player, at, cue, SoundCues.WHISPER_CATEGORY, SoundCues.WHISPERS.get(0));
         lastWhisper.put(player.getUniqueId(), key);
         whispers.put(player.getUniqueId(), new Whisper(at.getWorld().getUID(), at.getX(), at.getY(), at.getZ(), now + 6_000L, key));
     }

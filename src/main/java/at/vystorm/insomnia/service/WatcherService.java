@@ -1,5 +1,8 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+import at.vystorm.insomnia.config.InsomniaConfig;
+
 import Vystorm.vystorm_core.schedule.TaskGroup;
 import at.vystorm.insomnia.core.CoreBridge;
 import org.bukkit.Bukkit;
@@ -47,7 +50,10 @@ public final class WatcherService {
     private final WatcherBook book = new WatcherBook();
     private long lastTick;
 
-    public WatcherService(Plugin plugin, CoreBridge core) {
+    private final InsomniaConfig config;
+
+    public WatcherService(Plugin plugin, CoreBridge core, InsomniaConfig config) {
+        this.config = config;
         this.plugin = plugin;
         this.core = core;
         this.tasks = core.api().tasks().of(plugin, "watcher");
@@ -80,7 +86,7 @@ public final class WatcherService {
     public boolean show(Player owner, long now, boolean preview) {
         if (active(owner.getUniqueId())) return false;
         Location spot = spot(owner, preview);
-        if (spot == null) return false;
+        if (spot == null || config.deniedAt(Key.INSOMNIA_MOBS, spot)) return false;
         ArmorStand stand = owner.getWorld().spawn(spot, ArmorStand.class, s -> {
             // hidden before the first spawn packet can leave, like the nightmare mobs
             s.setVisibleByDefault(false);
@@ -109,7 +115,7 @@ public final class WatcherService {
             core.high("Watcher not shown: " + failure.getMessage());
             return false;
         }
-        SoundCues.play(owner, towards(owner, spot), cues.apply("watcher_appear"), org.bukkit.SoundCategory.AMBIENT, null);
+        SoundCues.play(config.volumeFor(owner), owner, towards(owner, spot), cues.apply("watcher_appear"), org.bukkit.SoundCategory.AMBIENT, null);
         book.add(new WatcherBook.Sighting(owner.getUniqueId(), stand.getUniqueId(), spot.getWorld().getUID(),
                 spot.getX(), spot.getY(), spot.getZ(), now, 0L));
         UUID ownerId = owner.getUniqueId();
@@ -197,6 +203,10 @@ public final class WatcherService {
             Entity entity = Bukkit.getEntity(s.entity());
             boolean present = owner != null && owner.isOnline() && !owner.isDead() && !owner.isSleeping()
                     && entity != null && entity.isValid() && owner.getWorld().getUID().equals(s.world());
+            if (present && config.denied(Key.HALLUCINATIONS, owner)) {
+                end(s.owner(), false);
+                continue;
+            }
             double distance = Double.MAX_VALUE;
             if (present) {
                 Location eye = owner.getEyeLocation();
@@ -223,7 +233,7 @@ public final class WatcherService {
         if (puff && player != null && player.getWorld().getUID().equals(s.world())) {
             Location where = new Location(player.getWorld(), s.x(), s.y() + 1.0, s.z());
             core.particle(player, Particle.SMOKE, where, 8, null);
-            SoundCues.play(player, towards(player, where), cues.apply("watcher_vanish"), org.bukkit.SoundCategory.AMBIENT, null);
+            SoundCues.play(config.volumeFor(player), player, towards(player, where), cues.apply("watcher_vanish"), org.bukkit.SoundCategory.AMBIENT, null);
         }
     }
 

@@ -16,11 +16,18 @@ final class DreamCompanions {
 
     /** Result codes: ok, self, already, host-busy, target-busy, full. */
     String invite(UUID host, UUID target, long now, long ttlMillis, int max) {
+        String result = eligibility(host, target, max);
+        if (!result.equals("ok")) return result;
+        if (invitesFor(target, now).contains(host)) return "pending";
+        invites.computeIfAbsent(target, k -> new HashMap<>()).put(host, now + ttlMillis);
+        return "ok";
+    }
+
+    String eligibility(UUID host, UUID target, int max) {
         if (host.equals(target)) return "self";
         if (hostOf.containsKey(host)) return "host-busy";
         if (hostOf.containsKey(target) || companions.containsKey(target)) return hostOf.get(target) != null && hostOf.get(target).equals(host) ? "already" : "target-busy";
         if (companions.getOrDefault(host, new LinkedHashSet<>()).size() >= Math.max(1, max)) return "full";
-        invites.computeIfAbsent(target, k -> new HashMap<>()).put(host, now + ttlMillis);
         return "ok";
     }
 
@@ -38,6 +45,8 @@ final class DreamCompanions {
         invites.remove(target);
         return "ok";
     }
+
+    boolean decline(UUID target) { return invites.remove(target) != null; }
 
     /** Hosts with an open invitation for {@code target}, newest expiry first. */
     List<UUID> invitesFor(UUID target, long now) {

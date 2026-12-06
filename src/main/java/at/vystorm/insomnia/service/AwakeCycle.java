@@ -32,11 +32,6 @@ public final class AwakeCycle {
         pdc.set(SECOND_WIND_DUE, PersistentDataType.LONG, dueAt);
     }
 
-    /** Preview by an admin: the boost and its cost, but the player's cycle mark stays as it was. */
-    public static void previewSecondWind(PersistentDataContainer pdc, long dueAt) {
-        pdc.set(SECOND_WIND_DUE, PersistentDataType.LONG, dueAt);
-    }
-
     /** The due time of a running Second wind, or -1. */
     public static long secondWindDue(PersistentDataContainer pdc) {
         Long due = pdc.get(SECOND_WIND_DUE, PersistentDataType.LONG);

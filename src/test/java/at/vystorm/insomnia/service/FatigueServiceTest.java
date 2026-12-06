@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.api.InsomniaStage;
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.event.InsomniaStageChangeEvent;
@@ -21,6 +23,18 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 class FatigueServiceTest {
+    @Test void deniedTimeAddsNeitherFatigueNorDebtOnExit() {
+        when(config.denied(Key.FATIGUE, player)).thenReturn(true, false);
+        state.lastUpdateEpochMillis(0L);
+        service.tick(60_000L);
+        assertEquals(19.0, state.fatigue());
+        assertEquals(0.0, state.sleepDebt());
+        when(activity.multiplier(player.getUniqueId(), 120_000L)).thenReturn(1.0);
+        service.tick(120_000L);
+        assertEquals(20.0, state.fatigue());
+        assertEquals(0.5, state.sleepDebt());
+    }
+
     @Test
     @SuppressWarnings("unchecked")
     void staleDatabaseCallbackCannotInstallStateIntoAReconnectedSession() {

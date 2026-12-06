@@ -47,6 +47,8 @@ public final class FatiguePanel {
     private final SleepService sleep;
     private final RestedBonusService rested;
     private final Panels panels;
+    private InsomniaMenu menu;
+    void menu(InsomniaMenu menu) { this.menu = menu; }
 
     public FatiguePanel(Plugin plugin, API api, Messages texts, FatigueService fatigue, SleepService sleep, RestedBonusService rested) {
         this.plugin = Objects.requireNonNull(plugin, "plugin");
@@ -68,6 +70,7 @@ public final class FatiguePanel {
         panels.register(NAME, builder
                 .access(p -> enabled.getAsBoolean() && p.hasPermission("insomnia.use"))
                 .menu(MenuCategory.CHARACTER, Material.RED_BED, texts.ref("menu.description"))
+                .dialogFallback(true)
                 .fallback(fallback)
                 .render(this::render)
                 .build());
@@ -80,7 +83,7 @@ public final class FatiguePanel {
     /** {@code menu.enabled} (0.31.0): while it is false the panel and its menu entry are not offered. */
     public void enabledWhen(java.util.function.BooleanSupplier enabled) { this.enabled = Objects.requireNonNull(enabled, "enabled"); }
 
-    private Panel render(PanelContext ctx) {
+    Panel render(PanelContext ctx) {
         Player player = ctx.player();
         PlayerFatigueState state = fatigue.state(player.getUniqueId()).orElse(null);
         Panel page = Panel.page(ctx.text("dialog.title")).size(Panel.Size.SMALL).icon(Ui.item(Material.RED_BED));
@@ -90,8 +93,21 @@ public final class FatiguePanel {
         Ui.Box status = Ui.col().gap(6).children(elements(view, ctx, texts.stageName(player, view.stage()), texts.hint(player, view.stage()),
                 texts.restedLeft(player, view.restedMinutes())).toArray(Ui.Element<?>[]::new));
         List<PlayerInsightHistory.Entry> recent = fatigue.recentHistory(player.getUniqueId());
-        page.size(Panel.Size.MEDIUM).children(tabs(ctx, status, historyLines(texts, player, recent, false, now), historyLines(texts, player, recent, true, now)));
-        return page.footer(footer(ctx, player.hasPermission(InsomniaMenu.ADMIN) ? InsomniaMenu.settingsKey(plugin) : null));
+        if (menu != null) {
+            var plain = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText();
+            menu.contextLines(player).forEach(line -> status.child(Ui.text(plain.serialize(line))));
+        }
+        var tabs = tabs(ctx, status, historyLines(texts, player, recent, false, now), historyLines(texts, player, recent, true, now));
+        if (menu != null && menu.dreams() != null && menu.dreams().available(player))
+            tabs.tab("dream", ctx.text("qol.realm"), menu.dreams().panel(ctx));
+        tabs.tab("home", ctx.text("qol.home"), Ui.button("home").label(ctx.text("qol.home"))
+                .onClick(a -> { api.gui().openDirectory(player, 0); return Result.ok(); }));
+        page.size(Panel.Size.LARGE).children(tabs);
+        List<Ui.Button> buttons = new ArrayList<>(List.of(footer(ctx,
+                player.hasPermission(InsomniaMenu.ADMIN) ? InsomniaMenu.settingsKey(plugin) : null)));
+        if (menu != null && menu.hasOverview(player)) buttons.add(Ui.button("overview").label(ctx.text("overview.button"))
+                .onClick(a -> { menu.openOverview(player); return Result.ok(); }));
+        return page.footer(buttons.toArray(Ui.Button[]::new));
     }
 
     /** Footer: refresh; for admins Core's settings panel on the Insomnia section ({@code Button.openSettings}, 0.26.4). */
@@ -138,6 +154,7 @@ public final class FatiguePanel {
 
     /** The event text of one history marker, as {@code /insomnia history} names it. */
     static String event(Messages texts, Player viewer, String marker) {
+        if (marker.startsWith("admin:")) return marker.substring(6);
         if (marker.startsWith("hallucination:")) {
             String[] parts = marker.split(":");
             String stage = parts.length > 2 ? parts[2] : "unknown";

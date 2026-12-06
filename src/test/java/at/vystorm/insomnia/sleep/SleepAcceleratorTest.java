@@ -21,6 +21,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class SleepAcceleratorTest {
+    @Test void sharedClockRequiresWorldQuorumAndDaytimePermission() {
+        assertFalse(SleepAccelerator.canAccelerate(1, 3, 50, 14000, false));
+        assertTrue(SleepAccelerator.canAccelerate(2, 3, 50, 14000, false));
+        assertFalse(SleepAccelerator.canAccelerate(2, 3, 50, 1000, false));
+        assertTrue(SleepAccelerator.canAccelerate(2, 3, 50, 1000, true));
+    }
     @Test
     void ignoredSleeperDoesNotAccelerateTimeButStillWakesAtTheChosenTime() {
         Server server = TestServer.fresh();

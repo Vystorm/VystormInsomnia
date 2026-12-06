@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.dream;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import Vystorm.vystorm_core.API;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStage;
 import Vystorm.vystorm_core._coreMethods.eventRegulator.EventStages;
@@ -38,6 +40,8 @@ public final class DreamService implements Listener {
     private final SleepService sleep;
     private final String worldId;
     private final Map<UUID, Nap> naps = new HashMap<>();
+    private final Set<UUID> restoringBed = new HashSet<>();
+    public boolean restoringBed(UUID id) { return restoringBed.contains(id); }
     private final Map<UUID, PendingEntry> pendingEntries = new HashMap<>();
     private final Map<UUID, DreamVisit> active = new HashMap<>();
     private final Map<String, PendingReward> pendingRewards = new LinkedHashMap<>();
@@ -74,6 +78,11 @@ public final class DreamService implements Listener {
             plugin.getLogger().severe("Dream rewards disabled safely: " + failure.getClass().getSimpleName() + ": " + failure.getMessage());
             pouch = null;
             return false;
+        }
+        for (DreamQuestStore.Earned earned : quests.pending()) {
+            ItemStack[] items = earned.items().stream()
+                    .map(e -> new ItemStack(Material.valueOf(e.material()), e.amount())).toArray(ItemStack[]::new);
+            pendingRewards.put(earned.receipt(), new PendingReward(earned.player(), earned.receipt(), earned.dungeon(), items, earned));
         }
         if (!config.dreamEnabled()) return false;
         loadWeekly();
@@ -160,31 +169,35 @@ public final class DreamService implements Listener {
     public boolean inDream(UUID id) { return active.containsKey(id) || api.worldGenerator().worlds().visits().inVisit(id) && api.worldGenerator().worlds().visits().visit(id).map(v -> worldId.equals(v.worldId())).orElse(false); }
 
     /** Entry command; Core remains the authority for regions, recovery state, cooldown and durable admission. */
-    public void enter(Player player) {
+    public void enter(Player player) { enter(player, true); }
+
+    public void enter(Player player, boolean deliberate) {
         if(active.containsKey(player.getUniqueId())) { showDungeons(player); return; }
-        stopNap(player);
         if (!enabled) { tell(player, config.dreamEnabled() ? "dream.disabled" : at.vystorm.insomnia.command.InsomniaCommand.OFF); return; }
         if (!fatigue.ready(player.getUniqueId())) { tell(player, "data_loading"); return; }
         // Fatigue off: it never rises, so a player below the entry fatigue could never dream (0.31.1).
-        if (!config.fatigueEnabled() && fatigue.fatigue(player.getUniqueId()) < config.dreamMinimumFatigue()) { needs(player, "fatigue.enabled"); return; }
+        if (!config.fatigueEnabled() && fatigue.admissionFatigue(player.getUniqueId()) < config.dreamMinimumFatigue()) { needs(player, "fatigue.enabled"); return; }
         if (player.getGameMode() != GameMode.SURVIVAL) { tell(player, "dream.survival_only"); return; }
         if (activity.inCombat(player.getUniqueId(), System.currentTimeMillis())) { tell(player, "dream.in_combat"); return; }
         if (api.worldGenerator().worlds().visits().inVisit(player.getUniqueId()) || api.worldGenerator().worlds().visits().hasSnapshot(player.getUniqueId())) { tell(player, "dream.recovery_pending"); return; }
-        if (fatigue.fatigue(player.getUniqueId()) < config.dreamMinimumFatigue()) { tell(player, "dream.not_tired", "fatigue", Math.round(fatigue.fatigue(player.getUniqueId()))); return; }
+        if (fatigue.admissionFatigue(player.getUniqueId()) < config.dreamMinimumFatigue()) { tell(player, "dream.not_tired", "fatigue", Math.round(fatigue.admissionFatigue(player.getUniqueId()))); return; }
         String worldName = player.getWorld().getName();
         if (player.getWorld().getEnvironment() != World.Environment.NORMAL || api.worldGenerator().worlds().managed(player.getWorld())) { tell(player, "dream.world_denied"); return; }
         List<String> allowed = config.dreamAllowedWorlds();
         if (!allowed.isEmpty() && allowed.stream().noneMatch(s -> s.equalsIgnoreCase(worldName))) { tell(player, "dream.world_denied"); return; }
+        Location bed = nearbySafeBed(player);
+        if (bed == null) return;
+        Location bedBlock = bed.clone().subtract(0, 1, 0);
+        if (deliberate ? config.deniedOrTell(Key.DREAM_WORLD, player, bedBlock)
+                : config.deniedAt(Key.DREAM_WORLD, player, bedBlock)) return;
         if (player.getItemOnCursor() != null && !api.compat().gameplay().isEmpty(player.getItemOnCursor())) { tell(player, "dream.clear_cursor"); return; }
         if (player.getOpenInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING) {
             for (ItemStack item : player.getOpenInventory().getTopInventory().getContents()) if (item != null && !api.compat().gameplay().isEmpty(item)) { tell(player, "dream.clear_crafting"); return; }
         }
-        Location bed = nearbySafeBed(player);
-        if (bed == null) { tell(player, "dream.bed_required"); return; }
         final DreamLayout.BlockPos arrival = generator.layout().safeSpawn();
         World target = world == null ? null : world.world();
         if (target == null) { tell(player, "dream.disabled"); return; }
-        double f = fatigue.fatigue(player.getUniqueId());
+        double f = fatigue.admissionFatigue(player.getUniqueId());
         long duration = durationMillis(f, config.dreamMinimumFatigue(), config.dreamMaxDurationFatigue(),
                 config.dreamMinDurationMillis(), config.dreamMaxDurationMillis());
         try {
@@ -195,10 +208,13 @@ public final class DreamService implements Listener {
             tell(player, "dream.storage_unavailable"); return;
         }
         long now = System.currentTimeMillis();
-        pendingEntries.put(player.getUniqueId(), new PendingEntry(now, duration, bed.clone(), sleep.qualityAt(player)));
+        if (pendingEntries.containsKey(player.getUniqueId())) return;
+        pendingEntries.put(player.getUniqueId(), new PendingEntry(now, duration, bed.clone(), sleep.qualityAt(player),
+                player.isSleeping() ? player.getBedLocation().clone() : null, sleep.bedSession(player.getUniqueId()),
+                sleep.wakingOnRecovery(player.getUniqueId())));
         Location targetSpawn = new Location(target, arrival.x() + 0.5, arrival.y(), arrival.z() + 0.5);
         if (player.isSleeping()) {
-            player.wakeup(false);
+            if (!stopNap(player)) player.wakeup(false);
             plugin.getServer().getScheduler().runTask(plugin, () -> requestEnter(player, targetSpawn));
         } else requestEnter(player, targetSpawn);
     }
@@ -207,27 +223,60 @@ public final class DreamService implements Listener {
         if (!player.isOnline() || player.isDead() || !pendingEntries.containsKey(player.getUniqueId())) return;
         VisitResult result;
         try { result = api.worldGenerator().worlds().visits().enter(player, worldId, targetSpawn); }
-        catch (RuntimeException failure) { pendingEntries.remove(player.getUniqueId()); plugin.getLogger().warning("Dream entry failed: " + failure.getMessage()); tell(player, "dream.entry_failed"); return; }
+        catch (RuntimeException failure) { resumeRefusedBed(player); plugin.getLogger().warning("Dream entry failed: " + failure.getMessage()); tell(player, "dream.entry_failed"); return; }
         if (!result.ok()) {
-            pendingEntries.remove(player.getUniqueId());
-            tell(player, "dream.entry_refused", "reason", result.name());
+            resumeRefusedBed(player);
+            tell(player, switch (result) {
+                case ALREADY, PENDING_RECOVERY -> "dream.recovery_pending";
+                case BLOCKED_REGION, WRONG_TARGET -> "dream.world_denied";
+                case SNAPSHOT_FAILED -> "dream.storage_unavailable";
+                case NO_WORLD -> "dream.disabled";
+                case COOLDOWN -> "dream_wait";
+                default -> "dream.entry_failed";
+            });
             return;
         }
         // Core enters asynchronously after the durable snapshot; hooks bind the visit on arrival.
     }
 
-    private Location nearbySafeBed(Player player) {
+    private void resumeRefusedBed(Player player) {
+        var request = pendingEntries.remove(player.getUniqueId());
+        if (request == null || request.occupied == null || !player.isOnline() || player.isDead()
+                || player.getWorld() != request.occupied.getWorld() || player.getLocation().distanceSquared(request.occupied) > 16
+                || !safeDayBed(request.occupied.getBlock()) || inDream(player.getUniqueId())
+                || api.worldGenerator().worlds().visits().hasSnapshot(player.getUniqueId())) return;
+        restoringBed.add(player.getUniqueId());
+        try {
+            if (player.sleep(request.occupied, false)) sleep.resumeBed(player, request.rest, request.wakeFully);
+        } finally { restoringBed.remove(player.getUniqueId()); }
+    }
+
+    Location nearbySafeBed(Player player) {
+        if (player.isSleeping()) {
+            Block occupied = player.getBedLocation().getBlock();
+            String problem = bedProblem(occupied);
+            if (problem != null) { tell(player, problem); return null; }
+            return bedFoot(occupied).getLocation().add(0.5, 1, 0.5);
+        }
         Location here = player.getLocation(); Block best = null; double distance = 10.0;
+        String problem = "dream.bed_required";
         for (int x = -3; x <= 3; x++) for (int y = -3; y <= 3; y++) for (int z = -3; z <= 3; z++) {
             Block candidate = here.getBlock().getRelative(x, y, z);
             if (!(candidate.getBlockData() instanceof Bed bedData) || bedData.getPart() != Bed.Part.FOOT) continue;
-            if (!candidate.getRelative(0, -1, 0).getType().isSolid()) continue;
             double d = candidate.getLocation().distanceSquared(here);
+            if (d > 9.0) continue;
+            String obstruction = bedProblem(candidate);
+            if (obstruction != null) { problem = obstruction; continue; }
             if (d <= 9.0 && d < distance) { best = candidate; distance = d; }
         }
-        if (best == null) return null;
-        Location feet = best.getLocation().add(0.5, 1, 0.5);
-        return safeBed(feet) ? feet : null;
+        if (best == null) { tell(player, problem); return null; }
+        return best.getLocation().add(0.5, 1, 0.5);
+    }
+
+    private void interruptedWake(Player player, boolean fell) {
+        wake(player, ExitReason.PLUGIN);
+        tell(player, fell ? "dream_void" : "dream_hit");
+        tell(player, "dream_return", "count", pendingRewards(player));
     }
 
     public void wake(Player player, ExitReason reason) {
@@ -237,20 +286,38 @@ public final class DreamService implements Listener {
         api.worldGenerator().worlds().visits().exit(player, reason);
     }
 
+    public int pendingRewards(Player player) { return pouch == null ? 0 : pouch.pending(player.getUniqueId()); }
+
     public RewardPouch.ClaimResult claim(Player player) {
         if (pouch == null) { tell(player, "dream.disabled"); return RewardPouch.ClaimResult.BUSY; }
         try {
-            creditQuestEnding(player);
-            RewardPouch.ClaimResult result = pouch.claim(player);
-            tell(player, switch (result) {
-                case DELIVERED -> "dream.loot_delivered"; case EMPTY -> "dream.loot_empty";
-                case FULL -> "dream.loot_full"; case BUSY -> "dream.loot_busy"; case RECOVERY_REQUIRED -> "dream.loot_recovery";
-            });
+            try { creditQuestEnding(player); }
+            catch (RuntimeException failure) { plugin.getLogger().warning("Ending reward pending for " + player.getUniqueId() + ": " + failure.getMessage()); }
+            int available = pouch.pending(player.getUniqueId());
+            int delivered = 0;
+            RewardPouch.ClaimResult result;
+            do {
+                result = pouch.claim(player);
+                if (result != RewardPouch.ClaimResult.DELIVERED) break;
+                delivered++;
+            } while (delivered < available);
+            if (delivered > 0) tell(player, "banked", "count", delivered, "left", pouch.pending(player.getUniqueId()));
+            if (delivered == 0 || result != RewardPouch.ClaimResult.DELIVERED) tell(player, claimMessage(result));
             return result;
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Dream reward claim failed for " + player.getUniqueId() + ": " + failure.getMessage());
             tell(player, "dream.loot_recovery"); return RewardPouch.ClaimResult.RECOVERY_REQUIRED;
         }
+    }
+
+    public static String claimMessage(RewardPouch.ClaimResult result) {
+        return switch (result) {
+            case DELIVERED -> "dream.loot_delivered";
+            case EMPTY -> "dream.loot_empty";
+            case FULL -> "dream.loot_full";
+            case BUSY -> "dream.loot_busy";
+            case RECOVERY_REQUIRED -> "dream.loot_recovery";
+        };
     }
 
     public void tick(long now) {
@@ -276,8 +343,8 @@ public final class DreamService implements Listener {
             UUID id = (UUID) entry.getKey(); DreamVisit visit = (DreamVisit) entry.getValue();
             Player player = Bukkit.getPlayer(id);
             if (player == null) continue; // Core's QUIT hook will close session.
-            if (player.getLocation().getY() < DreamWorldGenerator.MIN_Y - 4) { wake(player, ExitReason.PLUGIN); continue; }
-            long remaining = visit.deadline - now;
+            if (player.getLocation().getY() < DreamWorldGenerator.MIN_Y - 4) { interruptedWake(player, true); continue; }
+            long remaining = visit.deadline - (visit.stalledAt == 0 ? now : visit.stalledAt);
             if (remaining <= 0) { tell(player, "dream.waking"); wake(player, ExitReason.PLUGIN); continue; }
             for (int warning : config.dreamWarningSeconds()) {
                 long boundary = warning * 1000L;
@@ -334,11 +401,11 @@ public final class DreamService implements Listener {
         try {
             if (!api.area().regions().flag(event.getBed().getLocation(), "interact", true)) return;
         } catch (RuntimeException unavailable) { return; }
+        if (config.deniedOrTell(Key.DAY_NAPS, event.getPlayer(), event.getBed().getLocation())) return;
         event.setUseBed(Event.Result.ALLOW);
         Player sleeper = event.getPlayer();
         UUID id = sleeper.getUniqueId();
-        Bed data = (Bed) event.getBed().getBlockData();
-        Block foot = data.getPart() == Bed.Part.FOOT ? event.getBed() : event.getBed().getRelative(data.getFacing().getOppositeFace());
+        Block foot = bedFoot(event.getBed());
         naps.put(id, new Nap(sleeper.getLocation().clone(), foot.getLocation().add(.5, 1, .5), sleeper.getPose(), api.compat().gameplay().hasFixedPose(sleeper),sleeper.isSleepingIgnored()));
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             Player player = Bukkit.getPlayer(id);
@@ -366,18 +433,31 @@ public final class DreamService implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBedChoice(PlayerBedEnterEvent event) {
         if (enabled && !config.sleepDialogEnabled() && fatigue.ready(event.getPlayer().getUniqueId())
-                && fatigue.fatigue(event.getPlayer().getUniqueId()) >= config.dreamMinimumFatigue()) tell(event.getPlayer(), "dream.choice");
+                && fatigue.fatigue(event.getPlayer().getUniqueId()) >= config.dreamMinimumFatigue()
+                && canOfferDream(event.getPlayer(), event.getBed())) tell(event.getPlayer(), "dream.choice");
     }
 
-    private boolean safeDayBed(Block bedBlock) {
-        if (!(bedBlock.getBlockData() instanceof Bed clicked)) return false;
-        Block foot = clicked.getPart() == Bed.Part.FOOT ? bedBlock : bedBlock.getRelative(clicked.getFacing().getOppositeFace());
-        if (!(foot.getBlockData() instanceof Bed footData) || footData.getPart() != Bed.Part.FOOT) return false;
-        Block head = foot.getRelative(footData.getFacing());
-        return head.getBlockData() instanceof Bed headData && headData.getPart() == Bed.Part.HEAD
-                && foot.getRelative(0, -1, 0).getType().isSolid() && head.getRelative(0, -1, 0).getType().isSolid()
-                && foot.getRelative(0, 1, 0).isPassable() && foot.getRelative(0, 2, 0).isPassable()
-                && head.getRelative(0, 1, 0).isPassable() && head.getRelative(0, 2, 0).isPassable();
+    public boolean canOfferDream(Player player, Block bed) {
+        return !config.deniedAt(Key.DREAM_WORLD, player, bedFoot(bed).getLocation());
+    }
+
+    private static Block bedFoot(Block block) {
+        return block.getBlockData() instanceof Bed data && data.getPart() == Bed.Part.HEAD
+                ? block.getRelative(data.getFacing().getOppositeFace()) : block;
+    }
+
+    boolean safeDayBed(Block bedBlock) {
+        return bedProblem(bedBlock) == null;
+    }
+
+    private String bedProblem(Block bedBlock) {
+        Block foot = bedFoot(bedBlock);
+        if (!(foot.getBlockData() instanceof Bed bed) || bed.getPart() != Bed.Part.FOOT) return "dream.bed_required";
+        Block head = foot.getRelative(bed.getFacing());
+        if (!(head.getBlockData() instanceof Bed other) || other.getPart() != Bed.Part.HEAD) return "dream.bed_required";
+        if (!foot.getRelative(0, -1, 0).getType().isSolid() || !head.getRelative(0, -1, 0).getType().isSolid()) return "bed_support";
+        return foot.getRelative(0, 1, 0).isPassable() && foot.getRelative(0, 2, 0).isPassable()
+                && head.getRelative(0, 1, 0).isPassable() && head.getRelative(0, 2, 0).isPassable() ? null : "bed_space";
     }
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
@@ -490,7 +570,7 @@ public final class DreamService implements Listener {
         if (event.getCause() == EntityDamageEvent.DamageCause.VOID
                 || event.getFinalDamage() >= player.getHealth() + player.getAbsorptionAmount()) {
             event.setCancelled(true);
-            wake(player, ExitReason.PLUGIN);
+            interruptedWake(player, event.getCause() == EntityDamageEvent.DamageCause.VOID);
         }
     }
 
@@ -550,7 +630,12 @@ public final class DreamService implements Listener {
         DreamVisit visit = owner == null ? null : active.get(owner);
         if (visit != null && visit.sessionId.equals(sessionId) && visit.mobs.remove(event.getEntity().getUniqueId())) {
             if(event.getEntity().getKiller() != null && shares(owner, event.getEntity().getKiller().getUniqueId())) visit.waveKills++;
-            else visit.waveSpawned=Math.max(visit.waveKills,visit.waveSpawned-1);
+            else {
+                visit.waveSpawned = Math.max(visit.waveKills, visit.waveSpawned - 1);
+                Player host = Bukkit.getPlayer(owner);
+                if (host != null) tell(host, "wave_replacement");
+            }
+            reportWave(owner, visit);
         }
         removeMob(event.getEntity());
     }
@@ -562,7 +647,7 @@ public final class DreamService implements Listener {
 
     private void startNightmareIfNear(DreamVisit visit, Player player, Location location) {
         DreamLayout.Dungeon keep = dungeon(DreamLayout.DungeonType.NIGHTMARE_KEEP, visit.tower.side());
-        if (keep == null || visit.nightmareStarted || !near(location, keep.encounterSpawn(), 4.5)) return;
+        if (companions.hostOf(player.getUniqueId()).isPresent() || keep == null || visit.nightmareStarted || !near(location, keep.encounterSpawn(), 4.5)) return;
         visit.nightmareStarted = true; visit.nightmareWave = 0;
         visit.nightmareStartedAt = System.currentTimeMillis();
         visit.modifiers = weeklyModifiers();
@@ -571,10 +656,16 @@ public final class DreamService implements Listener {
     }
 
     private void advanceNightmare(DreamVisit visit, Player player, long now) {
+        if (visit.stalledAt != 0) return;
         if (visit.waveKills < visit.waveExpected) {
             if (visit.waveSpawned < visit.waveExpected && now >= visit.nextSpawnRetry) {
                 visit.nextSpawnRetry = now + 5_000L;
+                int before = visit.waveSpawned;
                 spawnWave(visit, player);
+                if (visit.mobs.isEmpty() && before == visit.waveSpawned && ++visit.spawnAttempts >= 3) {
+                    visit.stalledAt = now;
+                    tell(player, "wave_stalled");
+                }
             }
             return;
         }
@@ -586,12 +677,35 @@ public final class DreamService implements Listener {
         if (!visit.modifiers.isEmpty()) finishWeekly(player, now - visit.nightmareStartedAt);
     }
 
+    private void reportWave(UUID owner, DreamVisit visit) {
+        Player host = Bukkit.getPlayer(owner);
+        if (host == null) return;
+        var viewers = new ArrayList<>(companions.companionsOf(owner));
+        viewers.add(owner);
+        for (UUID id : viewers) {
+            Player viewer = Bukkit.getPlayer(id);
+            if (viewer != null) tell(viewer, "wave_progress", "player", host.getName(), "wave", visit.nightmareWave,
+                    "kills", visit.waveKills, "total", visit.waveExpected);
+        }
+    }
+
+    public void retryWave(Player player) {
+        DreamVisit visit = active.get(player.getUniqueId());
+        if (visit == null || visit.stalledAt == 0) return;
+        long now = System.currentTimeMillis();
+        visit.deadline += now - visit.stalledAt;
+        visit.stalledAt = 0;
+        visit.spawnAttempts = 0;
+        visit.nextSpawnRetry = now;
+    }
+
     private void beginWave(DreamVisit visit, Player owner) {
         List<Integer> waves = config.dreamNightmareWaves();
         if (visit.nightmareWave >= waves.size()) return;
         visit.waveExpected = Math.clamp(waves.get(visit.nightmareWave++) + (visit.modifiers.contains(WeeklyNightmare.Modifier.HORDE) ? 2 : 0), 1, 32);
-        visit.waveSpawned = 0; visit.waveKills = 0; visit.mobs.clear();
+        visit.spawnAttempts = 0; visit.waveSpawned = 0; visit.waveKills = 0; visit.mobs.clear();
         spawnWave(visit, owner);
+        reportWave(owner.getUniqueId(), visit);
         tell(owner, "dream.nightmare_wave", "wave", visit.nightmareWave, "total", waves.size());
         if (visit.modifiers.contains(WeeklyNightmare.Modifier.DARKNESS)) {
             List<UUID> dreamers = new ArrayList<>(companions.companionsOf(owner.getUniqueId()));
@@ -608,10 +722,17 @@ public final class DreamService implements Listener {
         // The dream world is locked to daylight; these wardens do not burn in open arenas.
         EntityType[] types = {EntityType.HUSK, EntityType.VINDICATOR, EntityType.WITHER_SKELETON};
         for (int i = visit.waveSpawned; i < visit.waveExpected; i++) {
-            DreamLayout.BlockPos safeAnchor = safeAnchors.get(i % safeAnchors.size());
-            Location spawn = blockLocation(world.world(), safeAnchor).add(i % 2 == 0 ? -0.65 : 0.65, 0, (i % 3 - 1) * 0.4);
-            Block feet = spawn.getBlock();
-            if (!feet.isPassable() || !feet.getRelative(0, 1, 0).isPassable() || !feet.getRelative(0, -1, 0).getType().isSolid()) continue;
+            Location spawn = null;
+            for (int offset = 0; offset < safeAnchors.size(); offset++) {
+                var anchor = safeAnchors.get((i + offset + visit.spawnAttempts) % safeAnchors.size());
+                Location candidate = blockLocation(world.world(), anchor).add(i % 2 == 0 ? -0.65 : 0.65, 0, (i % 3 - 1) * 0.4);
+                Block feet = candidate.getBlock();
+                if (feet.isPassable() && feet.getRelative(0, 1, 0).isPassable() && feet.getRelative(0, -1, 0).getType().isSolid()) {
+                    spawn = candidate;
+                    break;
+                }
+            }
+            if (spawn == null) continue;
             Entity entity;
             try {
                 spawningWave = true;
@@ -644,6 +765,7 @@ public final class DreamService implements Listener {
             for (Player online : Bukkit.getOnlinePlayers()) if (shares(owner.getUniqueId(), online.getUniqueId())) online.showEntity(plugin, entity);
             visit.mobs.add(entity.getUniqueId());
             visit.waveSpawned++;
+            visit.spawnAttempts = 0;
         }
     }
 
@@ -652,11 +774,20 @@ public final class DreamService implements Listener {
         ItemStack[] reward = parseRewards(dungeon.id());
         if (reward.length == 0) { tell(player, "dream.reward_unconfigured"); return; }
         String claimId = stableClaimId(visit.sessionId, dungeon.id());
-        PendingReward pending = new PendingReward(player.getUniqueId(), claimId, dungeon.id(), reward);
+        int chapter = -1;
+        if (questAvailable(player)) {
+            var progress = quests.progress(player.getUniqueId());
+            if (progress.active() && progress.required() == dungeon.type()) chapter = progress.stage();
+        }
+        queueReward(player, claimId, dungeon.id(), dungeon.type(), chapter, reward);
+    }
+
+    private void queueReward(Player player, String claimId, String dungeon, DreamLayout.DungeonType type, int chapter, ItemStack[] items) {
+        var materials = Arrays.stream(items).map(i -> new DreamQuestStore.Stack(i.getType().name(), i.getAmount())).toList();
+        var earned = new DreamQuestStore.Earned(player.getUniqueId(), claimId, dungeon, type, chapter, materials);
+        PendingReward pending = new PendingReward(player.getUniqueId(), claimId, dungeon, items, earned);
         PendingReward queued = pendingRewards.putIfAbsent(claimId, pending);
         if (queued == null) credit(pending);
-        // Only a durable credit (or the same durable receipt on retry) completes the dungeon.
-        if (visit.claimed.contains(dungeon.id())) tell(player, "dream.dungeon_complete", "dungeon", dungeon.id());
     }
 
     private ItemStack[] parseRewards(String dungeon) {
@@ -673,19 +804,29 @@ public final class DreamService implements Listener {
 
     private void credit(PendingReward reward) {
         try {
+            if (reward.earned != null) quests.enqueue(reward.earned);
             pouch.credit(reward.player, reward.claimId, reward.items);
-            Player questPlayer = Bukkit.getPlayer(reward.player);
-            if (questPlayer != null && questPlayer.isOnline() && questAvailable(questPlayer)) {
-                var completed = generator.layout().dungeons().stream().filter(d -> d.id().equals(reward.dungeon)).findFirst();
-                if (completed.isPresent() && quests.complete(reward.player, completed.get().type())) showQuest(questPlayer);
-                creditQuestEnding(questPlayer);
-            }
+            if (reward.earned != null) quests.delivered(reward.earned);
             pendingRewards.remove(reward.claimId);
             warnedClaims.remove(reward.claimId);
             DreamVisit visit = active.get(reward.player);
             if (visit != null && visit.sessionId.equals(reward.sessionId())) visit.claimed.add(reward.dungeon);
+            Player questPlayer = Bukkit.getPlayer(reward.player);
+            if (questPlayer != null && questPlayer.isOnline() && questAvailable(questPlayer)) {
+                if (reward.earned != null && reward.earned.chapter() >= 0) showQuest(questPlayer);
+                try { creditQuestEnding(questPlayer); }
+                catch (RuntimeException failure) { plugin.getLogger().warning("Ending reward awaiting retry for " + reward.player); }
+            }
             Player player = Bukkit.getPlayer(reward.player);
-            if (player != null && player.isOnline()) tell(player, "dream.loot_pouched", "dungeon", reward.dungeon);
+            if (player != null && player.isOnline()) {
+                if (reward.dungeon.equals("weekly")) tell(player, "weekly.reward");
+                else {
+                    String name = config.message(player, "dream.name_" + reward.dungeon.replace('-', '_'));
+                    String items = java.util.Arrays.stream(reward.items).map(i -> i.getAmount() + "× " + i.getType().name())
+                            .collect(java.util.stream.Collectors.joining(", "));
+                    tell(player, "dream.loot_pouched", "dungeon", name + " (" + items + ")");
+                }
+            }
         } catch (RuntimeException failure) {
             if (warnedClaims.add(reward.claimId)) plugin.getLogger().warning("Dream reward credit will retry for " + reward.player + " (" + reward.claimId + "): " + failure.getMessage());
         }
@@ -697,6 +838,34 @@ public final class DreamService implements Listener {
         return quests != null && config.dreamQuestsEnabled() && player.hasPermission("insomnia.dream.quest");
     }
 
+    public List<String> questActions(Player player) {
+        if (!config.dreamEnabled() || !questAvailable(player)) return List.of();
+        var state = quests.progress(player.getUniqueId());
+        return state.actions().stream().filter(action -> {
+            DreamLayout.DungeonType needed = switch (action) {
+                case "start" -> state.required();
+                case "mercy" -> DreamLayout.DungeonType.CLOUD_RUINS;
+                case "courage" -> DreamLayout.DungeonType.NIGHTMARE_KEEP;
+                case "restore", "master" -> state.path() == DreamQuestStore.Path.MERCY
+                        ? DreamLayout.DungeonType.NIGHTMARE_KEEP : DreamLayout.DungeonType.CLOUD_RUINS;
+                default -> null;
+            };
+            return needed == null || generator.layout().dungeons().stream().anyMatch(d -> d.type() == needed);
+        }).toList();
+    }
+
+    public List<String> questLines(Player player) {
+        var state = quests.progress(player.getUniqueId());
+        if (state.finished()) return List.of(config.message(player, "quest.ending_" + state.ending()), config.message(player, "quest.reward"));
+        if (state.required() != null && generator.layout().dungeons().stream().noneMatch(d -> d.type() == state.required()))
+            return List.of(config.message(player, "site_absent"));
+        if (!state.active()) return List.of(config.message(player, "quest.paused"));
+        String chapter = config.message(player, "quest.chapter_" + state.stage());
+        if (state.required() == null) return List.of(chapter);
+        String dungeon = config.messages().text(player, "dream.name_" + state.required().name().toLowerCase(Locale.ROOT));
+        return List.of(chapter, config.message(player, "quest.objective", "dungeon", dungeon));
+    }
+
     /** Choices change only the persisted campaign, never inventory or the active visit snapshot. */
     public void quest(Player player, String action) {
         if (!config.dreamQuestsEnabled()) { tell(player, at.vystorm.insomnia.command.InsomniaCommand.OFF); return; }
@@ -704,10 +873,30 @@ public final class DreamService implements Listener {
         if (!questAvailable(player)) { tell(player, "quest.unavailable"); return; }
         try {
             String selected=action==null?"status":action.toLowerCase(Locale.ROOT);
+            if (!questActions(player).contains(selected)) {
+                tell(player, "qol.quest_invalid", "actions", String.join(", ", questActions(player).stream()
+                        .map(id -> config.messages().plain(player, "commands.dream.values." + id)).toList()));
+                showQuest(player);
+                return;
+            }
             switch(selected) {
                 case "start" -> quests.setActive(player.getUniqueId(),true);
                 case "pause" -> quests.setActive(player.getUniqueId(),false);
-                case "mercy", "courage", "restore", "master" -> quests.choose(player.getUniqueId(),selected);
+                case "mercy", "courage", "restore", "master" -> {
+                    var texts = config.messages();
+                    at.vystorm.insomnia.ui.Confirmation.open(plugin, api, texts, player,
+                            texts.plain(player, "qol.quest_confirm", "branch", texts.plain(player, "commands.dream.values." + selected)),
+                            p -> p.isOnline() && p.hasPermission("insomnia.dream") && questActions(p).contains(selected),
+                            p -> {
+                                try {
+                                    quests.choose(p.getUniqueId(), selected);
+                                    showQuest(p);
+                                } catch (RuntimeException failure) {
+                                    tell(p, "dream.storage_unavailable");
+                                }
+                            }, this::showQuest);
+                    return;
+                }
                 case "status" -> { }
                 default -> { tell(player,"quest.usage"); return; }
             }
@@ -720,11 +909,7 @@ public final class DreamService implements Listener {
     }
 
     private void showQuest(Player player) {
-        var state=quests.progress(player.getUniqueId());
-        if(state.finished()) { tell(player,"quest.ending_"+state.ending());tell(player,"quest.reward");return; }
-        if(!state.active()) {tell(player,"quest.paused");return;}
-        tell(player,"quest.chapter_"+state.stage());
-        if(state.required()!=null)tell(player,"quest.objective","dungeon",config.messages().text(player,"dream.name_"+state.required().name().toLowerCase(Locale.ROOT)));
+        questLines(player).forEach(player::sendMessage);
     }
 
     private void creditQuestEnding(Player player) {
@@ -800,6 +985,17 @@ public final class DreamService implements Listener {
     private boolean companionsEnabled() { return plugin.getConfig().getBoolean("dream.companions.enabled", true); }
     private int maxCompanions() { return Math.clamp(plugin.getConfig().getInt("dream.companions.max", 3), 1, 8); }
 
+    public List<String> companionNames(Player viewer, boolean joining) {
+        UUID id = viewer.getUniqueId();
+        if (!config.dreamEnabled() || !companionsEnabled() || !active.containsKey(id)) return List.of();
+        var candidates = joining ? companions.invitesFor(id, System.currentTimeMillis()) : active.keySet();
+        return candidates.stream().filter(active::containsKey)
+                .filter(other -> (joining ? companions.eligibility(other, id, maxCompanions())
+                        : companions.eligibility(id, other, maxCompanions())).equals("ok"))
+                .map(Bukkit::getPlayer).filter(java.util.Objects::nonNull).filter(viewer::canSee)
+                .map(Player::getName).sorted(String.CASE_INSENSITIVE_ORDER).toList();
+    }
+
     /** {@code /dream invite <player>}: the inviter and the target must both be in the dream. */
     public void invite(Player host, String name) {
         if (!companionsEnabled()) { tell(host, at.vystorm.insomnia.command.InsomniaCommand.OFF); return; }
@@ -807,7 +1003,9 @@ public final class DreamService implements Listener {
         if (!active.containsKey(host.getUniqueId())) { tell(host, "companion.not-dreaming"); return; }
         Player target = name == null ? null : Bukkit.getPlayerExact(name);
         if (target == null || !active.containsKey(target.getUniqueId()) || !host.canSee(target)) { tell(host, "companion.target-not-dreaming", "player", name == null ? "?" : name); return; }
+        if (!api.settings().prefs().bool(plugin, target, "dream_invites", true)) { tell(host, "invite_muted"); return; }
         String result = companions.invite(host.getUniqueId(), target.getUniqueId(), System.currentTimeMillis(), 60_000L, maxCompanions());
+        if (result.equals("pending")) { tell(host, "companion.invited", "player", target.getName()); return; }
         if (!result.equals("ok")) { tell(host, "companion.error-" + result, "player", target.getName(), "max", maxCompanions()); return; }
         tell(host, "companion.invited", "player", target.getName());
         api.compat().platform().sendMessage(target, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
@@ -832,6 +1030,15 @@ public final class DreamService implements Listener {
         String result = companions.accept(player.getUniqueId(), host, now, maxCompanions());
         Player hostPlayer = Bukkit.getPlayer(host);
         if (!result.equals("ok")) { tell(player, "companion.error-" + result, "player", hostPlayer == null ? "?" : hostPlayer.getName(), "max", maxCompanions()); return; }
+        DreamVisit personal = active.get(player.getUniqueId());
+        if (personal != null && personal.nightmareStarted && !personal.nightmareDone) {
+            for (UUID mobId : List.copyOf(personal.mobs)) {
+                Entity mob = Bukkit.getEntity(mobId);
+                if (mob != null) removeMob(mob);
+            }
+            personal.mobs.clear();
+            personal.nightmareStarted = false;
+        }
         DreamVisit visit = active.get(host);
         if (visit != null) for (UUID mob : visit.mobs) { Entity e = Bukkit.getEntity(mob); if (e != null) player.showEntity(plugin, e); }
         tell(player, "companion.joined", "player", hostPlayer == null ? "?" : hostPlayer.getName());
@@ -840,7 +1047,7 @@ public final class DreamService implements Listener {
 
     /** {@code /dream leave}: ends your shared dream (as companion or host); your own dream goes on. */
     public void leaveShared(Player player) {
-        if (companions.hostOf(player.getUniqueId()).isEmpty() && companions.companionsOf(player.getUniqueId()).isEmpty()) { tell(player, "companion.none"); return; }
+        if (companions.hostOf(player.getUniqueId()).isEmpty() && companions.companionsOf(player.getUniqueId()).isEmpty()) { tell(player, companions.decline(player.getUniqueId()) ? "declined" : "companion.none"); return; }
         endBonds(player.getUniqueId());
     }
 
@@ -871,6 +1078,10 @@ public final class DreamService implements Listener {
 
     private void loadWeekly() {
         if (!config.dreamWeeklyEnabled()) { weekly = null; return; }
+        loadWeeklyBoard();
+    }
+
+    private void loadWeeklyBoard() {
         long week = WeeklyNightmare.week(System.currentTimeMillis());
         // a weekly file with a YAML error is copied aside first: saveWeekly() writes it again
         org.bukkit.configuration.file.YamlConfiguration yaml = at.vystorm.insomnia.config.YamlCheck.loadData(weeklyFile().toPath(), plugin.getLogger());
@@ -894,7 +1105,7 @@ public final class DreamService implements Listener {
 
     /** This week's modifiers, or none while the weekly challenge is off. */
     private List<WeeklyNightmare.Modifier> weeklyModifiers() {
-        if (weekly == null) return List.of();
+        if (!config.dreamWeeklyEnabled() || weekly == null) return List.of();
         long week = WeeklyNightmare.week(System.currentTimeMillis());
         if (weekly.roll(week)) saveWeekly();
         return WeeklyNightmare.modifiers(week, config.dreamWorldSeed(), config.dreamWeeklyModifierCount());
@@ -907,13 +1118,16 @@ public final class DreamService implements Listener {
     }
 
     private void finishWeekly(Player player, long millis) {
-        if (weekly == null) return;
+        if (weekly == null) loadWeeklyBoard();
         if (weekly.roll(WeeklyNightmare.week(System.currentTimeMillis()))) saveWeekly();
         boolean first = !weekly.cleared(player.getUniqueId());
+        if (first && !queueWeekly(player)) return;
         boolean best = weekly.record(player.getUniqueId(), player.getName(), millis);
         saveWeekly();
         tell(player, best ? "weekly.record" : "weekly.cleared", "time", WeeklyNightmare.format(millis), "rank", weekly.rank(player.getUniqueId()), "count", weekly.size());
-        if (!first || pouch == null) return;
+    }
+
+    private boolean queueWeekly(Player player) {
         List<ItemStack> items = new ArrayList<>();
         for (String spec : config.dreamWeeklyRewards()) {
             String[] parts = spec.split(":", 2);
@@ -921,29 +1135,40 @@ public final class DreamService implements Listener {
             int amount = parts.length == 2 ? parsePositive(parts[1], 1) : 1;
             if (material != null && !material.isAir() && amount <= material.getMaxStackSize()) items.add(new ItemStack(material, amount));
         }
-        if (items.isEmpty()) return;
-        try {
-            pouch.credit(player.getUniqueId(), "weekly:" + weekly.week() + ":" + player.getUniqueId(), items.toArray(ItemStack[]::new));
-            tell(player, "weekly.reward");
-        } catch (RuntimeException failure) {
-            plugin.getLogger().warning("Weekly nightmare reward for " + player.getName() + " failed: " + failure.getMessage());
-        }
+        if (items.isEmpty()) return true;
+        queueReward(player, "weekly:" + weekly.week() + ":" + player.getUniqueId(), "weekly", null, -1,
+                items.toArray(ItemStack[]::new));
+        String receipt = "weekly:" + weekly.week() + ":" + player.getUniqueId();
+        return !pendingRewards.containsKey(receipt) || quests.pending().stream().anyMatch(r -> r.receipt().equals(receipt));
     }
 
     /** {@code /dream weekly}: this week's modifiers, the time left and the five fastest clears. */
     public void weekly(Player player) {
         if (!config.dreamWeeklyEnabled()) { tell(player, at.vystorm.insomnia.command.InsomniaCommand.OFF); return; }
         if (!config.dreamEnabled()) { needs(player, "dream.enabled"); return; }
-        if (!enabled || weekly == null) { tell(player, "weekly.disabled"); return; }
+        if (!enabled || !config.dreamWeeklyEnabled() || weekly == null) { tell(player, "weekly.disabled"); return; }
+        weeklyLines(player).forEach(player::sendMessage);
+    }
+
+    public boolean hasKeep() {
+        return generator.layout().dungeons().stream().anyMatch(d -> d.type() == DreamLayout.DungeonType.NIGHTMARE_KEEP);
+    }
+
+    public List<String> weeklyLines(Player player) {
+        if (enabled && !hasKeep())
+            return List.of(config.message(player, "site_absent"));
+        if (!enabled || !config.dreamWeeklyEnabled() || weekly == null) return List.of(config.message(player, "weekly.disabled"));
+        List<String> lines = new ArrayList<>();
         List<WeeklyNightmare.Modifier> modifiers = weeklyModifiers();
         long left = WeeklyNightmare.weekEnd(weekly.week()) - System.currentTimeMillis();
-        tell(player, "weekly.header", "modifiers", modifierNames(player, modifiers), "days", left / WeeklyNightmare.DAY, "hours", left / 3_600_000L % 24);
+        lines.add(config.message(player, "weekly.header", "modifiers", modifierNames(player, modifiers), "days", left / WeeklyNightmare.DAY, "hours", left / 3_600_000L % 24));
         List<WeeklyNightmare.Entry> top = weekly.top(5);
-        if (top.isEmpty()) tell(player, "weekly.empty");
-        for (int i = 0; i < top.size(); i++) tell(player, "weekly.row", "rank", i + 1, "player", top.get(i).name(), "time", WeeklyNightmare.format(top.get(i).millis()));
+        if (top.isEmpty()) lines.add(config.message(player, "weekly.empty"));
+        for (int i = 0; i < top.size(); i++) lines.add(config.message(player, "weekly.row", "rank", i + 1, "player", top.get(i).name(), "time", WeeklyNightmare.format(top.get(i).millis())));
         var own = weekly.best(player.getUniqueId());
-        if (own.isPresent()) tell(player, "weekly.own", "time", WeeklyNightmare.format(own.getAsLong()), "rank", weekly.rank(player.getUniqueId()));
-        else tell(player, "weekly.own-none");
+        if (own.isPresent()) lines.add(config.message(player, "weekly.own", "time", WeeklyNightmare.format(own.getAsLong()), "rank", weekly.rank(player.getUniqueId())));
+        else lines.add(config.message(player, "weekly.own-none"));
+        return lines;
     }
 
     private void tell(Player player, String key, Object... args) { player.sendMessage(config.message(player, key, args)); }
@@ -985,6 +1210,7 @@ public final class DreamService implements Listener {
             plugin.getLogger().warning("Dream world seed/decoration changes require a server restart; active geometry remains unchanged.");
         try {
             world = api.worldGenerator().worlds().reconfigure(plugin, worldSpec());
+            if (!config.dreamWeeklyEnabled() || weekly == null) loadWeekly();
         } catch (RuntimeException failure) {
             plugin.getLogger().warning("Dream Realm policy reload rejected; existing Core policy remains active: " + failure.getMessage());
         }
@@ -1001,8 +1227,8 @@ public final class DreamService implements Listener {
             state.timeBar = new DreamTimeBar(player, request.duration);
             updateTimeBar(player, state, request.duration);
             tell(player, "dream.entered", "minutes", Math.max(1, request.duration / 60_000L));
-            showDungeons(player);
-            if (questAvailable(player)) showQuest(player);
+            if (questAvailable(player) && !quests.progress(player.getUniqueId()).finished()) showQuest(player);
+            tell(player, "dream_navigation");
         }
 
         @Override public void leaving(Player player, Visit visit, ExitReason reason) {
@@ -1034,13 +1260,14 @@ public final class DreamService implements Listener {
     public void onCombust(EntityCombustEvent event) { if (isDreamMob(event.getEntity())) event.setCancelled(true); }
 
     private record Nap(Location origin, Location bed, Pose pose, boolean fixed, boolean sleepingIgnored) {}
-    private record PendingEntry(long requestedAt, long duration, Location bed, double quality) {}
-    private record PendingReward(UUID player, String claimId, String dungeon, ItemStack[] items) {
+    private record PendingEntry(long requestedAt, long duration, Location bed, double quality, Location occupied,
+                                at.vystorm.insomnia.model.SleepSession rest, boolean wakeFully) {}
+    private record PendingReward(UUID player, String claimId, String dungeon, ItemStack[] items, DreamQuestStore.Earned earned) {
         String sessionId() { int split = claimId.lastIndexOf(':'); return split <= 0 ? claimId : claimId.substring(0, split); }
     }
     /** Inner (not static) so that it can hand Core's compat parts to the tower transfer. */
     private final class DreamVisit {
-        final String sessionId, worldId; final long deadline; final Location bed;
+        final String sessionId, worldId; long deadline; long stalledAt; int spawnAttempts; final Location bed;
         DreamTimeBar timeBar;
         final TowerTransfer tower = new TowerTransfer(api.compat().platform(), api.compat().gameplay());
         final Map<String,Integer> progress = new HashMap<>(); final Set<String> claimed = new HashSet<>(), announced = new HashSet<>();

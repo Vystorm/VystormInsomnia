@@ -10,8 +10,8 @@ class CoreVersionCheckTest {
     @Test
     void coreBeforeTheDocumentedPlatformCompatibilityMinimumIsRejected() {
         try (var core = org.mockito.Mockito.mockStatic(CoreApi.class)) {
-            core.when(() -> CoreApi.atLeast(VystormInsomniaPlugin.MIN_CORE_VERSION)).thenReturn(false);
-            assertFalse(VystormInsomniaPlugin.requiredCoreApiAvailable());
+            core.when(() -> CoreApi.atLeast(FullMode.MIN_CORE_VERSION)).thenReturn(false);
+            assertFalse(FullMode.requiredCoreApiAvailable());
         }
     }
 
@@ -20,19 +20,19 @@ class CoreVersionCheckTest {
     @Test
     void coreWithoutCompatibilityReleaseIsRejected() {
         try (var core = org.mockito.Mockito.mockStatic(CoreApi.class)) {
-            core.when(() -> CoreApi.atLeast(VystormInsomniaPlugin.MIN_CORE_VERSION)).thenReturn(false);
-            assertFalse(VystormInsomniaPlugin.requiredCoreApiAvailable());
+            core.when(() -> CoreApi.atLeast(FullMode.MIN_CORE_VERSION)).thenReturn(false);
+            assertFalse(FullMode.requiredCoreApiAvailable());
         }
     }
 
     @Test
     void buildCoreIsNewEnough() {
-        assertTrue(VystormInsomniaPlugin.requiredCoreApiAvailable());
+        assertTrue(FullMode.requiredCoreApiAvailable());
     }
 
     @Test
     void missingCoreClassIsReportedInsteadOfThrown() {
-        assertFalse(VystormInsomniaPlugin.hasClass("Vystorm.vystorm_core.DoesNotExist", loader));
+        assertFalse(FullMode.hasClass("Vystorm.vystorm_core.DoesNotExist", loader));
     }
 
     /** Every Core class the plugin imports without a guard must ship with the Core it is built against. */
@@ -47,7 +47,7 @@ class CoreVersionCheckTest {
                 "Vystorm.vystorm_core.compat.dialog.DialogButton",
                 "Vystorm.vystorm_core._coreMethods.dataStorage.dataType.DataEntry",
                 "Vystorm.vystorm_core._coreMethods.dataStorage.methods.DataEncoder"}) {
-            assertTrue(VystormInsomniaPlugin.hasClass(name, loader), name);
+            assertTrue(FullMode.hasClass(name, loader), name);
         }
     }
 }

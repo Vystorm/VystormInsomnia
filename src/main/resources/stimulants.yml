@@ -1,14 +1,16 @@
 stimulants:
   coffee:
+    enabled: true
     material: HONEY_BOTTLE
-    nbt_key: ''
-    nbt_value: ''
+    nbt_key: insomnia_stimulant
+    nbt_value: coffee
     fatigue_reduction: 20.0
     duration_seconds: 900
     tolerance_step: 0.25
     crash_fatigue: 10.0
     max_effective_uses_before_sleep: 4
   energy_drink:
+    enabled: true
     material: POTION
     nbt_key: insomnia_stimulant
     nbt_value: energy_drink

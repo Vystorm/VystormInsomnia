@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyDouble;
@@ -29,6 +31,13 @@ import org.junit.jupiter.api.Test;
 
 /** The hallucination check obeys the calm rules: nothing while busy, in combat, after joining or within the budget. */
 class HallucinationCalmRulesTest {
+    @Test void denialPreventsSoundAndHistory() {
+        when(config.denied(Key.HALLUCINATIONS, player)).thenReturn(true);
+        assertEquals(HallucinationService.Forced.REFUSED, service.force(player, "door"));
+        assertEquals(0, sounds());
+        verify(fatigue, never()).markHistory(any(), anyLong(), anyString());
+    }
+
     private InsomniaConfig config;
     private FatigueService fatigue;
     private ActivityService activity;
@@ -41,6 +50,7 @@ class HallucinationCalmRulesTest {
         Server server = TestServer.fresh();
         when(server.getScheduler()).thenReturn(mock(BukkitScheduler.class));
         config = mock(InsomniaConfig.class);
+        when(config.volumeFor(org.mockito.ArgumentMatchers.any())).thenReturn(1f);
         when(config.hallucinationsEnabled()).thenReturn(true);
         when(config.hallucinationCheckMillis()).thenReturn(10_000L);
         when(config.hallucinationChance(anyString(), anyDouble())).thenReturn(1.0);

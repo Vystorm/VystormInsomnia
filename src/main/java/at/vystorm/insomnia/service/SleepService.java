@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.api.SleepStage;
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.event.PlayerSleepStageChangeEvent;
@@ -39,6 +41,32 @@ public final class SleepService {
     private SleepCounts counts;
 
     public void counts(SleepCounts counts) { this.counts = counts; }
+
+    private final java.util.Set<UUID> wakeOnRecovery = new java.util.HashSet<>();
+    public void cancelRecoveryWake(UUID id) { wakeOnRecovery.remove(id); }
+    public boolean wakingOnRecovery(UUID id) { return wakeOnRecovery.contains(id); }
+    public long remainingRecoverySeconds(UUID id, long now) {
+        SleepSession session = sessions.get(id);
+        if (session == null) return 0;
+        long duration = config.fallingAsleepMillis() + config.lightSleepMillis() + config.deepSleepMillis();
+        return Math.max(0, session.startedAt() + duration - now + 999L) / 1000L;
+    }
+    public void wakeWhenRested(Player player) {
+        SleepSession session = sessions.get(player.getUniqueId());
+        if (session == null || !player.isSleeping()) return;
+        if (session.completed()) player.wakeup(false);
+        else wakeOnRecovery.add(player.getUniqueId());
+    }
+
+    public SleepSession bedSession(UUID id) { return dreamSessions.contains(id) ? null : sessions.get(id); }
+
+    /** Restore elapsed recovery after Core refused a transfer and Bukkit accepted the same bed again. */
+    public void resumeBed(Player player, SleepSession previous, boolean wakeFully) {
+        if (previous == null || !player.isSleeping() || !config.sleepEnabled()) return;
+        sessions.put(player.getUniqueId(), previous);
+        fatigue.require(player.getUniqueId()).sleepStage(previous.stage());
+        if (wakeFully) wakeOnRecovery.add(player.getUniqueId());
+    }
 
     public boolean isSleeping(UUID player) { return sessions.containsKey(player); }
 
@@ -87,15 +115,17 @@ public final class SleepService {
         state.lastUpdateEpochMillis(now);
         mobs.clearOwner(player.getUniqueId());
         Bukkit.getPluginManager().callEvent(new PlayerSleepStageChangeEvent(player, previous, SleepStage.FALLING_ASLEEP));
-        double preview = session.qualityMultiplier();
-        player.sendMessage(config.message(player, "sleep_preview", "quality", String.format(java.util.Locale.ROOT, "%.2f", preview),
-                "rested_minutes", config.restedEnabled() ? config.restedDurationMillis() / 60_000L : 0L,
-                "xp_multiplier", String.format(java.util.Locale.ROOT, "%.2f", config.restedEnabled() ? config.restedXpMultiplier() : 1.0)));
-        if (config.cozyEnabled()) player.sendMessage(cozyLine(player, "sleep_cozy", quality.comfort(player.getLocation())));
-        player.sendMessage(config.message(player, "sleep_start"));
+        long seconds = remainingRecoverySeconds(player.getUniqueId(), now);
+        if (config.restedEnabled() && !config.denied(Key.REST_BONUS, player)) {
+            player.sendMessage(config.message(player, "bed_bonus", "seconds", seconds,
+                    "quality", String.format(java.util.Locale.ROOT, "%.2f", session.qualityMultiplier()),
+                    "minutes", config.restedDurationMillis() / 60_000L, "xp", config.restedXpMultiplier()));
+        } else player.sendMessage(config.message(player, "bed_rest", "seconds", seconds));
+
     }
 
     public void stop(Player player, boolean flush) {
+        wakeOnRecovery.remove(player.getUniqueId());
         SleepSession session = sessions.remove(player.getUniqueId());
         boolean dream = dreamSessions.remove(player.getUniqueId());
         PlayerFatigueState state = fatigue.state(player.getUniqueId()).orElse(null);
@@ -170,6 +200,7 @@ public final class SleepService {
                     state.sleepDebt(0.0);
                     state.lastSleepEpochMillis(now);
                     state.awakeSinceEpochMillis(now);
+                    AwakeCycle.clearSecondWindDue(player.getPersistentDataContainer());
                     stimulants.resetAfterDeepSleep(state);
                     fatigue.refreshStage(player.getUniqueId());
                     rested.grant(player, now);
@@ -178,6 +209,7 @@ public final class SleepService {
                 fatigue.markHistory(player.getUniqueId(), now, "sleep_completed");
                 persistence.save(state, true);
                 if (!dream) player.sendMessage(config.message(player, "sleep_rested"));
+                if (wakeOnRecovery.remove(player.getUniqueId()) && player.isSleeping()) player.wakeup(false);
             }
         }
     }
@@ -189,10 +221,16 @@ public final class SleepService {
         state.lastSleepEpochMillis(now);
         state.awakeSinceEpochMillis(now);
         state.lastUpdateEpochMillis(now);
+        AwakeCycle.clearSecondWindDue(player.getPersistentDataContainer());
         stimulants.resetAfterDeepSleep(state);
         fatigue.refreshStage(player.getUniqueId());
         rested.grant(player, now);
         persistence.save(state, true);
+    }
+
+    public double admissionFatigue(UUID player, double current) {
+        SleepSession session = sessions.get(player);
+        return session != null && !dreamSessions.contains(player) ? session.fatigueAtStart() : current;
     }
 
     public boolean isDreamSleeping(UUID player) { return dreamSessions.contains(player); }

@@ -17,10 +17,14 @@ public final class DreamCommand implements CommandExecutor, TabCompleter {
     private final DreamService dreams;
 
     public DreamCommand(DreamService dreams) { this.dreams = dreams; }
+    List<String> questActions(Player player) { return dreams.questActions(player); }
+    List<String> companionNames(Player player, boolean joining) { return dreams.companionNames(player, joining); }
     public void quest(Player player, String action) { dreams.quest(player, action); }
     public void invite(Player player, String name) { dreams.invite(player, name); }
     public void join(Player player, String name) { dreams.join(player, name); }
     public void leave(Player player) { dreams.leaveShared(player); }
+    public void retry(Player player) { dreams.retryWave(player); }
+
     public void weekly(Player player) { dreams.weekly(player); }
 
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {

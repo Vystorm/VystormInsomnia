@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "at.vystorm"
-version = "0.33.0-26.2"
+version = "0.35.0-26.2"
 val pluginVersion = version.toString()
 
 val coreJar = file(providers.gradleProperty("vystormCoreJar").getOrElse("libs/Vystorm_Core.jar"))
@@ -90,3 +90,13 @@ tasks.test {
 tasks.clean {
     setDelete(provider { layout.buildDirectory.get().asFile.listFiles()?.filter { it.name != "gradle-cache" } ?: emptyList<File>() })
 }
+
+val liteTest by tasks.registering(Test::class) {
+    description = "Verifies standalone startup with the Core jar absent."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath.minus(files(coreJar))
+    useJUnitPlatform()
+    include("**/LiteModeTest.class")
+}
+tasks.test { exclude("**/LiteModeTest.class") }
+tasks.check { dependsOn(liteTest) }

@@ -12,6 +12,16 @@ import static org.junit.jupiter.api.Assertions.*;
 class DreamCompanionsTest {
     private static final UUID HOST = UUID.randomUUID(), A = UUID.randomUUID(), B = UUID.randomUUID(), C = UUID.randomUUID();
 
+    @Test void duplicateInviteKeepsExpiryAndCanBeDeclined() {
+        var c = new DreamCompanions();
+        assertEquals("ok", c.invite(HOST, A, 0, 100, 1));
+        assertEquals("pending", c.invite(HOST, A, 90, 100, 1));
+        assertTrue(c.invitesFor(A, 101).isEmpty());
+        assertEquals("ok", c.invite(HOST, A, 102, 100, 1));
+        assertTrue(c.decline(A));
+        assertEquals("no-invite", c.accept(A, HOST, 103, 1));
+    }
+
     @Test
     void givenInvitation_whenAccepted_thenBothShareTheDream() {
         DreamCompanions c = new DreamCompanions();

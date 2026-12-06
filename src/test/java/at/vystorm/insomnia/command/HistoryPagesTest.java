@@ -35,6 +35,8 @@ class HistoryPagesTest {
         verify(fatigue).recentHistory(id);
         verifyNoMoreInteractions(fatigue);
         assertEquals(17, entries.size());
+        assertEquals(List.of("1", "2", "3"), command.pages(player, false));
+        assertEquals(List.of("1"), command.pages(player, true));
     }
 
     @Test void bedSearchDoesNotReadBlocksInUnloadedChunks() {

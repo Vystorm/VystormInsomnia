@@ -82,6 +82,10 @@ public final class SleepDialog implements Listener {
                                 texts.ref("sleep_choice.settings.hour_desc"), 0, 23, 1, SleepPreferences.DEFAULT_CUSTOM_HOUR),
                         api.settings().prefs().toggle(plugin, SleepDebtReminderService.PREFERENCE,
                                 texts.ref("debt_reminder.preference"), texts.ref("debt_reminder.preference_desc"), true),
+                        api.settings().prefs().toggle(plugin, "dream_invites", texts.ref("invite_pref"), texts.ref("invite_desc"), true),
+                        api.settings().prefs().toggle(plugin, "sleep_updates", texts.ref("wake_bar"), texts.ref("wake_bar_desc"), true),
+                        api.settings().prefs().number(plugin, "hallucination_volume", texts.ref("personal_volume"),
+                                texts.ref("personal_volume_desc"), 0, 100, 5, 100),
                         api.settings().prefs().toggle(plugin, CALM_VISUALS,
                                 texts.ref("calm_visuals.preference"), texts.ref("calm_visuals.preference_desc"), false))));
     }
@@ -97,6 +101,7 @@ public final class SleepDialog implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBedEnter(PlayerBedEnterEvent event) {
+        if (dreams != null && dreams.restoringBed(event.getPlayer().getUniqueId())) return;
         boolean night = event.getBedEnterResult() == PlayerBedEnterEvent.BedEnterResult.OK;
         boolean maybeNap = event.getBedEnterResult() == PlayerBedEnterEvent.BedEnterResult.NOT_POSSIBLE_NOW;
         if (!night && !maybeNap) return;
@@ -119,8 +124,11 @@ public final class SleepDialog implements Listener {
         if (!config.sleepDialogEnabled()) return;
         switch (prefs.mode()) {
             case AUTO -> {
-                if (saved.dream() && dreamReady(player)) { dreams.enter(player); return; }
-                api.compat().platform().sendMessage(player, texts.chat(player, "sleep_choice.auto", "time", wakeClock(player, faster)));
+                if (saved.dream() && dreamReady(player)) { dreams.enter(player, false); return; }
+                if (accelerator.clockFrozen(player.getWorld())) {
+                    fullRest(player);
+                    api.compat().platform().sendMessage(player, texts.chat(player, "frozen_clock"));
+                } else api.compat().platform().sendMessage(player, texts.chat(player, "sleep_choice.auto", "time", wakeClock(player, faster)));
             }
             case CHAT -> chat(player, false);
             case ASK -> {
@@ -134,7 +142,7 @@ public final class SleepDialog implements Listener {
         if (!config.sleepDialogEnabled() || !config.sleepDialogDayNaps() || !dreamReady(player)) return;
         SleepPreferences prefs = prefs(player);
         switch (prefs.mode()) {
-            case AUTO -> { if (prefs.choice().dream()) dreams.enter(player); }
+            case AUTO -> { if (prefs.choice().dream()) dreams.enter(player, false); }
             case CHAT -> chat(player, true);
             case ASK -> { if (DialogSupport.supported(api.compat().server(), player)) napDialog(player); else chat(player, true); }
         }
@@ -154,7 +162,8 @@ public final class SleepDialog implements Listener {
     private boolean dreamReady(Player player) {
         return dreams != null && dreams.enabled() && player.hasPermission("insomnia.dream")
                 && player.getGameMode() == GameMode.SURVIVAL && fatigue.ready(player.getUniqueId())
-                && fatigue.fatigue(player.getUniqueId()) >= config.dreamMinimumFatigue();
+                && fatigue.admissionFatigue(player.getUniqueId()) >= config.dreamMinimumFatigue()
+                && (!player.isSleeping() || dreams.canOfferDream(player, player.getBedLocation().getBlock()));
     }
 
     private Component line(Player player, String key, Object... placeholders) { return texts.component(player, key, placeholders); }
@@ -170,7 +179,8 @@ public final class SleepDialog implements Listener {
         SleepPreferences prefs = prefs(player);
         List<Component> body = new ArrayList<>();
         body.add(line(player, "sleep_choice.now", "time", WakeTimes.clock(player.getWorld().getFullTime())));
-        body.add(line(player, faster ? "sleep_choice.faster" : "sleep_choice.no_acceleration"));
+        body.add(line(player, accelerator.clockFrozen(player.getWorld()) ? "frozen_clock" :
+                faster ? "sleep_choice.faster" : "sleep_choice.no_acceleration"));
         dreamLine(player).ifPresent(body::add);
 
         List<DialogInput> inputs = new ArrayList<>();
@@ -190,6 +200,7 @@ public final class SleepDialog implements Listener {
             buttons.add(new DialogButton(line(player, "sleep_choice.button.sleep"),
                     (p, response) -> choose(p, new SleepPreferences.Choice(SleepPreferences.DEFAULT_CHOICE, prefs.customHour()), remember(response))));
         }
+        buttons.add(new DialogButton(line(player, "rest_until_full", "seconds", fatigue.remainingRecoverySeconds(player.getUniqueId())), (p, response) -> fullRest(p)));
         if (dreamReady(player)) buttons.add(new DialogButton(line(player, "sleep_choice.button.dream"),
                 (p, response) -> choose(p, new SleepPreferences.Choice(SleepPreferences.DREAM, prefs.customHour()), remember(response))));
         buttons.add(new DialogButton(line(player, "sleep_choice.button.get_up"), (p, response) -> getUp(p)));
@@ -216,7 +227,7 @@ public final class SleepDialog implements Listener {
     private java.util.Optional<Component> dreamLine(Player player) {
         if (dreams == null || !dreams.enabled() || !player.hasPermission("insomnia.dream") || !fatigue.ready(player.getUniqueId()))
             return java.util.Optional.empty();
-        long current = Math.round(fatigue.fatigue(player.getUniqueId()));
+        long current = Math.round(fatigue.admissionFatigue(player.getUniqueId()));
         if (dreamReady(player)) return java.util.Optional.of(line(player, "sleep_choice.dream_ready", "fatigue", current));
         return java.util.Optional.of(line(player, "sleep_choice.dream_not_tired", "min", Math.round(config.dreamMinimumFatigue()), "fatigue", current));
     }
@@ -246,13 +257,25 @@ public final class SleepDialog implements Listener {
 
     /** Applies a choice from the dialog or chat. */
     void choose(Player player, SleepPreferences.Choice choice, boolean remember) {
+        if (!player.isSleeping()) return;
         prefs(player).remember(choice, remember);
         if (remember) api.compat().platform().sendMessage(player, texts.chat(player, "sleep_choice.remembered"));
         if (choice.dream()) { dreams.enter(player); return; }
         if (!player.isSleeping() || dreams != null && dreams.napping(player.getUniqueId())) return;
+        fatigue.cancelRecoveryWake(player.getUniqueId());
         OptionalLong target = accelerator.sleepUntil(player, clockOf(choice));
+        if (accelerator.clockFrozen(player.getWorld())) {
+            fullRest(player);
+            api.compat().platform().sendMessage(player, texts.chat(player, "frozen_clock"));
+            return;
+        }
         if (target.isPresent()) api.compat().platform().sendMessage(player, texts.chat(player, "sleep_choice.sleeping_until", "time", WakeTimes.clock(target.getAsLong())));
         else api.compat().platform().sendMessage(player, texts.chat(player, "sleep_choice.sleeping"));
+    }
+
+    private void fullRest(Player player) {
+        accelerator.forget(player.getUniqueId());
+        fatigue.wakeWhenRested(player);
     }
 
     private void getUp(Player player) {
@@ -262,6 +285,11 @@ public final class SleepDialog implements Listener {
 
     /** Clickable chat version of the dialog. */
     private void chat(Player player, boolean napping) {
+        chat(player, napping, false);
+    }
+
+    private void chat(Player player, boolean napping, boolean remember) {
+        if (!player.isSleeping()) return;
         String hover = texts.text(player, "sleep_choice.chat_hover");
         Component message = api.message().chat().text(texts.chat(player, napping ? "sleep_choice.chat_nap" : "sleep_choice.chat_night",
                 "time", WakeTimes.clock(player.getWorld().getFullTime())));
@@ -273,22 +301,45 @@ public final class SleepDialog implements Listener {
                     message = message.append(Component.space()).append(api.message().chat().button(
                             texts.text(player, "sleep_choice.chat_button", "label", texts.plain(player, "sleep_choice.button." + preset,
                                     "time", WakeTimes.clock(config.sleepPreset(preset)))),
-                            hover, p -> choose(p, choice, false)));
+                            hover, p -> choose(p, choice, remember)));
                 }
+                if (config.sleepDialogCustomTime()) message = message.append(Component.space()).append(
+                        api.message().chat().button(texts.text(player, "sleep_choice.button.custom"), hover,
+                                p -> chatHours(p, remember)));
             } else {
                 message = message.append(Component.space()).append(api.message().chat().button(
                         texts.text(player, "sleep_choice.chat_button", "label", texts.plain(player, "sleep_choice.button.sleep")),
-                        hover, p -> choose(p, new SleepPreferences.Choice(SleepPreferences.DEFAULT_CHOICE, hour), false)));
+                        hover, p -> choose(p, new SleepPreferences.Choice(SleepPreferences.DEFAULT_CHOICE, hour), remember)));
             }
         }
+        if (!napping) message = message.append(Component.space()).append(api.message().chat().button(
+                texts.text(player, "rest_until_full", "seconds", fatigue.remainingRecoverySeconds(player.getUniqueId())), hover, this::fullRest));
         if (dreamReady(player)) message = message.append(Component.space()).append(api.message().chat().button(
                 texts.text(player, "sleep_choice.chat_button", "label", texts.plain(player, "sleep_choice.button.dream")),
-                hover, p -> choose(p, new SleepPreferences.Choice(SleepPreferences.DREAM, hour), false)));
+                hover, p -> choose(p, new SleepPreferences.Choice(SleepPreferences.DREAM, hour), remember)));
         message = message.append(Component.space()).append(api.message().chat().button(
                 texts.text(player, "sleep_choice.chat_button", "label", texts.plain(player, "sleep_choice.button.get_up")),
                 hover, this::getUp));
+        message = message.append(Component.space()).append(api.message().chat().button(
+                (remember ? "[✓] " : "[ ] ") + texts.plain(player, "sleep_choice.remember"), hover,
+                p -> chat(p, napping, !remember)));
         message = message.append(Component.space()).append(api.message().chat().settings(
                 texts.text(player, "sleep_choice.chat_settings"), settingsKey(plugin)));
         api.compat().platform().sendMessage(player, message);
+    }
+
+    private void chatHours(Player player, boolean remember) {
+        if (!player.isSleeping() || !accelerator.active(player.getWorld()) || !config.sleepDialogCustomTime()) return;
+        Component hours = line(player, "sleep_choice.hour_label");
+        for (int i = 0; i < 24; i++) {
+            int hour = (6 + i) % 24;
+            hours = hours.append(Component.space()).append(api.message().chat().button(
+                    String.format(Locale.ROOT, "%02d:00", hour), texts.text(player, "sleep_choice.chat_hover"),
+                    p -> {
+                        if (p.isSleeping() && config.sleepDialogCustomTime() && accelerator.active(p.getWorld()))
+                            choose(p, new SleepPreferences.Choice(SleepPreferences.CUSTOM, hour), remember);
+                    }));
+        }
+        api.compat().platform().sendMessage(player, hours);
     }
 }

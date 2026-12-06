@@ -79,6 +79,9 @@ class SleepCountsTest {
         var fatigue = mock(FatigueService.class);
         var player = mock(org.bukkit.entity.Player.class);
         var dreamer = mock(org.bukkit.entity.Player.class);
+        var pdc = new at.vystorm.insomnia.testutil.FakePdc().container;
+        when(player.getPersistentDataContainer()).thenReturn(pdc);
+        AwakeCycle.markSecondWind(pdc, 80_000L);
         when(player.getUniqueId()).thenReturn(ALEX); when(player.getName()).thenReturn("Alex");
         when(player.isOnline()).thenReturn(true); when(player.isSleeping()).thenReturn(true);
         when(dreamer.getUniqueId()).thenReturn(SAM); when(dreamer.getName()).thenReturn("Sam"); when(dreamer.isOnline()).thenReturn(true);
@@ -96,13 +99,18 @@ class SleepCountsTest {
             var sleep = new SleepService(config, fatigue, mock(PersistenceService.class), mock(SleepQualityService.class),
                     mock(RestedBonusService.class), mock(StimulantService.class), mock(InsomniaMobService.class));
             sleep.counts(counts);
+            fatigue.require(ALEX).fatigue(40);
             sleep.start(player, 1000);
+            assertEquals(40, sleep.admissionFatigue(ALEX, 39));
+            sleep.wakeWhenRested(player);
             assertTrue(sleep.startDream(dreamer, 1000, .5));
             sleep.tick(30_000);
             assertEquals(0, counts.nights(ALEX), "not rested yet");
             sleep.tick(61_000);
             sleep.tick(62_000);
         }
+        org.mockito.Mockito.verify(player).wakeup(false);
+        assertEquals(-1L, AwakeCycle.secondWindDue(pdc));
         assertEquals(1, counts.nights(ALEX));
         assertEquals(0, counts.dreams(ALEX));
         assertEquals(1, counts.dreams(SAM));

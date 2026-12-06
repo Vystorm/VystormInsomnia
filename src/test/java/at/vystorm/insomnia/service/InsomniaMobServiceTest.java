@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.config.InsomniaConfig;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -12,9 +14,29 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 class InsomniaMobServiceTest {
+    @Test void spawnDenialUsesTheCandidateLocation() {
+        var config = mock(InsomniaConfig.class);
+        var tiers = new YamlConfiguration();
+        tiers.set("tiers.1.entities", List.of("ZOMBIE"));
+        when(config.mobTiers()).thenReturn(tiers.getConfigurationSection("tiers"));
+        when(config.maxMobsGlobal()).thenReturn(5);
+        when(config.maxMobsPerPlayer()).thenReturn(1);
+        var service = org.mockito.Mockito.spy(new InsomniaMobService(null, config,
+                at.vystorm.insomnia.testutil.TestCore.bridge(), null, null, null));
+        var owner = mock(org.bukkit.entity.Player.class);
+        var spot = new org.bukkit.Location(null, 20, 64, 20);
+        org.mockito.Mockito.doReturn(spot).when(service).spawnLocation(owner);
+        when(config.deniedAt(Key.INSOMNIA_MOBS, spot)).thenReturn(true);
+        org.junit.jupiter.api.Assertions.assertFalse(service.spawn(owner, 1, 0L));
+        org.mockito.Mockito.verify(config).deniedAt(Key.INSOMNIA_MOBS, spot);
+        org.mockito.Mockito.verify(owner, org.mockito.Mockito.never()).getWorld();
+    }
+
     @Test
     void reloadSortsTiersAndNormalizesConfiguredDropBounds() throws Exception {
         YamlConfiguration tiers = new YamlConfiguration();
+        tiers.set("tiers.1.enabled", false);
+        tiers.set("tiers.1.entities", List.of("ZOMBIE"));
         tiers.set("tiers.10.min_fatigue", 90.0);
         tiers.set("tiers.10.entities", List.of("ZOMBIE"));
         tiers.set("tiers.10.drops.invalid.chance", 5.0);
@@ -34,6 +56,7 @@ class InsomniaMobServiceTest {
         assertEquals(1.0, drop.chance());
         assertEquals(1, drop.min());
         assertEquals(1, drop.max());
+        org.junit.jupiter.api.Assertions.assertNull(tierFor(service, -1.0));
         assertEquals(2, tierFor(service, 89.9).id());
     }
 

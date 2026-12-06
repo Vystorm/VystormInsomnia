@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.config.InsomniaConfig;
 import at.vystorm.insomnia.integration.BloodMoonIntegration;
 import at.vystorm.insomnia.integration.CityClaimIntegration;
@@ -44,7 +46,7 @@ public final class SleepQualityService {
         if (world.hasStorm() && !roof) quality *= config.sleepQuality("storm_exposed_multiplier", 0.75);
         quality *= city.sleepQualityMultiplier(player);
         quality *= bloodMoon.sleepQualityMultiplier(player);
-        if (config.cozyEnabled()) quality *= comfort(location).multiplier(config.cozyPerFurnishing());
+        if (config.cozyEnabled() && !config.denied(Key.REST_BONUS, player)) quality *= comfort(location).multiplier(config.cozyPerFurnishing());
         return Math.max(min, Math.min(max, quality));
     }
 

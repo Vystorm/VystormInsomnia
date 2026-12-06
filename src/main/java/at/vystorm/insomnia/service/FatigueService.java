@@ -1,5 +1,7 @@
 package at.vystorm.insomnia.service;
 
+import at.vystorm.insomnia.InsomniaFlags.Key;
+
 import at.vystorm.insomnia.api.InsomniaApi;
 import at.vystorm.insomnia.api.InsomniaStage;
 import at.vystorm.insomnia.config.InsomniaConfig;
@@ -32,6 +34,23 @@ public final class FatigueService implements InsomniaApi {
         this.activity = activity;
     }
 
+    private at.vystorm.insomnia.core.CoreBridge core;
+    public void bindHistory(at.vystorm.insomnia.core.CoreBridge core) { this.core = core; }
+    public void saveHistory(Player player) {
+        if (core != null && !history.recent(player.getUniqueId()).isEmpty())
+            core.setNbt(player, "insomnia_history", history.encode(player.getUniqueId()));
+    }
+
+    public void audit(org.bukkit.command.CommandSender actor, Player target, double before, double debtBefore) {
+        long now = System.currentTimeMillis();
+        UUID id = target.getUniqueId();
+        String change = actor.getName() + " -> " + target.getName() + " (" + id + ") fatigue " + before + " -> "
+                + fatigue(id) + ", debt " + debtBefore + " -> " + sleepDebt(id);
+        markHistory(id, now, "admin:" + change);
+        if (core != null) core.mid("Adjustment " + java.time.Instant.ofEpochMilli(now) + " " + change);
+        saveHistory(target);
+    }
+
     public void bindSleepService(SleepService sleepService) { this.sleepService = sleepService; }
 
     /**
@@ -40,6 +59,7 @@ public final class FatigueService implements InsomniaApi {
      */
     public void load(Player player, long now) {
         UUID uuid = player.getUniqueId();
+        if (core != null) history.restore(uuid, core.getNbt(player, "insomnia_history"));
         if (persistence.synchronous()) {
             install(persistence.load(uuid, now));
             return;
@@ -51,7 +71,10 @@ public final class FatigueService implements InsomniaApi {
                 if (current == null) persistence.release(uuid);
                 return;
             }
-            if (!states.containsKey(uuid)) install(loaded);
+            if (!states.containsKey(uuid)) {
+                install(loaded);
+                if (System.currentTimeMillis() - now >= 2000L) player.sendMessage(config.message(player, "resumed"));
+            }
         });
     }
 
@@ -74,12 +97,26 @@ public final class FatigueService implements InsomniaApi {
     }
 
     /** false while a MySQL load for this player is still running; YAML loads on demand, so always true. */
+    public void cancelRecoveryWake(UUID id) { if (sleepService != null) sleepService.cancelRecoveryWake(id); }
+    public long remainingRecoverySeconds(UUID id) {
+        return sleepService == null ? 0 : sleepService.remainingRecoverySeconds(id, System.currentTimeMillis());
+    }
+    public void wakeWhenRested(Player player) { if (sleepService != null) sleepService.wakeWhenRested(player); }
+
+    public double admissionFatigue(UUID uuid) {
+        double current = fatigue(uuid);
+        return sleepService == null ? current : sleepService.admissionFatigue(uuid, current);
+    }
+
     public boolean ready(UUID uuid) { return states.containsKey(uuid) || persistence.synchronous(); }
 
     public Optional<PlayerFatigueState> state(UUID uuid) { return Optional.ofNullable(states.get(uuid)); }
     public Collection<PlayerFatigueState> states() { return states.values(); }
 
     public void unload(Player player) {
+        try { saveHistory(player); }
+        catch (RuntimeException failure) { if (core != null) core.high("Could not save history for " + player.getUniqueId() + ": " + failure.getMessage()); }
+        persistence.cancelLoad(player.getUniqueId());
         PlayerFatigueState state = states.remove(player.getUniqueId());
         if (state != null) persistence.saveAndRelease(state);
         history.forget(player.getUniqueId());
@@ -103,7 +140,7 @@ public final class FatigueService implements InsomniaApi {
             state.lastUpdateEpochMillis(now);
             if (sleepService != null && sleepService.isSleeping(player.getUniqueId())) continue;
             if (pausedReason(player, now) != null) continue;
-            if (elapsed == 0L || !config.fatigueEnabled()) continue;
+            if (elapsed == 0L || !config.fatigueEnabled() || config.denied(Key.FATIGUE, player)) continue;
 
             double minutes = elapsed / 60_000.0;
             double activityMultiplier = activity.multiplier(player.getUniqueId(), now);

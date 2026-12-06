@@ -15,7 +15,7 @@ dream:
   dungeon_direction: '&b{name} &7– entrance at &f{x}, {y}, {z}&7. Earth trails lead there from arrival. Use &f/dream &7to list these sites again.'
   hint_cloud_ruins: '&aCloud Ruins: Explore the floor markers in order from the entrance. Interact with the golden reward stone at the end.'
   hint_crystal_vault: '&bCrystal Vault: Right-click the four crystal floor stones in order from the entrance to the last chamber. A wrong stone resets the sequence.'
-  hint_nightmare_keep: '&5Nightmare Keep: Enter the arena center and defeat your warden waves. Only your own kills count; rewards go safely into your Dream Pouch.'
+  hint_nightmare_keep: "&5Enter the arena. Your party’s kills count toward your waves and your pouch rewards."
   tower_departing: '&dThe tower is turning your dream around. Stand still for a moment.'
   tower_arrived: '&bYou reached mirror side {side}. Your dream timer keeps running.'
   tower_failed: '&eThe transfer failed. You remain on this side.'
@@ -77,9 +77,9 @@ history:
   hallucination: 'Hallucination: {effect}; stage {stage}, fatigue {fatigue}%, sleep debt {debt}%'
   empty: '&7No recent history.'
   no_triggers: '&7No hallucinations recorded this session.'
-  memory_only: '&8Recent history is memory-only and is cleared on logout/restart.'
+  memory_only: "&8Recent events are saved between sessions."
 sleep_deep: '&bYou have fallen into deep sleep.'
-sleep_rested: '&aYou wake up fully rested.'
+sleep_rested: "&aYou are fully rested."
 sleep_summary: '&7You slept {seconds} s: fatigue &f{fatigue_before}% → {fatigue_after}%&7, sleep debt &f{debt_before}% → {debt_after}%&7. Sleep until you are fully rested for the full effect.'
 status_stimulant: '&eCaffeine: {minutes} min {seconds} s remaining; {uses} doses since full rest. Fatigue after the crash based on current values: &f{fatigue}%&e (activity and sleep can change this).'
 stimulant: '&eThe caffeine suppresses your fatigue for a while.'
@@ -342,10 +342,10 @@ setting:
   integrations:
     cityclaim:
       label: 'City integration'
-      desc: 'Sleep quality in cities; takes effect after a restart'
+      desc: "City sleep quality. Applies on reload."
     bloodmoon:
       label: 'Blood moon integration'
-      desc: 'Worse sleep during a blood moon; takes effect after a restart'
+      desc: "Blood moon sleep penalty. Applies on reload."
   rest:
     campfire:
       enabled:
@@ -471,7 +471,7 @@ web:
     sleeping: 'You are asleep.'
     history: 'History'
     history-empty: 'No history yet – one sample per minute while you are online.'
-    history-hint: 'Last {count} minutes (one sample per minute, this play session only).'
+    history-hint: "Recent events are saved between sessions. ({count})"
     thresholds: 'Stages from {values} % fatigue'
     legend-fatigue: 'Fatigue'
     legend-debt: 'Sleep debt'
@@ -585,7 +585,7 @@ sleep_choice:
 # commands.localized-aliases); "name" and "aliases" of a subcommand are accepted in every language, English always works.
 commands:
   insomnia:
-    description: "Fatigue and sleep: menu, status, history, triggers and administration"
+    description: "Fatigue and sleep: menu, status, history, triggers and administration (/insomnia, /vinsomnia)"
     aliases: []
     sub:
       menu:
@@ -655,11 +655,16 @@ commands:
             args:
               player: PLAYER
               value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "Compare local fatigue records with the shared database"
           reload:
             name: reload
             aliases: []
             description: "Check and reload the configuration"
           overview:
+            usage: "[PAGE] [NAME]"
             name: overview
             aliases: []
             description: "Fatigue overview of all online players"
@@ -689,6 +694,10 @@ commands:
         name: "leave"
         aliases: []
         description: "Leave the shared dream"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Retry a blocked Nightmare Keep wave"
       weekly:
         name: "weekly"
         aliases: []
@@ -774,8 +783,8 @@ placeholder:
   caffeine_doses: "Stimulant doses since the last full rest"
 rankings:
   nights:
-    label: "Nights slept"
-    description: "Nights the player slept in a bed until fully rested"
+    label: "Completed bed rests"
+    description: "Completed bed rests"
   dreams:
     label: "Dreams"
     description: "Visits to the Dream Realm"
@@ -806,3 +815,77 @@ effect:
   blindness: 'blindness'
   sight_loss: 'others vanished'
   second_wind: 'second wind'
+
+area-flag:
+  fatigue: "Fatigue gain"
+  fatigue-desc: "Players do not gain passive fatigue or sleep debt here."
+  hallucinations: "Hallucinations"
+  hallucinations-desc: "Players do not experience hallucinations or afterimages here."
+  insomnia-mobs: "Insomnia mobs"
+  insomnia-mobs-desc: "Insomnia mobs and Watchers cannot spawn here."
+  microsleep: "Microsleep"
+  microsleep-desc: "Players cannot nod off here."
+  day-naps: "Day naps"
+  day-naps-desc: "Players cannot use beds for daytime naps here."
+  dream-world: "Dream entry"
+  dream-world-desc: "Players cannot enter the Dream Realm from beds here."
+  rest-bonus: "Rest bonuses"
+  rest-bonus-desc: "Campfire rest, bedroom comfort and Rested bonuses have no effect here."
+
+qol:
+  realm: "Dream Realm"
+  quest: "Quest"
+  pouch: "Dream Pouch"
+  weekly: "Weekly Nightmare"
+  companions: "Companions"
+  claim: "Claim one reward"
+  pending: "Pending rewards: {count}"
+  outside: "Wake up to claim your rewards."
+  invite: "Invite {player}"
+  join: "Join {player}"
+  home: "Core home"
+  confirm: "Confirm"
+  previous: "Previous page"
+  next: "Next page"
+  search: "Search by name"
+  rest_confirm: "Fully rest {player}? Fatigue {fatigue} → 0, debt {debt} → 0. Stimulants reset and the rested bonus starts."
+  debt_confirm: "Clear debt for {player}? {debt} → 0."
+  quest_confirm: "Permanently choose {branch}?"
+  quest_invalid: "That action is unavailable. Current actions: {actions}."
+
+wind_preview: "Preview: Speed I and Haste I for {minutes} min, then +{fatigue} fatigue."
+dream_navigation: "Use /dream for dungeon coordinates."
+bed_rest: "Full recovery in {seconds}s."
+dose_exhausted: "Tolerance is exhausted. Rest fully before taking another dose."
+site_absent: "This dream world has no site for this challenge."
+banked: "Delivered {count} pouch entries. Remaining: {left}."
+resumed: "Fatigue tracking has resumed."
+rest_until_full: "Wake when fully rested ({seconds}s)"
+dream_void: "You fell out of the dream."
+dream_hit: "A lethal hit woke you."
+dream_return: "{count} pouch entries saved. Unfinished puzzles and waves reset."
+personal_volume: "Hallucination volume (%)"
+personal_volume_desc: "Set to 0 to mute personal fatigue sounds."
+entry_enabled: "Enable this entry"
+entry_desc: "Use this entry when loading the configuration."
+day_clock: "Accelerate daylight during sleep"
+day_clock_desc: "Allow sleepers to speed up the day as well as the night."
+invite_pref: "Dream invitations"
+invite_desc: "Receive invitations to help another dreamer. Use /dream leave to decline an open invitation."
+invite_muted: "This player has muted dream invitations."
+declined: "Pending invitations declined."
+wave_progress: "{player}: wave {wave}, {kills}/{total} credited kills."
+wake_bar: "Sleep speed updates"
+wake_bar_desc: "Show ongoing clock updates while I sleep."
+dream_wait: "Your dream cooldown is still active. Rest a little longer."
+wave_stalled: "No safe spawn for this wave. Your dream timer is paused. Use /dream retry to retry the wave."
+coffee_name: "Coffee"
+tired_night: "You feel tired. Sleep in a safe bed tonight."
+tired_fire: "You feel tired. Rest by the nearby lit campfire."
+tired_nap: "You feel tired enough for a daytime nap."
+bed_support: "Solid blocks must support both halves of the bed."
+bed_space: "Clear two blocks above both halves of the bed."
+import_plan: "Missing: {missing}. Already present: {existing}. Shared data takes precedence."
+bed_bonus: "{seconds}s to full recovery at {quality}× quality. Rested: {minutes} min, {xp}× XP."
+wave_replacement: "The warden fell without a party kill. A replacement will spawn."
+frozen_clock: "The world clock is stopped. You can rest in real time."
