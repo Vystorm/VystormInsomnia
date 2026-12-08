@@ -307,7 +307,11 @@ public final class MicrosleepService {
 
         PlayerFatigueState state = fatigue.require(uuid);
         state.lastMicrosleepEpochMillis(now);
-        player.sendMessage(config.message(player, "microsleep"));
+        // T-326: the dozing off shows itself (camera, body, darkness); the short line goes to the action bar, not chat.
+        var texts = config.messages();
+        try { core.api().compat().platform().sendActionBar(player, net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer.legacySection()
+                .deserialize(texts == null ? config.message(player, "microsleep") : texts.text(player, "microsleep"))); }
+        catch (RuntimeException | LinkageError failure) { player.sendMessage(config.message(player, "microsleep")); }
         // Stored in the player's own data file, so it is saved together with the spectator game mode:
         // any saved state that has SPECTATOR from us also carries the way back (see restoreAfterCrash).
         player.getPersistentDataContainer().set(SESSION_KEY, PersistentDataType.STRING,

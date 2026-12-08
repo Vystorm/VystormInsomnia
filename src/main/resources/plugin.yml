@@ -3,8 +3,9 @@ version: '${version}'
 main: at.vystorm.insomnia.VystormInsomniaPlugin
 api-version: '1.20.6'
 load: POSTWORLD
-softdepend:
+depend:
   - vystorm_core
+softdepend:
   - VystormCityClaim
   - BloodMoon
   - floodgate

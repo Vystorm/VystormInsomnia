@@ -36,10 +36,10 @@ Wer lange wach bleibt, wird müde. VystormInsomnia gibt jedem Spieler einen Müd
 ## Installation
 
 - Gebaut gegen Paper 26.2; die Prüfung `compat1206` übersetzt alle Quellen auch gegen Paper 1.20.6. Getestet auf Paper und Purpur 26.2, Paper 1.20.6 und Spigot 26.2. Java 21 für 1.20.6, auf neueren Servern deren erforderliche Java-Version (26.x: Java 25)
-- Vystorm Core 0.65.0 oder neuer für den vollen Funktionsumfang. Ohne passenden Core laufen Müdigkeit und Erholung im Bett im Lite-Modus.
+- Vystorm Core 0.65.0 oder neuer
 - Optional: VystormCityClaim (besserer Schlaf in Städten und Mietobjekten), BloodMoon
 
-Die JAR in `plugins/` legen und den Server starten. `config.yml`, `stimulants.yml`, `mobs.yml` und die Sprachdateien werden beim ersten Start mit passendem Core angelegt.
+Die JAR in `plugins/` legen und den Server starten. `config.yml`, `stimulants.yml`, `mobs.yml` und die Sprachdateien werden beim ersten Start angelegt.
 
 Auf 1.20.6 erscheinen Menüs und Schlafauswahl als klickbarer Chat, da native Dialoge dort fehlen. Alle mitgelieferten Spielmechaniken bleiben verfügbar. Konfigurierte Materialien oder Mobtypen, die es auf dem Server noch nicht gibt, werden mit Diagnose übersprungen. Neuere Server behalten ihre nativen Dialoge.
 

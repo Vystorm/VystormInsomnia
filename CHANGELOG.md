@@ -1,3 +1,8 @@
+## 0.35.1-26.2 — 2026-12-07
+
+- Requires Vystorm Core again (the no-Core Lite mode was removed).
+- Microsleep no longer writes a chat line: the dozing off shows itself (camera, darkness) and its short text appears in the action bar.
+
 ## 0.35.0-26.2 — 2026-12-06
 
 - Small XP pickups accumulate the Rested bonus. A full bed rest clears pending Second Wind fatigue. Staff can preview the heartbeat without applying the boost or its cost.

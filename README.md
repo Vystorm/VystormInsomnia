@@ -99,7 +99,7 @@ elements:
   - {type: top, source: "sleep:nights", x: 16, y: 48, rows: 10}
 ```
 
-`rankings.enabled: false` removes both rankings at the next `/insomnia admin reload` and stops counting; the counts already kept stay. `/vadmin placeholders rankings sleep` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; full mode needs Vystorm Core 0.65.0 or newer.
+`rankings.enabled: false` removes both rankings at the next `/insomnia admin reload` and stops counting; the counts already kept stay. `/vadmin placeholders rankings sleep` lists them. On a Core older than 0.67.0 the plugin runs as before and offers no rankings; it still needs Vystorm Core 0.65.0 or newer.
 
 ## Area flags
 
@@ -117,9 +117,9 @@ With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Prote
 
 ## Installation
 
-Install this JAR in `plugins/` for basic fatigue and bed recovery. Add [Vystorm Core](https://www.spigotmc.org/resources/vystorm-core.139848/) **0.65.0 or newer** for the full feature set. Lite mode stores fatigue separately in `lite-fatigue.yml`. Full mode has been tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Use **Java 25** on 26.x servers and Java 21 on Paper 1.20.6.
+Install Vystorm Core **0.65.0 or newer** and this JAR in `plugins/`. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Use **Java 25** on 26.x servers and Java 21 on Paper 1.20.6.
 
-The first start with compatible Core creates `config.yml`, `stimulants.yml`, `mobs.yml` and language files. English, German, Simplified Chinese, French, Brazilian Portuguese, Italian and Russian follow Core's player language settings. Native dialogs and other modern Paper functionality remain in use where available; guarded Bukkit/chat implementations serve the other supported runtimes. Materials and entity types absent from an older server are diagnosed.
+The first start creates `config.yml`, `stimulants.yml`, `mobs.yml` and language files. English, German, Simplified Chinese, French, Brazilian Portuguese, Italian and Russian follow Core's player language settings. Native dialogs and other modern Paper functionality remain in use where available; guarded Bukkit/chat implementations serve the other supported runtimes. Materials and entity types absent from an older server are diagnosed.
 
 VystormCityClaim and BloodMoon are optional. City/rental sleep bonuses use CityClaim's regions published through Core. BloodMoon modifiers use its public registered service. Neither integration is a hard dependency.
 
