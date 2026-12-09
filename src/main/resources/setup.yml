@@ -36,7 +36,6 @@
             "zh_cn": "慢 (≈ 13 h 20 min)"
           },
           "set": {
-            "config.yml:fatigue.enabled": true,
             "config.yml:fatigue.base_per_minute": 0.125,
             "config.yml:fatigue.slowdown": 5.0
           }
@@ -53,7 +52,6 @@
             "zh_cn": "普通 (≈ 6 h 40 min)"
           },
           "set": {
-            "config.yml:fatigue.enabled": true,
             "config.yml:fatigue.base_per_minute": 0.125,
             "config.yml:fatigue.slowdown": 2.5
           }
@@ -70,7 +68,6 @@
             "zh_cn": "快 (≈ 2 h 40 min)"
           },
           "set": {
-            "config.yml:fatigue.enabled": true,
             "config.yml:fatigue.base_per_minute": 0.125,
             "config.yml:fatigue.slowdown": 1.0
           }
@@ -403,5 +400,227 @@
         }
       ]
     }
-  ]
+  ],
+  "gameplay": {
+    "groups": [
+      {
+        "id": "fatigue",
+        "label": {
+          "en": "Fatigue",
+          "de": "Müdigkeit",
+          "fr": "Fatigue",
+          "it": "Stanchezza",
+          "pt_br": "Cansaço",
+          "ru": "Усталость",
+          "zh_cn": "疲劳"
+        },
+        "description": {
+          "en": "Players get tired while awake (faster when sprinting, mining or fighting) and become slower; coffee and other stimulants, resting at a campfire and a one-time second wind help.",
+          "de": "Spieler werden im Wachzustand müde (schneller beim Sprinten, Abbauen oder Kämpfen) und langsamer; Kaffee und andere Muntermacher, Rasten am Lagerfeuer und ein einmaliger zweiter Wind helfen.",
+          "fr": "Les joueurs se fatiguent en restant éveillés (plus vite en sprintant, en minant ou en combattant) et ralentissent ; le café et d’autres stimulants, le repos près d’un feu de camp et un second souffle unique aident.",
+          "it": "I giocatori si stancano restando svegli (più in fretta correndo, scavando o combattendo) e rallentano; caffè e altri stimolanti, il riposo al falò e un secondo fiato una tantum aiutano.",
+          "pt_br": "Jogadores se cansam acordados (mais rápido correndo, minerando ou lutando) e ficam mais lentos; café e outros estimulantes, descansar numa fogueira e um fôlego extra único ajudam.",
+          "ru": "Игроки устают, пока бодрствуют (быстрее при беге, добыче и бою), и становятся медленнее; помогают кофе и другие стимуляторы, отдых у костра и разовое второе дыхание.",
+          "zh_cn": "玩家清醒时会逐渐疲劳（冲刺、挖掘或战斗时更快）并变慢；咖啡等提神物、在营火旁休息和一次性的“第二口气”会有帮助。"
+        },
+        "recommended": true,
+        "switches": [
+          "fatigue.enabled",
+          "activity.enabled",
+          "stimulants.enabled",
+          "rest.campfire.enabled",
+          "rewards.second_wind.enabled"
+        ]
+      },
+      {
+        "id": "sleep",
+        "label": {
+          "en": "Sleep and rested bonus",
+          "de": "Schlaf und Ausgeruht-Bonus",
+          "fr": "Sommeil et bonus de repos",
+          "it": "Sonno e bonus di riposo",
+          "pt_br": "Sono e bônus de descanso",
+          "ru": "Сон и бонус отдыха",
+          "zh_cn": "睡眠与休息加成"
+        },
+        "description": {
+          "en": "Sleep in stages that take away fatigue and sleep debt, naps in the daytime, faster nights while players sleep, sleep quality from the bedroom, and a rested bonus afterwards. Off: beds work as in vanilla.",
+          "de": "Schlaf in Phasen, der Müdigkeit und Schlafschuld abbaut, Nickerchen am Tag, schnellere Nächte während Spieler schlafen, Schlafqualität je nach Schlafzimmer und danach ein Ausgeruht-Bonus. Aus: Betten wie in Vanilla.",
+          "fr": "Sommeil par phases qui réduit la fatigue et la dette de sommeil, siestes en journée, nuits plus rapides pendant le sommeil, qualité selon la chambre et un bonus de repos ensuite. Désactivé : les lits fonctionnent comme en vanilla.",
+          "it": "Sonno a fasi che toglie stanchezza e debito di sonno, pisolini di giorno, notti più veloci mentre i giocatori dormono, qualità del sonno dalla camera e poi un bonus di riposo. Spento: i letti funzionano come in vanilla.",
+          "pt_br": "Sono em fases que tira cansaço e dívida de sono, cochilos de dia, noites mais rápidas enquanto jogadores dormem, qualidade do sono pelo quarto e depois um bônus de descanso. Desligado: camas como no vanilla.",
+          "ru": "Сон по фазам снимает усталость и недосып, дневной сон, ускоренные ночи во время сна, качество сна зависит от спальни, а после — бонус отдыха. Выключено: кровати работают как в ванилле.",
+          "zh_cn": "分阶段的睡眠会消除疲劳和睡眠债，白天可以小睡，玩家睡觉时夜晚过得更快，睡眠质量取决于卧室，醒来后获得休息加成。关闭时床与原版相同。"
+        },
+        "recommended": true,
+        "switches": [
+          "sleep.enabled",
+          "sleep.daytime.enabled",
+          "sleep.acceleration.enabled",
+          "sleep.acceleration.daytime",
+          "sleep.cancel_vanilla_night_skip",
+          "sleep.quality.enabled",
+          "sleep.quality.cozy.enabled",
+          "rested.enabled"
+        ]
+      },
+      {
+        "id": "hallucinations",
+        "label": {
+          "en": "Hallucinations",
+          "de": "Halluzinationen",
+          "fr": "Hallucinations",
+          "it": "Allucinazioni",
+          "pt_br": "Alucinações",
+          "ru": "Галлюцинации",
+          "zh_cn": "幻觉"
+        },
+        "description": {
+          "en": "Very tired players hear whispers, see ghost blocks, a dark figure or heavy eyelids. Only the player concerned notices them.",
+          "de": "Sehr müde Spieler hören Flüstern, sehen Geisterblöcke, eine dunkle Gestalt oder schwere Lider. Nur der betroffene Spieler bemerkt sie.",
+          "fr": "Les joueurs très fatigués entendent des murmures, voient des blocs fantômes, une silhouette sombre ou des paupières lourdes. Seul le joueur concerné les remarque.",
+          "it": "I giocatori molto stanchi sentono sussurri, vedono blocchi fantasma, una figura scura o palpebre pesanti. Solo il giocatore interessato li nota.",
+          "pt_br": "Jogadores muito cansados ouvem sussurros, veem blocos fantasmas, uma figura escura ou pálpebras pesadas. Só o próprio jogador percebe.",
+          "ru": "Очень уставшие игроки слышат шёпот, видят призрачные блоки, тёмную фигуру или тяжелеющие веки. Замечает это только сам игрок.",
+          "zh_cn": "非常疲劳的玩家会听到低语、看到幻影方块、黑色身影或眼皮沉重。只有当事玩家能察觉。"
+        },
+        "recommended": true,
+        "switches": [
+          "hallucinations.enabled",
+          "hallucinations.effects.yawn",
+          "hallucinations.effects.heavy_eyelids",
+          "hallucinations.effects.whispers",
+          "hallucinations.effects.afterimage",
+          "hallucinations.effects.watcher",
+          "hallucinations.effects.nodding_off",
+          "hallucinations.effects.door",
+          "hallucinations.effects.shadow",
+          "hallucinations.effects.footsteps",
+          "hallucinations.effects.creeper",
+          "hallucinations.effects.darkness",
+          "hallucinations.effects.blindness",
+          "hallucinations.effects.sight_loss"
+        ]
+      },
+      {
+        "id": "microsleep",
+        "label": {
+          "en": "Microsleep",
+          "de": "Sekundenschlaf",
+          "fr": "Micro-sommeil",
+          "it": "Microsonno",
+          "pt_br": "Microssono",
+          "ru": "Микросон",
+          "zh_cn": "微睡眠"
+        },
+        "description": {
+          "en": "Overtired players who stand idle get a warning and then nod off for a moment. Never while busy or in combat.",
+          "de": "Übermüdete Spieler, die untätig stehen, bekommen eine Warnung und nicken dann kurz ein. Nie bei Beschäftigung oder im Kampf.",
+          "fr": "Les joueurs épuisés qui restent immobiles reçoivent un avertissement puis s’assoupissent un instant. Jamais en activité ou en combat.",
+          "it": "I giocatori sfiniti che restano fermi ricevono un avviso e poi si appisolano per un attimo. Mai se occupati o in combattimento.",
+          "pt_br": "Jogadores exaustos parados recebem um aviso e depois cochilam por um instante. Nunca ocupados ou em combate.",
+          "ru": "Переутомлённые игроки, стоящие без дела, получают предупреждение и ненадолго задрёмывают. Никогда во время дела или боя.",
+          "zh_cn": "过度疲劳且站着不动的玩家会先收到警告，然后短暂打盹。忙碌或战斗时不会发生。"
+        },
+        "recommended": true,
+        "switches": [
+          "microsleep.enabled",
+          "microsleep.unannounced"
+        ]
+      },
+      {
+        "id": "mobs",
+        "label": {
+          "en": "Insomnia mobs",
+          "de": "Schlaflos-Monster",
+          "fr": "Monstres d’insomnie",
+          "it": "Mostri dell’insonnia",
+          "pt_br": "Criaturas da insônia",
+          "ru": "Мобы бессонницы",
+          "zh_cn": "失眠怪物"
+        },
+        "description": {
+          "en": "Players who stay awake for too long are hunted by special mobs that drop dream shards.",
+          "de": "Spieler, die zu lange wach bleiben, werden von besonderen Monstern gejagt, die Traumsplitter fallen lassen.",
+          "fr": "Les joueurs qui restent éveillés trop longtemps sont traqués par des monstres spéciaux qui lâchent des éclats de rêve.",
+          "it": "I giocatori che restano svegli troppo a lungo vengono cacciati da mostri speciali che lasciano frammenti di sogno.",
+          "pt_br": "Jogadores acordados por tempo demais são caçados por criaturas especiais que deixam fragmentos de sonho.",
+          "ru": "Игроков, которые слишком долго не спят, преследуют особые мобы, из которых выпадают осколки сна.",
+          "zh_cn": "长时间不睡觉的玩家会被特殊怪物追猎，它们会掉落梦境碎片。"
+        },
+        "recommended": true,
+        "switches": [
+          "insomnia_mobs.enabled"
+        ]
+      },
+      {
+        "id": "dreams",
+        "label": {
+          "en": "Dream Realm",
+          "de": "Traumwelt",
+          "fr": "Royaume des rêves",
+          "it": "Regno dei sogni",
+          "pt_br": "Reino dos Sonhos",
+          "ru": "Мир снов",
+          "zh_cn": "梦境领域"
+        },
+        "description": {
+          "en": "Sleeping players can enter a dream world with quests, companions, dungeons, weekly dreams and loot. The dream world is generated only once this is on.",
+          "de": "Schlafende Spieler können eine Traumwelt mit Aufgaben, Begleitern, Dungeons, Wochenträumen und Beute betreten. Die Traumwelt wird erst erzeugt, wenn dies an ist.",
+          "fr": "Les joueurs endormis peuvent entrer dans un monde de rêve avec quêtes, compagnons, donjons, rêves hebdomadaires et butin. Le monde de rêve n’est généré qu’une fois activé.",
+          "it": "I giocatori addormentati possono entrare in un mondo dei sogni con missioni, compagni, dungeon, sogni settimanali e bottino. Il mondo dei sogni viene generato solo quando è attivo.",
+          "pt_br": "Jogadores dormindo podem entrar num mundo dos sonhos com missões, companheiros, masmorras, sonhos semanais e saque. O mundo dos sonhos só é gerado quando isto estiver ligado.",
+          "ru": "Спящие игроки могут попасть в мир снов с заданиями, спутниками, подземельями, еженедельными снами и добычей. Мир снов создаётся только после включения.",
+          "zh_cn": "睡觉的玩家可以进入梦境世界，其中有任务、同伴、地牢、每周梦境和战利品。只有开启后才会生成梦境世界。"
+        },
+        "recommended": true,
+        "switches": [
+          "dream.enabled",
+          "dream.quests.enabled",
+          "dream.companions.enabled",
+          "dream.weekly.enabled",
+          "dream.towers.effects",
+          "dream.world.dungeons_enabled",
+          "dream.world.ambient_light",
+          "dream.world.sky_islands.enabled",
+          "dream.world.natural_accents.enabled",
+          "dream.world.natural_objects.enabled",
+          "dream.world.decorations.enabled"
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "id": "gentle",
+        "label": {
+          "en": "Only tiredness and better sleep",
+          "de": "Nur Müdigkeit und besserer Schlaf",
+          "fr": "Seulement fatigue et meilleur sommeil",
+          "it": "Solo stanchezza e sonno migliore",
+          "pt_br": "Só cansaço e sono melhor",
+          "ru": "Только усталость и улучшенный сон",
+          "zh_cn": "仅疲劳与更好的睡眠"
+        },
+        "groups": [
+          "fatigue",
+          "sleep"
+        ]
+      },
+      {
+        "id": "sleep",
+        "label": {
+          "en": "Only better sleep (nobody gets tired)",
+          "de": "Nur besserer Schlaf (niemand wird müde)",
+          "fr": "Seulement meilleur sommeil (personne ne se fatigue)",
+          "it": "Solo sonno migliore (nessuno si stanca)",
+          "pt_br": "Só sono melhor (ninguém se cansa)",
+          "ru": "Только улучшенный сон (никто не устаёт)",
+          "zh_cn": "仅更好的睡眠（不会疲劳）"
+        },
+        "groups": [
+          "sleep"
+        ]
+      }
+    ]
+  }
 }

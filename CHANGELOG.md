@@ -1,3 +1,9 @@
+## 0.36.0-26.2 — 2026-12-09
+
+- New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup VystormInsomnia` (from the console `/vadmin setup VystormInsomnia all`). Existing servers keep their current settings.
+- The setup question about fatigue speed no longer switches fatigue on by itself.
+- Needs Vystorm Core 0.84.0 or newer.
+
 ## 0.35.1-26.2 — 2026-12-07
 
 - Requires Vystorm Core again (the no-Core Lite mode was removed).

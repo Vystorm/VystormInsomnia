@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "at.vystorm"
-version = "0.35.1-26.2"
+version = "0.36.0-26.2"
 val pluginVersion = version.toString()
 
 val coreJar = file(providers.gradleProperty("vystormCoreJar").getOrElse("libs/Vystorm_Core.jar"))
