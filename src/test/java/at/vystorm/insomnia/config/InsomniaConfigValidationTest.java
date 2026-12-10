@@ -96,7 +96,7 @@ class InsomniaConfigValidationTest {
 
     @Test void reminderReloadRejectsInvalidValuesAndKeepsPreviousSnapshot() throws IOException {
         var config = new InsomniaConfig(plugin);
-        assertTrue(config.debtReminderEnabled());
+        assertFalse(config.debtReminderEnabled(), "chat reminders ship off (0.36.1)");
         assertEquals(50.0, config.debtReminderThreshold());
         assertEquals(900_000L, config.debtReminderIntervalMillis());
         var yaml = bundled();

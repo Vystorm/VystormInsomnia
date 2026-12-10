@@ -152,7 +152,7 @@ setting:
   debt_reminder:
     enabled:
       label: 'Sleep debt reminders'
-      desc: 'Send reminders to awake players with high sleep debt'
+      desc: 'Chat reminders for awake players with high sleep debt (off by default)'
     threshold:
       label: 'Sleep debt threshold'
       desc: 'Minimum sleep debt percentage for a reminder'

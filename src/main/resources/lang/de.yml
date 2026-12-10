@@ -153,7 +153,7 @@ setting:
   debt_reminder:
     enabled:
       label: 'Schlafschuld-Erinnerungen'
-      desc: 'Wache Spieler bei hoher Schlafschuld ans Schlafen erinnern'
+      desc: 'Chat-Erinnerung für wache Spieler mit hoher Schlafschuld (normal aus)'
     threshold:
       label: 'Schlafschuld-Schwelle'
       desc: 'Minimale Schlafschuld in Prozent für eine Erinnerung'

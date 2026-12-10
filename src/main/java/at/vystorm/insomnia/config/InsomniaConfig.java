@@ -152,7 +152,7 @@ public final class InsomniaConfig {
     static boolean migrate(ConfigurationSection config, List<String> keptOn) {
         boolean changed = false;
         for (var entry : java.util.Map.<String, Object>of(
-                "debt_reminder.enabled", true, "debt_reminder.threshold", 50.0,
+                "debt_reminder.enabled", false, "debt_reminder.threshold", 50.0,
                 "debt_reminder.interval_minutes", 15).entrySet()) {
             if (!config.contains(entry.getKey(), true)) {
                 config.set(entry.getKey(), entry.getValue());
@@ -422,7 +422,7 @@ public final class InsomniaConfig {
     }
 
     public boolean fatigueEnabled() { return main.getBoolean("fatigue.enabled", true); }
-    public boolean debtReminderEnabled() { return main.getBoolean("debt_reminder.enabled", true); }
+    public boolean debtReminderEnabled() { return main.getBoolean("debt_reminder.enabled", false); }
     public double debtReminderThreshold() { return main.getDouble("debt_reminder.threshold", 50.0); }
     public long debtReminderIntervalMillis() { return (long) (main.getDouble("debt_reminder.interval_minutes", 15) * 60_000L); }
     public long fatigueUpdateIntervalTicks() { return main.getLong("fatigue.update_interval_ticks", 100L); }

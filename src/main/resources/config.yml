@@ -1,8 +1,9 @@
 config_version: 4
 
-# Remind players that coffee and campfires do not repay sleep debt; personal opt-out in /vsettings.
+# Chat reminders that coffee and campfires do not repay sleep debt. Off by default (chat messages annoy many players);
+# switch on here or in the config editor. Personal opt-out in /vsettings.
 debt_reminder:
-  enabled: true
+  enabled: false
   threshold: 50.0
   interval_minutes: 15
 

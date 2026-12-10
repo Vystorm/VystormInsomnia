@@ -117,7 +117,7 @@ With Vystorm Core 0.74.0 or newer and Vystorm Protect, open **Plugins** in Prote
 
 ## Installation
 
-Install Vystorm Core **0.84.0 or newer** and this JAR in `plugins/`. A fresh install starts with every gameplay feature (fatigue, sleep, hallucinations, microsleep, insomnia mobs, Dream Realm) switched off: choose what you want in the setup (`/vadmin setup VystormInsomnia`). Existing servers keep their settings. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Use **Java 25** on 26.x servers and Java 21 on Paper 1.20.6.
+Install Vystorm Core **0.84.0 or newer** and this JAR in `plugins/`. A fresh install starts with everything on (fatigue, sleep, hallucinations, microsleep, insomnia mobs, Dream Realm); chat reminders about sleep debt are off. Switch off what you do not want in `/vadmin features VystormInsomnia` or the optional setup (`/vadmin setup VystormInsomnia`). Existing servers keep their settings. Tested on Paper and Purpur 26.2, Paper 1.20.6 and Spigot 26.2. Use **Java 25** on 26.x servers and Java 21 on Paper 1.20.6.
 
 The first start creates `config.yml`, `stimulants.yml`, `mobs.yml` and language files. English, German, Simplified Chinese, French, Brazilian Portuguese, Italian and Russian follow Core's player language settings. Native dialogs and other modern Paper functionality remain in use where available; guarded Bukkit/chat implementations serve the other supported runtimes. Materials and entity types absent from an older server are diagnosed.
 

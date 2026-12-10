@@ -80,7 +80,7 @@ Admins können die Einstellungen im Spiel ändern: `/vadmin config VystormInsomn
 
 Die wichtigsten Stellen in `config.yml`:
 
-- `debt_reminder.enabled`: Schlafschuld-Erinnerungen einschalten (Standard `true`). `debt_reminder.threshold`: Mindest-Schlafschuld in Prozent (1–100, Standard `50.0`). `debt_reminder.interval_minutes`: Mindestabstand pro Spieler (1–1440 Minuten, Standard `15`). Änderungen wirken beim Reload; fehlende Schlüssel werden in bestehenden Dateien ergänzt. Der Abstand gilt pro Sitzung, die persönliche Abschaltung bleibt über Neustarts erhalten. Eine sinkende Schlafschuld oder kurzes Abschalten setzt den laufenden Abstand nicht zurück.
+- `debt_reminder.enabled`: Schlafschuld-Erinnerungen im Chat einschalten (Standard `false`; bei neuen Installationen aus). `debt_reminder.threshold`: Mindest-Schlafschuld in Prozent (1–100, Standard `50.0`). `debt_reminder.interval_minutes`: Mindestabstand pro Spieler (1–1440 Minuten, Standard `15`). Änderungen wirken beim Reload; fehlende Schlüssel werden in bestehenden Dateien ergänzt. Der Abstand gilt pro Sitzung, die persönliche Abschaltung bleibt über Neustarts erhalten. Eine sinkende Schlafschuld oder kurzes Abschalten setzt den laufenden Abstand nicht zurück.
 - `fatigue.*`: wie schnell Müdigkeit und Schlafschuld steigen, Stufengrenzen, Pausen
 - `activity.*`: Faktoren für Sprinten, Abbauen, Kampf und Bosse
 - `sleep.*`: Dauer der Schlafphasen, Erholung, Einfluss des Schlafplatzes
