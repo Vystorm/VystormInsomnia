@@ -1,5 +1,6 @@
 package at.vystorm.insomnia.dream;
 
+import Vystorm.vystorm_core.compat.InventoryCompat;
 import at.vystorm.insomnia.InsomniaFlags.Key;
 
 import Vystorm.vystorm_core.API;
@@ -191,8 +192,8 @@ public final class DreamService implements Listener {
         if (deliberate ? config.deniedOrTell(Key.DREAM_WORLD, player, bedBlock)
                 : config.deniedAt(Key.DREAM_WORLD, player, bedBlock)) return;
         if (player.getItemOnCursor() != null && !api.compat().gameplay().isEmpty(player.getItemOnCursor())) { tell(player, "dream.clear_cursor"); return; }
-        if (player.getOpenInventory().getType() == org.bukkit.event.inventory.InventoryType.CRAFTING) {
-            for (ItemStack item : player.getOpenInventory().getTopInventory().getContents()) if (item != null && !api.compat().gameplay().isEmpty(item)) { tell(player, "dream.clear_crafting"); return; }
+        if (InventoryCompat.top(player.getOpenInventory()).getType() == org.bukkit.event.inventory.InventoryType.CRAFTING) {
+            for (ItemStack item : InventoryCompat.top(player.getOpenInventory()).getContents()) if (item != null && !api.compat().gameplay().isEmpty(item)) { tell(player, "dream.clear_crafting"); return; }
         }
         final DreamLayout.BlockPos arrival = generator.layout().safeSpawn();
         World target = world == null ? null : world.world();

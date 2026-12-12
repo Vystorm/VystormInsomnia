@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "at.vystorm"
-version = "0.36.2-26.2"
+version = "0.36.3-26.2"
 val pluginVersion = version.toString()
 
 val coreJar = file(providers.gradleProperty("vystormCoreJar").getOrElse("libs/Vystorm_Core.jar"))
@@ -90,3 +90,15 @@ tasks.test {
 tasks.clean {
     setDelete(provider { layout.buildDirectory.get().asFile.listFiles()?.filter { it.name != "gradle-cache" } ?: emptyList<File>() })
 }
+
+// compat1206 compiles the sources again, so it cannot see that the released classes call InventoryView, Art, Biome ... in
+// the way of the newer API (class or interface). This reads the calls out of the jar itself.
+val apiKinds1206 by tasks.registering(Exec::class) {
+    group = "verification"
+    description = "Fails when the jar contains calls that end in an IncompatibleClassChangeError on Paper 1.20.6."
+    dependsOn(tasks.jar)
+    commandLine(javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }.get().executablePath.asFile.path,
+        file("gradle/ApiKindCheck.java").path, tasks.jar.get().archiveFile.get().asFile.path,
+        providers.gradleProperty("paper1206Libraries").getOrElse(System.getProperty("user.home") + "/source/tools/smoke-1206/libraries"))
+}
+tasks.check { dependsOn(apiKinds1206) }

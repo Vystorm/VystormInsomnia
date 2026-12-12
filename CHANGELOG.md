@@ -1,3 +1,7 @@
+## 0.36.3-26.2 — 2026-12-12
+
+- Minecraft 1.20.6 only: the dream realm can be entered again. `/dream` and the dream choice when going to bed stopped with an error.
+
 ## 0.36.2-26.2 — 2026-12-12
 
 - Italian: the plugin no longer mixes in English words. Fatigue, the nap dialog, the dream realm and the Dream Pouch now read in Italian everywhere (status line, menus, admin overview).
