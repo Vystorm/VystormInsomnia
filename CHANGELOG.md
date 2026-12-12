@@ -1,3 +1,8 @@
+## 0.36.2-26.2 — 2026-12-12
+
+- Italian: the plugin no longer mixes in English words. Fatigue, the nap dialog, the dream realm and the Dream Pouch now read in Italian everywhere (status line, menus, admin overview).
+- The [Settings] button in the sleep chat is now translated in French, Italian, Portuguese and Russian, and the nap dialog title in French and Portuguese; the Russian dream exit item is no longer named in English, and the French one reads correctly.
+
 ## 0.36.1-26.2 — 2026-12-10
 
 - Everything is on by default again (with Vystorm Core 0.85.0 or newer): a new install starts with all features on, exactly as shipped, and there is no "click to set it up" line any more. Switch off what you do not want in `/vadmin features VystormInsomnia` or in the setup wizard (`/vadmin setup VystormInsomnia`), which is now optional. Noisy chat messages are off by default. A server that installed this plugin with Core 0.84.0 and never changed it gets its features switched on once when Core 0.85.0 starts; anything you chose yourself stays as it is.

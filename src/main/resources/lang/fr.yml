@@ -24,7 +24,7 @@ dream:
   napping: '&7Vous pouvez maintenant dormir pendant la journée. Laisser le lit ou /wake te réveille; /dream entre dans le
     royaume des rêves.'
   choice: '&7Reposez-vous ici ou choisissez /dream pour entrer dans le royaume des rêves. Utilisation /wake retour.'
-  exit_tool: '&5Fils de rêve · /wake'
+  exit_tool: '&5Fil du rêve · /wake'
   mob_name: '&5Directeur de rêve'
   disabled: '&cLe Rêve Realm est actuellement indisponible.'
   survival_only: '&cUn voyage de rêve est seulement disponible en mode Survival.'
@@ -527,7 +527,7 @@ player_menu:
     sleep_deprivation: '&7Mauvais besoin d''un lit – peut-être en offrir un?'
 sleep_choice:
   title: Dormir
-  nap_title: Nap
+  nap_title: Sieste
   now: C'est <white>{time}</white>. Tu veux dormir combien de temps ?
   nap_now: C'est <white>{time}</white>. L'horloge ne fonctionne pas plus vite pour une sieste de jour; vous vous reposez jusqu'à
     ce que vous vous leviez.
@@ -557,7 +557,7 @@ sleep_choice:
   chat_nap: '&7Coucher. Le royaume des rêves ou se lever ?'
   chat_button: '&b[{label}]'
   chat_hover: Cliquez pour choisir
-  chat_settings: '&8[Settings]'
+  chat_settings: '&8[Réglages]'
   action_bar: '&7{sleeping}/{players} sommeil &8– &fdurée {speed}× plus vite'
   settings:
     title: Dormir

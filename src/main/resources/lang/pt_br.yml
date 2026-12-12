@@ -523,7 +523,7 @@ player_menu:
     sleep_deprivation: '&7Precisa muito de uma cama. Talvez oferecer uma?'
 sleep_choice:
   title: Dormir
-  nap_title: Nap
+  nap_title: Cochilo
   now: É sim <white>{time}</white>. Quanto tempo você quer dormir?
   nap_now: É sim <white>{time}</white>. O relógio não corre mais rápido para uma soneca diurna, você descansa até se levantar.
   faster: <gray>Quanto mais jogadores dormem, mais rápido o tempo corre.</gray>
@@ -552,7 +552,7 @@ sleep_choice:
   chat_nap: '&7Dormindo. O reino dos sonhos ou se levantar?'
   chat_button: '&b[{label}]'
   chat_hover: Clique para escolher
-  chat_settings: '&8[Settings]'
+  chat_settings: '&8[Configurações]'
   action_bar: '&7{sleeping}/{players} dormindo &8– &fO tempo corre {speed}× Mais rápido'
   settings:
     title: Dormir

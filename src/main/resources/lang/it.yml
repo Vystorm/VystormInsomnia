@@ -1,6 +1,6 @@
 # Italiano — UTF-8. Keep keys, placeholders and formatting tokens unchanged.
 prefix: '&8[&5Insonnia&8] '
-status: '&7Fatigue: &f{fatigue}% &8| &7Indebitamento del sonno: &f{debt}% &8| &7Fase: &f{stage} &8| &7Riposato: &f{rested}'
+status: '&7Stanchezza: &f{fatigue}% &8| &7Debito di sonno: &f{debt}% &8| &7Fase: &f{stage} &8| &7Riposato: &f{rested}'
 stage_tired: '&eStai iniziando a sentirti stanco. Un letto, un pisolino o una sosta accanto a un fuoco da campo ti aiuteranno.'
 stage_exhausted: '&6La tua concentrazione cala visibilmente. Il caffè ti fa guadagnare tempo; solo un letto aiuta davvero.'
 stage_overmuedet: '&cSei molto stanco e i tuoi sensi ti ingannano. Un pisolino o un fuoco da campo ti danno sollievo; dormi presto.'
@@ -25,7 +25,7 @@ dream:
   choice: '&7Riposa qui, o scegli /dream entrare nel regno dei sogni. Uso /wake per tornare.'
   exit_tool: '&5Filo da sogno · /wake'
   mob_name: '&5Guardia di sogno'
-  disabled: '&cIl Dream Realm non è attualmente disponibile.'
+  disabled: '&cIl regno dei sogni al momento non è disponibile.'
   survival_only: '&cUn viaggio da sogno è disponibile solo in modalità Sopravvivenza.'
   in_combat: '&cAspetta di essere fuori combattimento prima di entrare in un sogno.'
   recovery_pending: '&cLa tua precedente visita al mondo gestito è ancora in fase di recupero.'
@@ -36,7 +36,7 @@ dream:
   bed_required: '&7Stare vicino a un letto sicuro, quindi provare &f/dream &7Ancora.'
   storage_unavailable: '&cLe tue ricompense da sogno non potrebbero essere lette in modo sicuro. Non è stato avviato nessun
     viaggio.'
-  pouch_recovery: '&eUna consegna di premi precedente ha bisogno di recupero. Uso &f/dreamloot &ePrima.'
+  pouch_recovery: '&eUna consegna di premi precedente va recuperata. Usa prima &f/dreamloot&e.'
   entry_failed: '&cIl viaggio dei sogni non poteva essere avviato in modo sicuro.'
   entry_refused: '&cCore ha rifiutato il viaggio dei sogni ({reason}).'
   entered: '&bEntri nel regno dei sogni. Hai circa {minutes} minuti; uso &f/wake &bper tornare in sicurezza.'
@@ -54,7 +54,7 @@ dream:
   nightmare_wave: '&5Onda incubo {wave}/{total}!'
   reward_unconfigured: '&cNessuna ricompensa valida è configurata per questo sito da sogno.'
   dungeon_complete: '&aLuogo di sogno completato: {dungeon}.'
-  loot_pouched: '&dLoot da {dungeon} è stato duramente aggiunto al tuo Dream Pouch.'
+  loot_pouched: '&dIl bottino di {dungeon} è stato messo al sicuro nella tua Sacca dei sogni.'
   loot_delivered: '&aUna ricompensa da sogno è stata consegnata al vostro inventario.'
   loot_empty: '&7La tua borsa da sogno è vuota.'
   loot_full: '&eIl vostro inventario è pieno; la ricompensa rimane nella borsa dei sogni.'
@@ -85,7 +85,7 @@ sleep_deep: '&bSei caduto nel sonno profondo.'
 sleep_rested: "&aHai recuperato tutte le energie."
 sleep_summary: '&7Hai dormito {seconds} s: stanchezza &f{fatigue_before}% → {fatigue_after}%&7, debito del sonno &f{debt_before}%
   → {debt_after}%&7. Dormi fino a quando non sei completamente riposato per l''effetto completo.'
-status_stimulant: '&eCaffeina: {minutes} min {seconds} s rimanente; {uses} dosi da pieno riposo. Fatigue dopo l''incidente
+status_stimulant: '&eCaffeina: {minutes} min {seconds} s rimanente; {uses} dosi dall''ultimo riposo completo. Stanchezza dopo il crollo
   in base ai valori attuali: &f{fatigue}%&e (attività e sonno possono cambiare questo).'
 stimulant: '&eLa caffeina sopprime la stanchezza per un po''.'
 stimulant_weak: '&6A causa della vostra tolleranza l''effetto è molto più debole.'
@@ -99,7 +99,7 @@ invalid_number: '&cNumero non valido.'
 reloaded: '&aConfigurazione ricaricata.'
 config_invalid: '&cConfigurazione non valida, i valori precedenti rimangono attivi: {errors}. I numeri devono essere finiti (né NaN né infinito).'
 admin:
-  set_fatigue: '&7Fatigue di {player} = {value}'
+  set_fatigue: '&7Stanchezza di {player} = {value}'
   set_debt: '&7Indebitamento del sonno {player} = {value}'
   rested: '&a{player} ora è completamente riposato.'
   effect_unknown: '&cEffetto sconosciuto: {effects}'
@@ -128,7 +128,7 @@ menu:
 dialog:
   title: Stanchezza
   state: '<gray>Stato: </gray>{stage}'
-  fatigue: 'Fatigue: {bar} {value} %'
+  fatigue: 'Stanchezza: {bar} {value} %'
   debt: 'Indebitamento del sonno: {bar} {value} %'
   rested: 'Bonus fisso: {rested}'
   stimulant: <yellow>Stimulant attivo per un altro {minutes} min – un crash di fatica segue.</yellow>
@@ -137,8 +137,8 @@ dialog:
   close: Chiudi
   web: Pagina web
 settings:
-  title: Fatigue e sonno
-  description: Fatigue, sonno, allucinazioni e microsleep. Le modifiche si applicano immediatamente.
+  title: Stanchezza e sonno
+  description: Stanchezza, sonno, allucinazioni e microsonno. Le modifiche si applicano immediatamente.
 debt_reminder:
   message: '&6Il tuo debito nel sonno è {debt}%. Il caffè e gli incendi non possono ridurlo. Dormire in un letto per recuperare.
     I ripetitori possono essere disabilitati nel /vsettings → Dormi.'
@@ -301,7 +301,7 @@ setting:
       desc: Briefly annunziare ad alta fatica
     min_fatigue:
       label: Microsleep da stanchezza
-      desc: Fatigue nel %
+      desc: Stanchezza in %
     chance_per_check:
       label: Microsleep possibilità
       desc: Chance per assegno
@@ -322,7 +322,7 @@ setting:
       desc: Mostri incubi ad alta fatica
     min_fatigue:
       label: Insonnia creature da stanchezza
-      desc: Fatigue nel %
+      desc: Stanchezza in %
     base_spawn_chance:
       label: Insonnia creatura possibilità
       desc: Chance per assegno
@@ -350,7 +350,7 @@ setting:
         desc: In piedi ancora vicino a un fuoco acceso abbassa lentamente la fatica
       fatigue_per_second:
         label: Riposo del fuoco al secondo
-        desc: Fatigue perso al secondo di riposo (un letto recupera 1.0)
+        desc: Stanchezza persa per secondo di riposo (un letto recupera 1.0)
       min_fatigue:
         label: Il fuoco di campo riposa giù per
         desc: Un fuoco di campo non abbassa mai la fatica sotto questo valore
@@ -436,7 +436,7 @@ panel:
   loading: I tuoi dati di affaticamento stanno ancora caricando.
   state: Stato
   rested: Bonus a riposo
-  fatigue: Fatigue {value} %
+  fatigue: Stanchezza {value} %
   debt: Indebitamento del sonno {value} %
   stimulant: Stimulant attivo per un altro {minutes} min – un crash di fatica segue.
   sleeping: Stai dormendo.
@@ -449,7 +449,7 @@ panel:
 web:
   module:
     title: Stanchezza
-    description: Fatigue, debito del sonno e storia
+    description: Stanchezza, debito di sonno e cronologia
   ui:
     loading: Caricamento...
     offline: Non sei nel gioco. I tuoi valori appaiono non appena sei online.
@@ -491,7 +491,7 @@ rest:
   status: '&6Stai riposando da un incendio.'
 overview:
   button: Tutti i giocatori
-  title: Fatigue di tutti i giocatori
+  title: Stanchezza di tutti i giocatori
   intro: '{count} giocatori online, la maggior parte stanco prima. Fare clic su un giocatore per valori e azioni rapide.'
   empty: Nessun giocatore con dati di stanchezza caricati è online.
   more: '...e {count} in più (solo il 40 più stanco sono mostrati).'
@@ -500,23 +500,23 @@ overview:
   sleeping: (sempre)
   resting: (al fuoco del campo)
   activity: 'Adesso: {state}'
-  player_title: 'Fatigue: {player}'
+  player_title: 'Stanchezza: {player}'
   back: ← Tutti i giocatori
   back_menu: ← Stanchezza
-  chat_title: '&7Fatigue di tutti i giocatori ({count}), più stanco prima:'
+  chat_title: '&7Stanchezza di tutti i giocatori ({count}), prima i più stanchi:'
   chat_line: '&f{player} &8· &7{stage} &8· &7stanchezza &f{fatigue}% &8· &7debito &f{debt}% {state}'
   action:
     rest: Riposo completo
     clear_debt: Debiti del sonno
-    less: Fatigue −20
-    more: Fatigue +20
+    less: Stanchezza −20
+    more: Stanchezza +20
 player_menu:
-  admin_name: '&dFatigue: {player}'
+  admin_name: '&dStanchezza: {player}'
   admin_lore: |-
     &7Fase: &f{stage}
-    &7Fatigue: &f{fatigue} %
-    &7Indebitamento del sonno: &f{debt} %
-    &eFare clic su: valori e azioni rapide
+    &7Stanchezza: &f{fatigue} %
+    &7Debito di sonno: &f{debt} %
+    &eClic: valori e azioni rapide
   name: '&d{player} &8· &f{stage}'
   lore:
     rested: '&7Molto sveglio e ben riposato.'
@@ -526,13 +526,13 @@ player_menu:
     sleep_deprivation: '&7Bruttamente ha bisogno di un letto – forse offrire uno?'
 sleep_choice:
   title: Dormi
-  nap_title: Nap
+  nap_title: Pisolino
   now: È <white>{time}</white>. Quanto vuoi dormire?
   nap_now: È <white>{time}</white>. L'orologio non corre più veloce per un pisolino diurno; si riposa fino a quando si alza.
   faster: <gray>Più i giocatori dormono, più il tempo scorre.</gray>
   no_acceleration: <gray>La notte finisce domattina.</gray>
-  dream_ready: '<light_purple>Realm da sogno: aperto a voi (fatigue {fatigue} %).</light_purple>'
-  dream_not_tired: '<gray>Realm da sogno: da {min} % stanchezza (tu: {fatigue} %).</gray>'
+  dream_ready: '<light_purple>Regno dei sogni: aperto per te (stanchezza {fatigue} %).</light_purple>'
+  dream_not_tired: '<gray>Regno dei sogni: da {min} % di stanchezza (tu: {fatigue} %).</gray>'
   hour_label: Tempo di sveglia
   remember: Non chiedere di nuovo (change it in /vsettings)
   keep_sleeping: Continua a dormire
@@ -555,7 +555,7 @@ sleep_choice:
   chat_nap: '&7Napping. Reame da sogno o alzarsi?'
   chat_button: '&b[{label}]'
   chat_hover: Clicca per scegliere
-  chat_settings: '&8[Settings]'
+  chat_settings: '&8[Impostazioni]'
   action_bar: '&7{sleeping}/{players} posti letto &8– &ftempo di esecuzione {speed}× più veloce'
   settings:
     title: Dormi
@@ -577,7 +577,7 @@ sleep_choice:
     hour_desc: Ore (0-23) per "fino al mio tempo"
 commands:
   insomnia:
-    description: 'Fatigue e sonno: menu, stato, storia, trigger e amministrazione (/insomnia, /vinsomnia)'
+    description: 'Stanchezza e sonno: menu, stato, cronologia, trigger e amministrazione (/insomnia, /vinsomnia)'
     aliases: []
     sub:
       menu:

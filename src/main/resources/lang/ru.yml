@@ -22,7 +22,7 @@ dream:
   tower_unavailable: '&eБашня не готова. Закончите бой и подождите минутку.'
   napping: '&7Теперь вы можете спать днем. Оставить постель или /wake Разбудить тебя; /dream Вступает в царство сновидений.'
   choice: '&7Отдохните здесь или выберите /dream Чтобы войти в царство снов. Использовать /wake вернуться.'
-  exit_tool: '&5Dream Thread · /wake'
+  exit_tool: '&5Нить сна · /wake'
   mob_name: '&5Страж мечты'
   disabled: '&cВ настоящее время Dream Realm недоступен.'
   survival_only: '&cПутешествие мечты доступно только в режиме выживания.'
@@ -552,7 +552,7 @@ sleep_choice:
   chat_nap: '&7Дым. Мечтать или вставать?'
   chat_button: '&b[{label}]'
   chat_hover: Нажмите, чтобы выбрать
-  chat_settings: '&8[Settings]'
+  chat_settings: '&8[Настройки]'
   action_bar: '&7{sleeping}/{players} спящий &8– &fВремя работы {speed}× быстрее'
   settings:
     title: Спать
