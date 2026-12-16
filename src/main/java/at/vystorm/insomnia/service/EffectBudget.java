@@ -20,7 +20,7 @@ public final class EffectBudget {
         boolean containerOpen;
     }
 
-    private final Map<UUID, Entry> entries = new HashMap<>();
+    private final Map<UUID, Entry> entries = new java.util.concurrent.ConcurrentHashMap<>();
 
     private Entry entry(UUID id) { return entries.computeIfAbsent(id, ignored -> new Entry()); }
 

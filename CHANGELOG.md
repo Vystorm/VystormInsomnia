@@ -1,3 +1,12 @@
+## 0.37.0-26.2 — 2026-12-16
+
+- AFK players no longer hold up the night: an awake player without any input for the AFK time (`fatigue.pause-afk.threshold_seconds`, 5 minutes by default) is not counted when time runs faster for sleepers. Works without an AFK plugin; switch: `sleep.acceleration.ignore_afk`. NPCs (Citizens and others) and vanished players are never counted.
+- New `disabled_worlds` list: in these worlds Insomnia does nothing at all (no fatigue, no hallucinations, no insomnia mobs, no sleep stages, dialog or naps); beds work as in vanilla there.
+- Fewer chat lines while sleeping: "Full recovery in 60s", deep sleep, fully rested and "You wake up" now show in the action bar. `sleep.messages: chat` brings the chat lines back, `off` hides them. The wake summary stays in chat.
+- Runs on Folia: fatigue, sleep, hallucinations, microsleep, the Watcher, insomnia mobs and the HUD work there, each player on his own thread. The dream realm stays off on Folia, which cannot make worlds at runtime (one line in the console); day naps still work.
+- Requires Vystorm Core 0.88.0 or newer.
+- The sleep and nap question now closes when the player leaves the bed for any reason (the bed was removed, damage or a plugin woke him, he got up, morning came). Before, it could stay on screen after the sleep had ended.
+
 ## 0.36.3-26.2 — 2026-12-12
 
 - Minecraft 1.20.6 only: the dream realm can be entered again. `/dream` and the dream choice when going to bed stopped with an error.

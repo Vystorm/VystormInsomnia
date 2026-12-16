@@ -29,21 +29,21 @@ public final class SleepDebtReminderService {
     }
 
     public void tick(long now) {
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        at.vystorm.insomnia.Threads.eachPlayer(player -> {
             UUID id = player.getUniqueId();
-            if (!config.debtReminderEnabled() || !config.fatigueEnabled()) continue;
+            if (!config.debtReminderEnabled() || !config.fatigueEnabled()) return;
             var data = player.getPersistentDataContainer();
             var type = org.bukkit.persistence.PersistentDataType.LONG;
             Long last = data.get(LAST, type);
-            if (last == null) { data.set(LAST, type, now); continue; }
+            if (last == null) { data.set(LAST, type, now); return; }
             PlayerFatigueState state = fatigue.state(id).orElse(null);
-            if (state == null || state.sleepDebt() < config.debtReminderThreshold()) continue;
+            if (state == null || state.sleepDebt() < config.debtReminderThreshold()) return;
             if (player.isDead() || player.isSleeping() || fatigue.isSleeping(id) || busy.test(id)
                     || fatigue.pausedReason(player, now) != null || !player.hasPermission("insomnia.use")
-                    || !optedIn.test(player)) continue;
-            if (now - last < config.debtReminderIntervalMillis()) continue;
+                    || !optedIn.test(player)) return;
+            if (now - last < config.debtReminderIntervalMillis()) return;
             player.sendMessage(config.message(player, "debt_reminder.message", "debt", Math.round(state.sleepDebt())));
             data.set(LAST, type, now);
-        }
+        });
     }
 }

@@ -143,6 +143,9 @@ debt_reminder:
   preference: A dívida do sono lembra
   preference_desc: Lembre-me de dormir quando minha dívida de sono estiver alta
 setting:
+  disabled_worlds:
+    label: 'Mundos sem Insônia'
+    desc: 'A Insônia não faz nada nesses mundos; as camas funcionam como no vanilla'
   debt_reminder:
     enabled:
       label: A dívida do sono lembra
@@ -215,6 +218,12 @@ setting:
       action_bar:
         label: Barra de ação
         desc: Mostre sono e velocidade para todos no mundo
+      ignore_afk:
+        label: 'Ignorar jogadores AFK'
+        desc: 'Jogadores acordados sem ação pelo tempo AFK não seguram a noite'
+    messages:
+      label: 'Mensagens de sono'
+      desc: 'Para onde vão as linhas curtas de sono: barra de ação, chat ou nada'
     enabled:
       label: "Sono"
       desc: "Sono em tempo real na cama; desligado = camas como no vanilla"
@@ -878,3 +887,8 @@ import_plan: "Ausentes: {missing}. Existentes: {existing}. Os dados compartilhad
 bed_bonus: "Recuperação em {seconds} s, qualidade {quality}×. Descanso: {minutes} min, XP ×{xp}."
 wave_replacement: "O guardião caiu sem um abate do grupo. Outro aparecerá."
 frozen_clock: "O relógio está parado. Você pode descansar em tempo real."
+# 0.37.0: choices of setting sleep.messages
+sleep_messages_choice:
+  bar: 'Barra de ação'
+  chat: 'Chat'
+  silent: 'Desligado'

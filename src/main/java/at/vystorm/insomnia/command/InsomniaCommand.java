@@ -205,9 +205,17 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
             return true;
         }
         fatigue.require(target.getUniqueId());
+        // Folia (2026-12): "get" answers at once and adds the bed comfort line from the target's thread (see status)
+        if (sub.equals("get")) { status(sender, target); return true; }
+        // the other tools change the target and his world (rest, effects, mobs): on his thread, answering from there;
+        // on Paper at once, as before (also from the console)
+        at.vystorm.insomnia.Threads.on(target, () -> admin(sender, target, sub, args));
+        return true;
+    }
 
+    /** One admin tool for an online target, on the target's thread. */
+    private void admin(CommandSender sender, Player target, String sub, String[] args) {
         switch (sub) {
-            case "get" -> status(sender, target);
             case "setfatigue" -> {
                 Double value = number(args, 3, fatigue.fatigue(target.getUniqueId()));
                 if (value == null) sender.sendMessage(config.message(sender, "invalid_number"));
@@ -252,7 +260,6 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
             }
             default -> sender.sendMessage(config.message(sender, "admin_usage"));
         }
-        return true;
     }
 
     private List<at.vystorm.insomnia.service.PlayerInsightHistory.Entry> entries(Player player, boolean triggers) {
@@ -282,10 +289,30 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
                 "stage", stageName(sender, state.insomniaStage()),
                 "rested", restedLeft(sender, target));
         sender.sendMessage((sender.equals(target) ? "" : target.getName() + ": ") + message);
-        contextLines(sender, target).forEach(sender::sendMessage);
+        boolean here = at.vystorm.insomnia.Threads.owns(target);
+        contextLines(sender, target, here).forEach(sender::sendMessage);
+        // Folia (2026-12): the bed comfort scan reads the blocks around the target: on his thread, the line follows
+        // (a console that asked sees it in the log; RCON gets the lines above)
+        if (!here) at.vystorm.insomnia.Threads.on(target, () -> {
+            String line = cozyLine(sender, target);
+            if (line != null) sender.sendMessage(line);
+        });
     }
 
     public List<String> contextLines(CommandSender sender, Player target) {
+        return contextLines(sender, target, at.vystorm.insomnia.Threads.owns(target));
+    }
+
+    /** The bed comfort line when the target lies in or stands at a bed, else null. Reads the world: his thread only. */
+    private String cozyLine(CommandSender sender, Player target) {
+        if (!target.isOnline() || sleep == null) return null;
+        org.bukkit.Location bed = nearbyBed(target);
+        if (bed == null || !config.cozyEnabled() || config.denied(Key.REST_BONUS, target)) return null;
+        return sleep.cozyLine(sender, "status_cozy", sleep.comfortAt(bed));
+    }
+
+    /** {@code room}: whether the bed comfort line may be read here (this thread owns the target; always on Paper). */
+    private List<String> contextLines(CommandSender sender, Player target, boolean room) {
         PlayerFatigueState state = fatigue.require(target.getUniqueId());
         List<String> lines = new ArrayList<>();
         var stimulant = at.vystorm.insomnia.service.StimulantForecast.of(state, System.currentTimeMillis());
@@ -294,9 +321,9 @@ public final class InsomniaCommand implements CommandExecutor, TabCompleter {
                 "uses", stimulant.uses(), "fatigue", fmt(stimulant.fatigueAfterCrash())));
         long grace = at.vystorm.insomnia.service.MicrosleepService.recoveryRemaining(target, System.currentTimeMillis());
         if (grace > 0) lines.add(config.message(sender, "microsleep_grace", "seconds", (grace + 999) / 1000));
-        if (target.isOnline() && sleep != null) {
-            org.bukkit.Location bed = nearbyBed(target);
-            if (bed != null && config.cozyEnabled() && !config.denied(Key.REST_BONUS, target)) lines.add(sleep.cozyLine(sender, "status_cozy", sleep.comfortAt(bed)));
+        if (room) {
+            String cozy = cozyLine(sender, target);
+            if (cozy != null) lines.add(cozy);
         }
         if (target.isOnline()) {
             String reason = fatigue.pausedReason(target);

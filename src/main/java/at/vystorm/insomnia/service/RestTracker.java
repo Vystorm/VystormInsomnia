@@ -35,7 +35,7 @@ final class RestTracker {
         boolean done;
     }
 
-    private final Map<UUID, Spot> spots = new HashMap<>();
+    private final Map<UUID, Spot> spots = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * @param eligible       false ends a rest at once (combat, sleep, mode, not tired enough)

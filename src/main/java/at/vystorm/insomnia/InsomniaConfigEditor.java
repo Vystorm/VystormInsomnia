@@ -89,7 +89,15 @@ final class InsomniaConfigEditor {
             // 0.32.0
             label("rankings.enabled"),
             // 0.33.0
-            label("rewards.second_wind.enabled"));
+            label("rewards.second_wind.enabled"),
+            // 0.37.0
+            label("disabled_worlds"),
+            label("sleep.messages"),
+            label("sleep.acceleration.ignore_afk"));
+
+    /** Values of {@code sleep.messages} and their language keys (no on/off keys: YAML reads them as booleans). */
+    static final java.util.Map<String, String> MESSAGE_CHOICES = java.util.Map.of(
+            "action_bar", "sleep_messages_choice.bar", "chat", "sleep_messages_choice.chat", "off", "sleep_messages_choice.silent");
 
     /** The single hallucination effects, each a switch under {@code hallucinations.effects} (0.31.0, five new in 0.33.0). */
     static final List<String> EFFECTS = at.vystorm.insomnia.service.Effect.ids();
@@ -100,7 +108,7 @@ final class InsomniaConfigEditor {
      */
     static final List<String> DECLARED = java.util.stream.Stream.concat(java.util.stream.Stream.of(
             "fatigue.exclude_creative", "fatigue.exclude_spectator", "sleep.cancel_vanilla_night_skip", "sleep.wake_summary",
-            "sleep.dialog.day_naps", "sleep.dialog.custom_time", "sleep.acceleration.action_bar",
+            "sleep.dialog.day_naps", "sleep.dialog.custom_time", "sleep.acceleration.action_bar", "sleep.acceleration.ignore_afk",
             "player_menu.show_stage_to_players", "integrations.cityclaim", "integrations.bloodmoon",
             "dream.world.dungeons_enabled", "dream.world.ambient_light", "microsleep.unannounced"),
             EFFECTS.stream().map(effect -> "hallucinations.effects." + effect)).toList();
@@ -135,6 +143,13 @@ final class InsomniaConfigEditor {
                     lang.ref("entry_enabled"), lang.ref("entry_desc"));
         }
         editor.label(plugin, "sleep.acceleration.daytime", lang.ref("day_clock"), lang.ref("day_clock_desc"));
+        try {
+            var choices = new java.util.LinkedHashMap<String, String>();
+            for (String value : List.of("action_bar", "chat", "off")) choices.put(value, lang.ref(MESSAGE_CHOICES.get(value)));
+            editor.choices(plugin, "sleep.messages", choices);
+        } catch (RuntimeException | LinkageError older) {
+            // Without choices the value stays a text field.
+        }
         editor.hidden(plugin, "config_version");
         editor.activation(plugin, "storage", SettingPolicy.Activation.RESTART);
         for (String path : RESTART) editor.activation(plugin, path, SettingPolicy.Activation.RESTART);

@@ -150,6 +150,9 @@ debt_reminder:
   preference_desc: 'Bei hoher Schlafschuld ans Schlafen erinnern'
 
 setting:
+  disabled_worlds:
+    label: 'Welten ohne Insomnia'
+    desc: 'In diesen Welten macht Insomnia nichts; Betten wie in Vanilla'
   debt_reminder:
     enabled:
       label: 'Schlafschuld-Erinnerungen'
@@ -222,6 +225,12 @@ setting:
       action_bar:
         label: 'Aktionsleiste'
         desc: 'Allen in der Welt Schläfer und Tempo anzeigen'
+      ignore_afk:
+        label: 'AFK-Spieler überspringen'
+        desc: 'Wache Spieler ohne Eingabe für die AFK-Zeit halten die Nacht nicht auf'
+    messages:
+      label: 'Schlaf-Meldungen'
+      desc: 'Wohin kurze Schlafzeilen gehen: Aktionsleiste, Chat oder aus'
     enabled:
       label: "Schlaf"
       desc: "Echtzeit-Schlaf im Bett; aus = Betten wie in Vanilla"
@@ -891,3 +900,8 @@ import_plan: "Fehlend: {missing}. Vorhanden: {existing}. Gemeinsame Daten haben 
 bed_bonus: "Volle Erholung in {seconds} s, Qualität {quality}×. Ausgeruht: {minutes} Min., {xp}× EP."
 wave_replacement: "Kein Gruppenkill: Ein Ersatzwächter erscheint."
 frozen_clock: "Die Weltuhr steht. Erholung läuft in Echtzeit weiter."
+# 0.37.0: choices of setting sleep.messages
+sleep_messages_choice:
+  bar: 'Aktionsleiste'
+  chat: 'Chat'
+  silent: 'Aus'

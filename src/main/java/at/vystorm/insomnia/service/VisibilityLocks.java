@@ -14,7 +14,7 @@ import java.util.UUID;
  */
 public final class VisibilityLocks {
     private final Plugin plugin;
-    private final Map<UUID, Map<UUID, Integer>> locks = new HashMap<>();
+    private final Map<UUID, Map<UUID, Integer>> locks = new java.util.concurrent.ConcurrentHashMap<>();
 
     public VisibilityLocks(Plugin plugin) {
         this.plugin = plugin;

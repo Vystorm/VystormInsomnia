@@ -12,9 +12,9 @@ import java.util.UUID;
 
 public final class ActivityService {
     private final InsomniaConfig config;
-    private final Map<UUID, ActivityState> states = new HashMap<>();
+    private final Map<UUID, ActivityState> states = new java.util.concurrent.ConcurrentHashMap<>();
     /** Main-thread, online-player-only local input timestamps. */
-    private final Map<UUID, Long> lastInputAt = new HashMap<>();
+    private final Map<UUID, Long> lastInputAt = new java.util.concurrent.ConcurrentHashMap<>();
 
     public ActivityService(InsomniaConfig config) {
         this.config = config;

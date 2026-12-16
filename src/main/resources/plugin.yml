@@ -2,6 +2,7 @@ name: VystormInsomnia
 version: '${version}'
 main: at.vystorm.insomnia.VystormInsomniaPlugin
 api-version: '1.20.6'
+folia-supported: true
 load: POSTWORLD
 depend:
   - vystorm_core

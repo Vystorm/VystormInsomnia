@@ -22,6 +22,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerBedEnterEvent;
+import org.bukkit.event.player.PlayerBedLeaveEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
@@ -99,15 +101,20 @@ public final class SleepDialog implements Listener {
         });
     }
 
+    /** Short sleep lines in chat, action bar or nowhere (0.37.0); null = chat. */
+    private at.vystorm.insomnia.service.SleepNotes notes;
+    public void notes(at.vystorm.insomnia.service.SleepNotes notes) { this.notes = notes; }
+
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBedEnter(PlayerBedEnterEvent event) {
         if (dreams != null && dreams.restoringBed(event.getPlayer().getUniqueId())) return;
+        if (config.worldDisabled(event.getPlayer().getWorld())) return;
         boolean night = event.getBedEnterResult() == PlayerBedEnterEvent.BedEnterResult.OK;
         boolean maybeNap = event.getBedEnterResult() == PlayerBedEnterEvent.BedEnterResult.NOT_POSSIBLE_NOW;
         if (!night && !maybeNap) return;
         UUID id = event.getPlayer().getUniqueId();
         // One tick later the player really lies in bed and Insomnia's nap handling has decided.
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        at.vystorm.insomnia.Threads.next(event.getPlayer(), () -> {
             Player player = plugin.getServer().getPlayer(id);
             if (player == null || !player.isSleeping()) return;
             if (dreams != null && dreams.napping(id)) nap(player);
@@ -128,7 +135,11 @@ public final class SleepDialog implements Listener {
                 if (accelerator.clockFrozen(player.getWorld())) {
                     fullRest(player);
                     api.compat().platform().sendMessage(player, texts.chat(player, "frozen_clock"));
-                } else api.compat().platform().sendMessage(player, texts.chat(player, "sleep_choice.auto", "time", wakeClock(player, faster)));
+                } else {
+                    String time = wakeClock(player, faster);
+                    if (notes != null) notes.send(player, texts.chat(player, "sleep_choice.auto", "time", time), texts.text(player, "sleep_choice.auto", "time", time));
+                    else api.compat().platform().sendMessage(player, texts.chat(player, "sleep_choice.auto", "time", time));
+                }
             }
             case CHAT -> chat(player, false);
             case ASK -> {
@@ -206,9 +217,9 @@ public final class SleepDialog implements Listener {
         buttons.add(new DialogButton(line(player, "sleep_choice.button.get_up"), (p, response) -> getUp(p)));
         inputs.add(DialogInput.bool("remember", line(player, "sleep_choice.remember")).initial(false).build());
 
-        api.dialogs().open(plugin, player, new DialogRequest(line(player, "sleep_choice.title"),
-                body.stream().map(c -> (DialogBody) DialogBody.plainMessage(c, 300)).toList(), inputs, buttons,
-                p -> p.isOnline() && p.isSleeping(), () -> {}, texts.text(player, "sleep_choice.keep_sleeping"), 2));
+        ask(player, new DialogRequest(line(player, "sleep_choice.title"),
+                body.stream().map(c -> (DialogBody) DialogBody.plainMessage(c, 300)).toList(), inputs, tracked(buttons),
+                p -> p.isOnline() && p.isSleeping(), answered(player), texts.text(player, "sleep_choice.keep_sleeping"), 2));
     }
 
     private void napDialog(Player player) {
@@ -218,11 +229,45 @@ public final class SleepDialog implements Listener {
                 new DialogButton(line(player, "sleep_choice.button.dream"),
                         (p, response) -> choose(p, new SleepPreferences.Choice(SleepPreferences.DREAM, prefs.customHour()), remember(response))),
                 new DialogButton(line(player, "sleep_choice.button.get_up"), (p, response) -> getUp(p)));
-        api.dialogs().open(plugin, player, new DialogRequest(line(player, "sleep_choice.nap_title"),
+        ask(player, new DialogRequest(line(player, "sleep_choice.nap_title"),
                 body.stream().map(c -> (DialogBody) DialogBody.plainMessage(c, 300)).toList(),
-                List.of(DialogInput.bool("remember", line(player, "sleep_choice.remember")).initial(false).build()), buttons,
-                p -> p.isOnline() && p.isSleeping(), () -> {}, texts.text(player, "sleep_choice.keep_napping"), 2));
+                List.of(DialogInput.bool("remember", line(player, "sleep_choice.remember")).initial(false).build()), tracked(buttons),
+                p -> p.isOnline() && p.isSleeping(), answered(player), texts.text(player, "sleep_choice.keep_napping"), 2));
     }
+
+    /** Players whose sleep or nap dialog is still open (not answered, not closed). */
+    private final java.util.Set<UUID> asking = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private void ask(Player player, DialogRequest request) {
+        api.dialogs().open(plugin, player, request);
+        asking.add(player.getUniqueId());
+    }
+
+    /** The dialog's buttons, each first noting that the dialog was answered. */
+    private List<DialogButton> tracked(List<DialogButton> buttons) {
+        return buttons.stream().map(b -> new DialogButton(b.label(), b.tooltip(), (p, response) -> {
+            asking.remove(p.getUniqueId());
+            b.action().accept(p, response);
+        })).toList();
+    }
+
+    private Runnable answered(Player player) { UUID id = player.getUniqueId(); return () -> asking.remove(id); }
+
+    /** Whether this player's sleep or nap dialog is still open. */
+    boolean asking(UUID player) { return asking.contains(player); }
+
+    /**
+     * The sleep or nap ended (bed removed, woken by damage or a plugin, got up, morning): the question no longer fits,
+     * so its dialog closes. On the player's own thread (the event's thread; Folia too).
+     */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onBedLeave(PlayerBedLeaveEvent event) { closeAsk(event.getPlayer()); }
+
+    void closeAsk(Player player) {
+        if (asking.remove(player.getUniqueId())) api.dialogs().close(player);
+    }
+
+    @EventHandler public void onQuit(PlayerQuitEvent event) { asking.remove(event.getPlayer().getUniqueId()); }
 
     private java.util.Optional<Component> dreamLine(Player player) {
         if (dreams == null || !dreams.enabled() || !player.hasPermission("insomnia.dream") || !fatigue.ready(player.getUniqueId()))

@@ -36,19 +36,46 @@ public final class InsomniaConfig {
     public void bindFlags(InsomniaFlags flags) { this.flags = flags; }
 
     public boolean denied(InsomniaFlags.Key key, Player player) {
+        if (worldDisabled(player.getWorld())) return true;
         return flags != InsomniaFlags.NONE && flags.denied(key, player, player.getLocation(), false);
     }
 
     public boolean deniedAt(InsomniaFlags.Key key, Player player, Location at) {
+        if (at != null && worldDisabled(at.getWorld())) return true;
         return flags.denied(key, player, at, false);
     }
 
     public boolean deniedAt(InsomniaFlags.Key key, Location at) {
+        if (at != null && worldDisabled(at.getWorld())) return true;
         return flags.denied(key, null, at, false);
     }
 
     public boolean deniedOrTell(InsomniaFlags.Key key, Player player, Location at) {
+        if (at != null && worldDisabled(at.getWorld())) return true;
         return flags.denied(key, player, at, true);
+    }
+
+    /**
+     * Worlds where Insomnia does nothing at all (0.37.0, {@code disabled_worlds}): no fatigue, no effects, no sleep
+     * handling, no naps, no dream entry from beds there; beds work as in vanilla. Names compare case-insensitively.
+     */
+    public boolean worldDisabled(org.bukkit.World world) {
+        if (world == null || main == null) return false;
+        return worldListed(main.getStringList("disabled_worlds"), world.getName());
+    }
+
+    public static boolean worldListed(List<String> names, String world) {
+        if (names == null || world == null) return false;
+        for (String name : names) if (name != null && name.trim().equalsIgnoreCase(world)) return true;
+        return false;
+    }
+
+    /** Awake players who are AFK (no input for pause-afk threshold) do not hold up the night (0.37.0). */
+    public boolean accelerationIgnoresAfk() { return main.getBoolean("sleep.acceleration.ignore_afk", true); }
+
+    /** Short sleep lines: chat, action_bar (default) or off (0.37.0). */
+    public at.vystorm.insomnia.service.SleepNotes.Mode sleepMessages() {
+        return at.vystorm.insomnia.service.SleepNotes.Mode.parse(main.getString("sleep.messages", "action_bar"));
     }
     private YamlConfiguration stimulants;
     private YamlConfiguration mobs;

@@ -39,8 +39,8 @@ public final class WeeklyNightmare {
     /** Best clear times of one week; a new week empties the board. */
     public static final class Board {
         private long week;
-        private final Map<UUID, Long> best = new HashMap<>();
-        private final Map<UUID, String> names = new HashMap<>();
+        private final Map<UUID, Long> best = new java.util.concurrent.ConcurrentHashMap<>();
+        private final Map<UUID, String> names = new java.util.concurrent.ConcurrentHashMap<>();
 
         public Board(long week) { this.week = week; }
 

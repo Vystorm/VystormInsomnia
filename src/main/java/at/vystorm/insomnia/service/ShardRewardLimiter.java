@@ -8,7 +8,7 @@ import java.util.UUID;
 
 /** Rolling, owner-specific reward budget for ECHO_SHARD drops only. Call at the existing drop roll. */
 final class ShardRewardLimiter {
-    private final Map<UUID, Deque<Long>> awarded = new HashMap<>();
+    private final Map<UUID, Deque<Long>> awarded = new java.util.concurrent.ConcurrentHashMap<>();
 
     double chance(UUID owner, long now, long windowMillis, int cap, int diminishAfter) {
         Deque<Long> times = awarded.computeIfAbsent(owner, ignored -> new ArrayDeque<>());

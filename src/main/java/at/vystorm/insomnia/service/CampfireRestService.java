@@ -59,10 +59,8 @@ public final class CampfireRestService {
             return;
         }
         List<UUID> online = new ArrayList<>();
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            online.add(player.getUniqueId());
-            tick(player, now);
-        }
+        for (Player player : Bukkit.getOnlinePlayers()) online.add(player.getUniqueId());
+        at.vystorm.insomnia.Threads.eachPlayer(player -> tick(player, now)); // each on his own thread (Folia)
         tracker.retain(online);
     }
 

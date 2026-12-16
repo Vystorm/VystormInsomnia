@@ -22,9 +22,9 @@ public final class FatigueService implements InsomniaApi {
     private final InsomniaConfig config;
     private final PersistenceService persistence;
     private final ActivityService activity;
-    private final Map<UUID, PlayerFatigueState> states = new HashMap<>();
+    private final Map<UUID, PlayerFatigueState> states = new java.util.concurrent.ConcurrentHashMap<>();
     private final PlayerInsightHistory history = new PlayerInsightHistory();
-    private final Map<UUID, Long> nextHistorySample = new HashMap<>();
+    private final Map<UUID, Long> nextHistorySample = new java.util.concurrent.ConcurrentHashMap<>();
     private SleepService sleepService;
     private long nextTickAt;
 
@@ -126,10 +126,10 @@ public final class FatigueService implements InsomniaApi {
     public void tick(long now) {
         if (now < nextTickAt) return;
         nextTickAt = now + Math.max(1000L, config.fatigueUpdateIntervalTicks() * 50L);
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        at.vystorm.insomnia.Threads.eachPlayer(player -> {
             PlayerFatigueState state = states.get(player.getUniqueId());
             if (state == null) {
-                if (!persistence.synchronous()) continue; // MySQL load still running
+                if (!persistence.synchronous()) return; // MySQL load still running
                 state = install(persistence.load(player.getUniqueId(), now));
             }
             if (now >= nextHistorySample.getOrDefault(player.getUniqueId(), 0L)) {
@@ -138,9 +138,9 @@ public final class FatigueService implements InsomniaApi {
             }
             long elapsed = Math.max(0L, now - state.lastUpdateEpochMillis());
             state.lastUpdateEpochMillis(now);
-            if (sleepService != null && sleepService.isSleeping(player.getUniqueId())) continue;
-            if (pausedReason(player, now) != null) continue;
-            if (elapsed == 0L || !config.fatigueEnabled() || config.denied(Key.FATIGUE, player)) continue;
+            if (sleepService != null && sleepService.isSleeping(player.getUniqueId())) return;
+            if (pausedReason(player, now) != null) return;
+            if (elapsed == 0L || !config.fatigueEnabled() || config.denied(Key.FATIGUE, player)) return;
 
             double minutes = elapsed / 60_000.0;
             double activityMultiplier = activity.multiplier(player.getUniqueId(), now);
@@ -149,7 +149,7 @@ public final class FatigueService implements InsomniaApi {
             state.addSleepDebt(config.debtPerMinute() * minutes * activityMultiplier);
             InsomniaStage after = state.recomputeStage(config.stageThresholds());
             if (before != after) Bukkit.getPluginManager().callEvent(new InsomniaStageChangeEvent(player, before, after));
-        }
+        });
     }
 
     public List<PlayerInsightHistory.Entry> recentHistory(UUID uuid) { return history.recent(uuid); }

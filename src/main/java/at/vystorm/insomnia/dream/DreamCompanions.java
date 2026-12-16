@@ -9,10 +9,10 @@ import java.util.*;
  * visits end on restart anyway). Server thread; no Bukkit access.
  */
 final class DreamCompanions {
-    private final Map<UUID, LinkedHashSet<UUID>> companions = new HashMap<>();
-    private final Map<UUID, UUID> hostOf = new HashMap<>();
+    private final Map<UUID, LinkedHashSet<UUID>> companions = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, UUID> hostOf = new java.util.concurrent.ConcurrentHashMap<>();
     /** invited player → (host → expiry millis) */
-    private final Map<UUID, Map<UUID, Long>> invites = new HashMap<>();
+    private final Map<UUID, Map<UUID, Long>> invites = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Result codes: ok, self, already, host-busy, target-busy, full. */
     String invite(UUID host, UUID target, long now, long ttlMillis, int max) {

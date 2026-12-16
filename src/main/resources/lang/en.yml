@@ -149,6 +149,9 @@ debt_reminder:
   preference_desc: 'Remind me to sleep when my sleep debt is high'
 
 setting:
+  disabled_worlds:
+    label: 'Worlds without Insomnia'
+    desc: 'Insomnia does nothing in these worlds; beds work as in vanilla'
   debt_reminder:
     enabled:
       label: 'Sleep debt reminders'
@@ -221,6 +224,12 @@ setting:
       action_bar:
         label: 'Action bar'
         desc: 'Show sleepers and speed to everyone in the world'
+      ignore_afk:
+        label: 'Skip AFK players'
+        desc: 'Awake players without input for the AFK time do not hold up the night'
+    messages:
+      label: 'Sleep messages'
+      desc: 'Where short sleep lines go: action bar, chat or off'
     enabled:
       label: "Sleep"
       desc: "Real-time sleep in beds; off = beds work as in vanilla"
@@ -889,3 +898,8 @@ import_plan: "Missing: {missing}. Already present: {existing}. Shared data takes
 bed_bonus: "{seconds}s to full recovery at {quality}× quality. Rested: {minutes} min, {xp}× XP."
 wave_replacement: "The warden fell without a party kill. A replacement will spawn."
 frozen_clock: "The world clock is stopped. You can rest in real time."
+# 0.37.0: choices of setting sleep.messages
+sleep_messages_choice:
+  bar: 'Action bar'
+  chat: 'Chat'
+  silent: 'Off'

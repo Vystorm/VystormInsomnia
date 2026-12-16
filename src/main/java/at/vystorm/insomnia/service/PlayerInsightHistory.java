@@ -12,7 +12,7 @@ import java.util.UUID;
 public final class PlayerInsightHistory {
     public static final int MAX_ENTRIES = 24;
     public record Entry(long atMillis, double fatigue, double debt, String marker) {}
-    private final Map<UUID, Deque<Entry>> entries = new HashMap<>();
+    private final Map<UUID, Deque<Entry>> entries = new java.util.concurrent.ConcurrentHashMap<>();
 
     public void sample(UUID player, long atMillis, double fatigue, double debt) {
         Deque<Entry> history = entries.computeIfAbsent(player, ignored -> new ArrayDeque<>());

@@ -85,9 +85,9 @@ public final class MicrosleepService {
     private final ActivityService activity;
     private final VisibilityLocks visibility;
     private final Random random = new Random();
-    private final Map<UUID, Session> active = new HashMap<>();
-    private final Map<UUID, UUID> bodyOwners = new HashMap<>();
-    private final Map<UUID, Long> nextCheck = new HashMap<>();
+    private final Map<UUID, Session> active = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, UUID> bodyOwners = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> nextCheck = new java.util.concurrent.ConcurrentHashMap<>();
     private final BiConsumer<Runnable, Long> later;
     /** Group behind {@link #later} in production (null in tests with an injected scheduler); closed on shutdown. */
     private TaskGroup tasks;
@@ -141,42 +141,39 @@ public final class MicrosleepService {
                 nextCheck.remove(session.playerId());
                 continue;
             }
-            if (now >= session.endsAt() || !session.body().isValid() || !session.camera().isValid()) {
-                end(player, true);
-            } else if (player.getSpectatorTarget() == null || !player.getSpectatorTarget().getUniqueId().equals(session.camera().getUniqueId())) {
-                player.setSpectatorTarget(session.camera());
-            }
+            // Folia (2026-12): waking (restore, teleport) and the camera lock act on the player: on his thread
+            at.vystorm.insomnia.Threads.on(player, () -> sessionTick(player, session, now));
         }
 
         tickWarnings(now);
         if (!config.microsleepEnabled()) return;
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        at.vystorm.insomnia.Threads.eachPlayer(player -> {
             UUID uuid = player.getUniqueId();
             // Cheap in-memory checks first; the two persistent-data reads only for players who could really doze off now.
-            if (active.containsKey(uuid) || sleep.isSleeping(uuid) || player.isDead() || now < nextCheck.getOrDefault(uuid, 0L) || away.test(uuid)) continue;
-            if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE) continue;
-            if (!fatigue.ready(uuid)) continue;
+            if (active.containsKey(uuid) || sleep.isSleeping(uuid) || player.isDead() || now < nextCheck.getOrDefault(uuid, 0L) || away.test(uuid)) return;
+            if (player.getGameMode() != GameMode.SURVIVAL && player.getGameMode() != GameMode.ADVENTURE) return;
+            if (!fatigue.ready(uuid)) return;
             PlayerFatigueState state = fatigue.require(uuid);
-            if (state.fatigue() < config.microsleepMinFatigue()) continue;
-            if (now - state.lastMicrosleepEpochMillis() < config.microsleepCooldownMillis()) continue;
+            if (state.fatigue() < config.microsleepMinFatigue()) return;
+            if (now - state.lastMicrosleepEpochMillis() < config.microsleepCooldownMillis()) return;
             if (recoveryRemaining(player, now) > 0
-                    || player.getPersistentDataContainer().has(SESSION_KEY, PersistentDataType.STRING)) continue;
+                    || player.getPersistentDataContainer().has(SESSION_KEY, PersistentDataType.STRING)) return;
             nextCheck.put(uuid, now + config.microsleepCheckMillis());
-            if (random.nextDouble() > config.microsleepChance()) continue;
+            if (random.nextDouble() > config.microsleepChance()) return;
             if (config.microsleepUnannounced()) {
                 start(player, now);
-                continue;
+                return;
             }
             // Nodding off (0.33.0): the calm rules first, then a warning the player can shake off by moving
             boolean combat = activity != null && activity.inCombat(uuid, now);
-            if (budget != null && budget.verdict(uuid, now, state.insomniaStage(), budget.containerOpen(uuid), combat) != EffectRules.Verdict.OK) continue;
-            if (!config.hallucinationEffectEnabled(Effect.NODDING_OFF.id())) continue;
-            if (state.stimulantUntilEpochMillis() > now) continue;
+            if (budget != null && budget.verdict(uuid, now, state.insomniaStage(), budget.containerOpen(uuid), combat) != EffectRules.Verdict.OK) return;
+            if (!config.hallucinationEffectEnabled(Effect.NODDING_OFF.id())) return;
+            if (state.stimulantUntilEpochMillis() > now) return;
             if (warn(player, now, false)) {
                 if (budget != null) budget.record(uuid, now, Effect.NODDING_OFF, state.insomniaStage());
                 fatigue.markHistory(uuid, now, HallucinationService.marker(Effect.NODDING_OFF.id(), state.insomniaStage(), state.fatigue(), state.sleepDebt()));
             }
-        }
+        });
     }
 
     /** Seconds between the warning and nodding off; any input in this time shakes it off. */
@@ -185,7 +182,7 @@ public final class MicrosleepService {
     /** A running warning; {@code inputAt} is the player's last input when it began. */
     record Warning(long startedAt, long deadline, boolean blinkOnly, long inputAt) {}
 
-    private final Map<UUID, Warning> warnings = new HashMap<>();
+    private final Map<UUID, Warning> warnings = new java.util.concurrent.ConcurrentHashMap<>();
     private EffectBudget budget;
     private java.util.function.Predicate<Player> calmVisuals = player -> false;
 
@@ -316,9 +313,9 @@ public final class MicrosleepService {
         // any saved state that has SPECTATOR from us also carries the way back (see restoreAfterCrash).
         player.getPersistentDataContainer().set(SESSION_KEY, PersistentDataType.STRING,
                 Snapshot.of(session).encode());
-        for (Player other : Bukkit.getOnlinePlayers()) {
+        at.vystorm.insomnia.Threads.eachPlayer(other -> {
             if (!other.getUniqueId().equals(uuid)) visibility.hide(other, player);
-        }
+        });
         player.setGameMode(GameMode.SPECTATOR);
         player.setSpectatorTarget(camera);
         Map<EquipmentSlot, ItemStack> visual = visualEquipment(player);
@@ -421,6 +418,16 @@ public final class MicrosleepService {
         }
     }
 
+    /** One dozing player's tick, on his thread: wake at the end, else keep the view on the camera. */
+    private void sessionTick(Player player, Session session, long now) {
+        if (active.get(player.getUniqueId()) != session) return;   // ended before his thread got to it
+        if (now >= session.endsAt() || !session.body().isValid() || !session.camera().isValid()) {
+            end(player, true);
+        } else if (player.getSpectatorTarget() == null || !player.getSpectatorTarget().getUniqueId().equals(session.camera().getUniqueId())) {
+            player.setSpectatorTarget(session.camera());
+        }
+    }
+
     public void end(Player player, boolean restorePosition) {
         Session session = active.remove(player.getUniqueId());
         if (session == null) return;
@@ -429,7 +436,7 @@ public final class MicrosleepService {
             if (player.isOnline()) {
                 boolean restored = restore(player, Snapshot.of(session), restorePosition);
                 if (restored) player.getPersistentDataContainer().remove(SESSION_KEY);
-                for (Player other : Bukkit.getOnlinePlayers()) visibility.show(other, player);
+                at.vystorm.insomnia.Threads.eachPlayer(other -> visibility.show(other, player)); // each on his own thread (Folia)
             }
         } catch (RuntimeException failure) { core.high("Microsleep recovery deferred for " + player.getName() + ": " + failure.getMessage()); }
         finally { removeEntities(session); }
@@ -447,7 +454,13 @@ public final class MicrosleepService {
             core.high("Microsleep return world unavailable for " + player.getName() + "; recovery snapshot retained");
             return false;
         }
-        return player.teleport(new Location(world, snapshot.x(), snapshot.y(), snapshot.z(), snapshot.yaw(), snapshot.pitch()));
+        Location back = new Location(world, snapshot.x(), snapshot.y(), snapshot.z(), snapshot.yaw(), snapshot.pitch());
+        if (!at.vystorm.insomnia.Threads.folia()) return player.teleport(back);
+        // Folia has no direct teleport: through Core (the body stood where the player dozed off, nearly always in reach)
+        core.api().compat().platform().teleportAsync(player, back).whenComplete((ok, failure) -> {
+            if (failure != null || !Boolean.TRUE.equals(ok)) core.high("Microsleep return teleport failed for " + player.getName());
+        });
+        return true;
     }
 
     /** Reconnect/crash repair. A cancelled return is retried on the next join, never every tick. */
@@ -471,7 +484,7 @@ public final class MicrosleepService {
             boolean restored = restore(player, snapshot, true);
             for (UUID id : List.of(snapshot.body(), snapshot.camera())) {
                 Entity entity = Bukkit.getEntity(id);
-                if (entity != null) entity.remove();
+                if (entity != null) at.vystorm.insomnia.Threads.on(entity, entity::remove);
             }
             if (restored) {
                 pdc.remove(SESSION_KEY);
@@ -520,8 +533,10 @@ public final class MicrosleepService {
     }
 
     private void removeEntities(Session session) {
-        if (session.body().isValid()) session.body().remove();
-        if (session.camera().isValid()) session.camera().remove();
+        // on their own threads (Folia); they stand where the player dozed off
+        ArmorStand body = session.body(), camera = session.camera();
+        at.vystorm.insomnia.Threads.on(body, () -> { if (body.isValid()) body.remove(); });
+        at.vystorm.insomnia.Threads.on(camera, () -> { if (camera.isValid()) camera.remove(); });
         bodyOwners.remove(session.body().getUniqueId());
     }
 

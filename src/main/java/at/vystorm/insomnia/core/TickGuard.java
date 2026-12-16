@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 public final class TickGuard {
     private final Consumer<String> log;
     private final long quietMillis;
-    private final Map<String, Long> lastLogged = new HashMap<>();
+    private final Map<String, Long> lastLogged = new java.util.concurrent.ConcurrentHashMap<>();
 
     public TickGuard(Consumer<String> log, long quietMillis) {
         this.log = log;

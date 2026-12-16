@@ -146,6 +146,9 @@ debt_reminder:
   preference: Rappels de dettes de sommeil
   preference_desc: Rappelez-moi de dormir quand ma dette est élevée
 setting:
+  disabled_worlds:
+    label: 'Mondes sans Insomnie'
+    desc: 'Insomnie ne fait rien dans ces mondes ; les lits fonctionnent comme en vanilla'
   debt_reminder:
     enabled:
       label: Rappels de dettes de sommeil
@@ -218,6 +221,12 @@ setting:
       action_bar:
         label: Barre d' action
         desc: Montrez des dormeurs et de la vitesse à tout le monde
+      ignore_afk:
+        label: 'Ignorer les joueurs AFK'
+        desc: 'Les joueurs éveillés inactifs pendant le délai AFK ne bloquent pas la nuit'
+    messages:
+      label: 'Messages de sommeil'
+      desc: 'Où vont les courts messages de sommeil : barre d''action, chat ou rien'
     enabled:
       label: "Sommeil"
       desc: "Sommeil en temps réel au lit ; désactivé = lits comme en vanilla"
@@ -883,3 +892,8 @@ import_plan: "Absents : {missing}. Présents : {existing}. Les données partagé
 bed_bonus: "Récupération en {seconds} s, qualité {quality}×. Repos : {minutes} min, XP ×{xp}."
 wave_replacement: "Élimination hors groupe : un gardien de remplacement arrive."
 frozen_clock: "Le temps est arrêté. Vous pouvez vous reposer en temps réel."
+# 0.37.0: choices of setting sleep.messages
+sleep_messages_choice:
+  bar: 'Barre d''action'
+  chat: 'Chat'
+  silent: 'Désactivé'

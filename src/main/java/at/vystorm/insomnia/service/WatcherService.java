@@ -74,6 +74,7 @@ public final class WatcherService {
 
     /** Removes every tagged Watcher in loaded chunks (start). */
     public void cleanupOrphans() {
+        if (at.vystorm.insomnia.Threads.folia()) return; // no world scans on Folia; orphans are removed when their chunk loads
         for (World world : Bukkit.getWorlds())
             for (ArmorStand stand : world.getEntitiesByClass(ArmorStand.class))
                 if (isOrphan(stand)) stand.remove();
@@ -157,7 +158,7 @@ public final class WatcherService {
             double distance = WatcherBook.MIN_DISTANCE + random.nextDouble() * (WatcherBook.MAX_DISTANCE - WatcherBook.MIN_DISTANCE);
             int x = (int) Math.floor(eye.getX() - Math.sin(yaw) * distance);
             int z = (int) Math.floor(eye.getZ() + Math.cos(yaw) * distance);
-            if (!world.isChunkLoaded(x >> 4, z >> 4)) continue;
+            if (!world.isChunkLoaded(x >> 4, z >> 4) || !at.vystorm.insomnia.Threads.owns(new Location(world, x, 0, z))) continue;
             Block feet = standable(world, x, owner.getLocation().getBlockY(), z);
             if (feet == null) continue;
             if (!WatcherBook.distanceOk(Math.hypot(x + 0.5 - eye.getX(), z + 0.5 - eye.getZ()))) continue;
@@ -198,14 +199,23 @@ public final class WatcherService {
         long elapsed = lastTick == 0 ? 1000L : Math.min(2000L, Math.max(0L, now - lastTick));
         lastTick = now;
         if (book.isEmpty()) return;
-        for (WatcherBook.Sighting s : book.all()) {
-            Player owner = Bukkit.getPlayer(s.owner());
+        for (WatcherBook.Sighting sighting : book.all()) {
+            Player owner = Bukkit.getPlayer(sighting.owner());
+            // each sighting on its owner's thread (Folia)
+            if (owner == null) watch(sighting, null, now, elapsed);
+            else at.vystorm.insomnia.Threads.on(owner, () -> watch(sighting, owner, now, elapsed));
+        }
+    }
+
+    private void watch(WatcherBook.Sighting s, Player owner, long now, long elapsed) {
+        {
+            if (book.of(s.owner()) == null) return;
             Entity entity = Bukkit.getEntity(s.entity());
             boolean present = owner != null && owner.isOnline() && !owner.isDead() && !owner.isSleeping()
                     && entity != null && entity.isValid() && owner.getWorld().getUID().equals(s.world());
             if (present && config.denied(Key.HALLUCINATIONS, owner)) {
                 end(s.owner(), false);
-                continue;
+                return;
             }
             double distance = Double.MAX_VALUE;
             if (present) {
@@ -228,7 +238,7 @@ public final class WatcherService {
         WatcherBook.Sighting s = book.remove(owner);
         if (s == null) return;
         Entity entity = Bukkit.getEntity(s.entity());
-        if (entity != null) entity.remove();
+        if (entity != null) at.vystorm.insomnia.Threads.on(entity, entity::remove); // on its own thread (Folia)
         Player player = Bukkit.getPlayer(owner);
         if (puff && player != null && player.getWorld().getUID().equals(s.world())) {
             Location where = new Location(player.getWorld(), s.x(), s.y() + 1.0, s.z());

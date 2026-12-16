@@ -60,12 +60,12 @@ public final class RestedBonusService {
         nextRegenAt = now + 5000L;
         double amount = config.restedRegenPerFiveSeconds();
         if (amount <= 0) return;
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            if (!active(player.getUniqueId(), now) || activity.inCombat(player.getUniqueId(), now)) continue;
-            if (player.isDead() || player.getHealth() <= 0.0) continue;
+        at.vystorm.insomnia.Threads.eachPlayer(player -> {
+            if (!active(player.getUniqueId(), now) || activity.inCombat(player.getUniqueId(), now)) return;
+            if (player.isDead() || player.getHealth() <= 0.0) return;
             double max = player.getMaxHealth();
             if (player.getHealth() < max && !config.denied(Key.REST_BONUS, player)) player.setHealth(Math.min(max, player.getHealth() + amount));
-        }
+        });
     }
 
     /** Whole minutes of rested bonus left (rounded up), 0 = none. */

@@ -61,9 +61,9 @@ public final class InsomniaMobService {
     private final BloodMoonIntegration bloodMoon;
     private final CityClaimIntegration regions;
     private final Random random = new Random();
-    private final Map<UUID, MobMeta> mobs = new HashMap<>();
-    private final Map<UUID, Set<UUID>> byOwner = new HashMap<>();
-    private final Map<UUID, Long> nextCheck = new HashMap<>();
+    private final Map<UUID, MobMeta> mobs = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Set<UUID>> byOwner = java.util.Collections.synchronizedMap(new HashMap<>());
+    private final Map<UUID, Long> nextCheck = java.util.Collections.synchronizedMap(new HashMap<>());
     private final ShardRewardLimiter shardRewards = new ShardRewardLimiter();
     private List<Tier> tiers = List.of();
     private List<String> warnings = List.of();
@@ -162,6 +162,7 @@ public final class InsomniaMobService {
     public List<String> warnings() { return warnings; }
 
     public void cleanupOrphans() {
+        if (at.vystorm.insomnia.Threads.folia()) return; // no world scans on Folia; orphans are removed when their chunk loads
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {
                 if ("true".equalsIgnoreCase(core.getNbt(entity, TAG_MOB)) || core.getNbt(entity, MicrosleepService.TAG_PLACEHOLDER) != null
@@ -183,28 +184,33 @@ public final class InsomniaMobService {
             UUID entityId = entry.getKey();
             MobMeta meta = entry.getValue();
             Entity entity = findEntity(entityId);
-            Player owner = Bukkit.getPlayer(meta.owner());
-            if (entity == null || !entity.isValid() || owner == null || !owner.isOnline()
-                    || now >= meta.expiresAt() || !entity.getWorld().equals(owner.getWorld()) || owner.isSleeping()) {
-                if (entity != null) entity.remove();
-                unregister(entityId, meta.owner());
-                continue;
-            }
-            if (entity instanceof Mob mob && !owner.equals(mob.getTarget())) mob.setTarget(owner);
+            if (entity == null) { unregister(entityId, meta.owner()); continue; }
+            // on the mob's own thread (Folia)
+            boolean ran = at.vystorm.insomnia.Threads.on(entity, () -> {
+                Player owner = Bukkit.getPlayer(meta.owner());
+                if (!entity.isValid() || owner == null || !owner.isOnline()
+                        || now >= meta.expiresAt() || !entity.getWorld().equals(owner.getWorld()) || owner.isSleeping()) {
+                    entity.remove();
+                    unregister(entityId, meta.owner());
+                    return;
+                }
+                if (entity instanceof Mob mob && !owner.equals(mob.getTarget())) mob.setTarget(owner);
+            });
+            if (!ran && !at.vystorm.insomnia.Threads.folia()) unregister(entityId, meta.owner());
         }
 
         if (!config.mobsEnabled() || tiers.isEmpty()) return;
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        at.vystorm.insomnia.Threads.eachPlayer(player -> {
             UUID owner = player.getUniqueId();
-            if (player.isDead() || player.isSleeping() || fatigue.fatigue(owner) < config.mobMinFatigue()) continue;
-            if (byOwner.getOrDefault(owner, Set.of()).size() >= config.maxMobsPerPlayer() || mobs.size() >= config.maxMobsGlobal()) continue;
+            if (player.isDead() || player.isSleeping() || fatigue.fatigue(owner) < config.mobMinFatigue()) return;
+            if (byOwner.getOrDefault(owner, Set.of()).size() >= config.maxMobsPerPlayer() || mobs.size() >= config.maxMobsGlobal()) return;
             long due = nextCheck.getOrDefault(owner, 0L);
-            if (now < due) continue;
+            if (now < due) return;
             nextCheck.put(owner, now + config.mobCheckMillis());
             double chance = config.mobSpawnChance() * Math.max(0.0, bloodMoon.insomniaSpawnMultiplier(player));
             Tier tier = tierFor(fatigue.fatigue(owner));
             if (tier != null && random.nextDouble() <= Math.min(1.0, chance)) spawn(player, tier.id(), now);
-        }
+        });
     }
 
     public boolean spawn(Player owner, int tierId, long now) {
@@ -237,9 +243,10 @@ public final class InsomniaMobService {
         core.setNbt(entity, TAG_OWNER, owner.getUniqueId().toString());
         core.setNbt(entity, TAG_TIER, Integer.toString(tierId));
         InsomniaMobLoot.claim(core.api().loot().mobs(), plugin, entity);
-        for (Player viewer : Bukkit.getOnlinePlayers()) {
+        // every other player hides it on his own thread (Folia)
+        at.vystorm.insomnia.Threads.eachPlayer(viewer -> {
             if (!viewer.getUniqueId().equals(owner.getUniqueId())) viewer.hideEntity(plugin, entity);
-        }
+        });
         owner.showEntity(plugin, entity);
         MobMeta meta = new MobMeta(owner.getUniqueId(), tierId, now + config.mobLifetimeMillis());
         mobs.put(entity.getUniqueId(), meta);
@@ -418,7 +425,7 @@ public final class InsomniaMobService {
         Set<UUID> ids = new HashSet<>(byOwner.getOrDefault(owner, Set.of()));
         for (UUID id : ids) {
             Entity entity = findEntity(id);
-            if (entity != null) entity.remove();
+            if (entity != null) removeEntity(entity);
             mobs.remove(id);
         }
         byOwner.remove(owner);
@@ -432,7 +439,7 @@ public final class InsomniaMobService {
     public void shutdown() {
         for (UUID id : new HashSet<>(mobs.keySet())) {
             Entity entity = findEntity(id);
-            if (entity != null) entity.remove();
+            if (entity != null) removeEntity(entity);
         }
         mobs.clear();
         byOwner.clear();
@@ -505,6 +512,11 @@ public final class InsomniaMobService {
             ids.remove(entity);
             if (ids.isEmpty()) byOwner.remove(owner);
         }
+    }
+
+    /** Removed on the entity's own thread (Folia); while stopping one in another region stays until its chunk unloads. */
+    private static void removeEntity(Entity entity) {
+        at.vystorm.insomnia.Threads.on(entity, entity::remove);
     }
 
     private Entity findEntity(UUID uuid) {

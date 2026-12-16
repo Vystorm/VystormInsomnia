@@ -46,11 +46,15 @@ public final class SleepAccelerator implements Listener {
     private final Messages texts;
     private final Vystorm.vystorm_core.API api;
     private final TaskGroup tasks;
-    private final Map<UUID, Sleeper> sleepers = new HashMap<>();
-    private final Map<UUID, Run> runs = new HashMap<>();
+    private final Map<UUID, Sleeper> sleepers = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Run> runs = new java.util.concurrent.ConcurrentHashMap<>();
 
     private java.util.function.Predicate<UUID> waitingForRest = id -> false;
     public void waitingForRest(java.util.function.Predicate<UUID> waiting) { waitingForRest = waiting; }
+
+    /** Awake players that need not sleep for the night to pass (AFK for a while, 0.37.0); sleepers always count. */
+    private java.util.function.Predicate<Player> away = player -> false;
+    public void awayWhen(java.util.function.Predicate<Player> away) { this.away = away == null ? player -> false : away; }
 
     private static final class Sleeper {
         final UUID world;
@@ -83,6 +87,7 @@ public final class SleepAccelerator implements Listener {
     /** Time acceleration runs in this world (players may pick a wake-up time). */
     public boolean active(World world) {
         if (world == null || !config.accelerationEnabled() || world.getEnvironment() != World.Environment.NORMAL) return false;
+        if (config.worldDisabled(world)) return false;
         try { if (api.worldGenerator().worlds().managed(world)) return false; } catch (RuntimeException ignored) { return false; }
         List<String> listed = config.accelerationWorlds();
         if (!listed.isEmpty() && listed.stream().noneMatch(name -> name.equalsIgnoreCase(world.getName()))) return false;
@@ -131,6 +136,10 @@ public final class SleepAccelerator implements Listener {
 
     public void forget(UUID player) { sleepers.remove(player); }
 
+    /** Short sleep notes in the action bar: the speed line waits until they were readable (0.37.0). */
+    private at.vystorm.insomnia.service.SleepNotes notes;
+    public void notes(at.vystorm.insomnia.service.SleepNotes notes) { this.notes = notes; }
+
     private void tick(UUID worldId) {
         World world = Bukkit.getWorld(worldId);
         Run run = runs.get(worldId);
@@ -161,16 +170,16 @@ public final class SleepAccelerator implements Listener {
                 due.add(player); // removed and told by onBedLeave
                 continue;
             }
-            if (player.getGameMode() != GameMode.SPECTATOR && !player.isSleepingIgnored()) sleeping++;
+            if (player.getGameMode() != GameMode.SPECTATOR && !player.isSleepingIgnored() && !hiddenOrNpc(player)) sleeping++;
             earliest = Math.min(earliest, sleeper.target);
         }
         for (Player player : due) {
-            player.wakeup(false);
+            at.vystorm.insomnia.Threads.on(player, () -> player.wakeup(false)); // on the player's thread (Folia)
             sleepers.remove(player.getUniqueId());
         }
         if (earliest == Long.MAX_VALUE) { stopRun(worldId); return; }
 
-        int players = Math.max(sleeping, countedPlayers(world));
+        int players = Math.max(sleeping, countedPlayers(world.getPlayers(), away));
         Boolean advance = world.getGameRuleValue(api.compat().gameplay().booleanGameRule("DO_DAYLIGHT_CYCLE", "ADVANCE_TIME"));
         Integer percentage = sleeping == 0 ? null : world.getGameRuleValue(GameRule.PLAYERS_SLEEPING_PERCENTAGE);
         boolean accelerate = canAccelerate(sleeping, players, percentage, world.getTime(), config.accelerateDaytime());
@@ -192,6 +201,7 @@ public final class SleepAccelerator implements Listener {
             for (Player viewer : world.getPlayers()) {
                 if (viewer.getGameMode() == GameMode.SPECTATOR || (!viewer.isSleeping() && run.announcedSpeed == speed)) continue;
                 if (viewer.isSleeping() && !api.settings().prefs().bool(plugin, viewer, "sleep_updates", true)) continue;
+                if (notes != null && notes.holding(viewer.getUniqueId(), System.currentTimeMillis())) continue;
                 api.compat().platform().sendActionBar(viewer, texts.component(viewer, "sleep_choice.action_bar", "sleeping", sleeping,
                         "players", players, "speed", SleepSpeed.label(speed, locale(viewer))));
             }
@@ -208,12 +218,28 @@ public final class SleepAccelerator implements Listener {
         try { return api.compat().platform().locale(player); } catch (RuntimeException unknown) { return Locale.ROOT; }
     }
 
-    /** Players who would have to sleep: not spectators and not ignored for sleeping (AFK plugins set that). */
-    private static int countedPlayers(World world) {
+    /**
+     * Players who would have to sleep: not spectators, not ignored for sleeping (AFK plugins set that), no NPCs
+     * (Citizens and others mark their player entities with the metadata "NPC"), not vanished (metadata "vanished")
+     * and, while awake, not {@code away} (AFK by Insomnia's own input check). A sleeper always counts.
+     */
+    static int countedPlayers(List<Player> players, java.util.function.Predicate<Player> away) {
         int count = 0;
-        for (Player player : world.getPlayers())
-            if (player.getGameMode() != GameMode.SPECTATOR && !player.isSleepingIgnored()) count++;
+        for (Player player : players) {
+            if (player.getGameMode() == GameMode.SPECTATOR || player.isSleepingIgnored() || hiddenOrNpc(player)) continue;
+            if (!player.isSleeping() && away.test(player)) continue;
+            count++;
+        }
         return count;
+    }
+
+    /** NPC player entities and vanished admins never block the night. */
+    static boolean hiddenOrNpc(Player player) {
+        try {
+            if (player.hasMetadata("NPC")) return true;
+            for (var value : player.getMetadata("vanished")) if (value.asBoolean()) return true;
+        } catch (RuntimeException unreadable) { return false; }
+        return false;
     }
 
     /** The morning came while players slept: clear the weather as the vanilla night skip does. */
@@ -254,8 +280,11 @@ public final class SleepAccelerator implements Listener {
         Player player = event.getPlayer();
         Sleeper sleeper = sleepers.remove(player.getUniqueId());
         // Reached the chosen time: woken here or, on the same tick, by vanilla daylight.
-        if (sleeper != null && !player.isDead() && player.getWorld().getFullTime() >= sleeper.target)
-            player.sendMessage(texts.chat(player, "sleep_choice.woke", "time", WakeTimes.clock(player.getWorld().getFullTime())));
+        if (sleeper != null && !player.isDead() && player.getWorld().getFullTime() >= sleeper.target) {
+            String time = WakeTimes.clock(player.getWorld().getFullTime());
+            if (notes != null) notes.send(player, texts.chat(player, "sleep_choice.woke", "time", time), texts.text(player, "sleep_choice.woke", "time", time));
+            else player.sendMessage(texts.chat(player, "sleep_choice.woke", "time", time));
+        }
     }
 
     @EventHandler(priority = EventPriority.MONITOR)

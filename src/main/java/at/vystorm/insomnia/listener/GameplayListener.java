@@ -191,7 +191,7 @@ public final class GameplayListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onChat(AsyncPlayerChatEvent event) {
         java.util.UUID player = event.getPlayer().getUniqueId();
-        org.bukkit.Bukkit.getScheduler().runTask(plugin, () -> {
+        at.vystorm.insomnia.Threads.next(event.getPlayer(), () -> { // the chat thread is not a server thread: on the player's
             if (org.bukkit.Bukkit.getPlayer(player) == null) return;
             activity.input(player, System.currentTimeMillis());
             if (budget != null) budget.busy(player, System.currentTimeMillis());
@@ -273,6 +273,7 @@ public final class GameplayListener implements Listener {
         Player player = event.getPlayer();
         activity.input(player.getUniqueId(), System.currentTimeMillis());
         if (microsleep.isActive(player.getUniqueId())) microsleep.end(player, true);
+        if (config.worldDisabled(player.getWorld())) return; // Insomnia is off in this world: vanilla sleep (0.37.0)
         sleep.start(player, System.currentTimeMillis());
     }
 

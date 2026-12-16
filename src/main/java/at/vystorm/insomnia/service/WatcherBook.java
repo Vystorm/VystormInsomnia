@@ -27,38 +27,38 @@ public final class WatcherBook {
         Sighting withGaze(long gaze) { return new Sighting(owner, entity, world, x, y, z, spawnedAt, gaze); }
     }
 
-    private final Map<UUID, Sighting> byOwner = new HashMap<>();
-    private final Map<UUID, UUID> ownerByEntity = new HashMap<>();
+    private final Map<UUID, Sighting> byOwner = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, UUID> ownerByEntity = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** False when the owner already has one (nothing is changed). */
-    public boolean add(Sighting sighting) {
+    public synchronized boolean add(Sighting sighting) {
         if (byOwner.containsKey(sighting.owner()) || ownerByEntity.containsKey(sighting.entity())) return false;
         byOwner.put(sighting.owner(), sighting);
         ownerByEntity.put(sighting.entity(), sighting.owner());
         return true;
     }
 
-    public Sighting of(UUID owner) { return byOwner.get(owner); }
+    public synchronized Sighting of(UUID owner) { return byOwner.get(owner); }
 
-    public boolean tracks(UUID entity) { return ownerByEntity.containsKey(entity); }
+    public synchronized boolean tracks(UUID entity) { return ownerByEntity.containsKey(entity); }
 
-    public boolean isEmpty() { return byOwner.isEmpty(); }
+    public synchronized boolean isEmpty() { return byOwner.isEmpty(); }
 
-    public int size() { return byOwner.size(); }
+    public synchronized int size() { return byOwner.size(); }
 
-    public Collection<Sighting> all() { return List.copyOf(byOwner.values()); }
+    public synchronized Collection<Sighting> all() { return List.copyOf(byOwner.values()); }
 
     /** Removes the owner's Watcher from both indexes; returns it (null when none). */
-    public Sighting remove(UUID owner) {
+    public synchronized Sighting remove(UUID owner) {
         Sighting gone = byOwner.remove(owner);
         if (gone != null) ownerByEntity.remove(gone.entity());
         return gone;
     }
 
-    public void clear() { byOwner.clear(); ownerByEntity.clear(); }
+    public synchronized void clear() { byOwner.clear(); ownerByEntity.clear(); }
 
     /** Adds the time the owner looked at it (one tick of {@code elapsed} millis) or resets nothing when they look away. */
-    public Sighting gaze(UUID owner, boolean lookingAt, long elapsed) {
+    public synchronized Sighting gaze(UUID owner, boolean lookingAt, long elapsed) {
         Sighting s = byOwner.get(owner);
         if (s == null || !lookingAt) return s;
         Sighting next = s.withGaze(s.gazeMillis() + Math.max(0L, elapsed));

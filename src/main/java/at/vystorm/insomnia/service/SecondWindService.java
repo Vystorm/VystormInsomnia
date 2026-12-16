@@ -53,9 +53,9 @@ public final class SecondWindService {
     public void tick(long now) {
         List<Double> thresholds = config.stageThresholds();
         if (thresholds.isEmpty()) return;
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        at.vystorm.insomnia.Threads.eachPlayer(player -> {
             UUID id = player.getUniqueId();
-            if (!fatigue.ready(id) || fatigue.state(id).isEmpty()) continue;
+            if (!fatigue.ready(id) || fatigue.state(id).isEmpty()) return;
             PersistentDataContainer pdc = player.getPersistentDataContainer();
             double value = fatigue.fatigue(id);
             AwakeCycle.update(pdc, value, thresholds.get(0));
@@ -64,7 +64,7 @@ public final class SecondWindService {
                 AwakeCycle.clearSecondWindDue(pdc);
                 fatigue.addFatigue(id, COST);
                 player.sendMessage(config.message(player, "second_wind.end", "fatigue", (int) COST));
-                continue;
+                return;
             }
             boolean eligible = !player.isDead() && !player.isSleeping() && !fatigue.isSleeping(id) && !away.test(id) && !notNow.test(id)
                     && (player.getGameMode() == GameMode.SURVIVAL || player.getGameMode() == GameMode.ADVENTURE);
@@ -73,7 +73,7 @@ public final class SecondWindService {
                 boost(player);
                 fatigue.markHistory(id, now, HallucinationService.marker("second_wind", fatigue.stage(id), value, fatigue.sleepDebt(id)));
             }
-        }
+        });
     }
 
     /** Sound and description for the admin preview ({@code /insomnia admin effect <player> second_wind}). */

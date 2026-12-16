@@ -1,5 +1,10 @@
 config_version: 4
 
+# Worlds where Insomnia does nothing at all: no fatigue, no hallucinations, no insomnia mobs, no sleep stages or
+# dialog, no naps; beds work as in vanilla there. Example: [world_minigames, lobby]. Names are not case-sensitive.
+# For parts of a world use the area flags (fatigue, hallucinations, ...) of Vystorm Protect or another Core region.
+disabled_worlds: []
+
 # Chat reminders that coffee and campfires do not repay sleep debt. Off by default (chat messages annoy many players);
 # switch on here or in the config editor. Personal opt-out in /vsettings.
 debt_reminder:
@@ -156,6 +161,9 @@ sleep:
   cancel_vanilla_night_skip: false
   # Getting up before fully rested shows how long you slept and how much fatigue and sleep debt it took away.
   wake_summary: true
+  # Where the short sleep lines go ("Full recovery in 60s", deep sleep, fully rested, you wake up at 06:00):
+  # action_bar (default, no chat lines), chat, or off. The wake summary above stays in chat.
+  messages: action_bar
   # Dialog when a player lies down: sleep until a time, enter the dream realm or get up. Players pick in
   # /vsettings whether it asks every time, uses their saved choice, or asks in chat instead.
   dialog:
@@ -174,7 +182,8 @@ sleep:
     custom_time: true
   # Multiplayer: instead of skipping the night at once, time runs faster the more players sleep.
   # speed = min_speed + (max_speed - min_speed) * (sleeping / players) ^ curve (game ticks per server tick).
-  # Spectators and players ignored for sleeping (AFK plugins set that) are not counted.
+  # Spectators, players ignored for sleeping (AFK plugins set that), vanished players and NPCs (Citizens) are not
+  # counted.
   acceleration:
     # Allow sleeping players to advance daylight toward a later wake target.
     daytime: false
@@ -188,6 +197,9 @@ sleep:
     curve: 1.0
     # Worlds where it runs; empty = every overworld-type world (never the dream world).
     worlds: []
+    # Awake players without any input for fatigue.pause-afk.threshold_seconds (default 5 minutes) are not counted,
+    # so one AFK player does not hold up the night. Needs no AFK plugin.
+    ignore_afk: true
     # Show "x/y sleeping – time runs 6x faster" in the action bar of everyone in the world.
     action_bar: true
   quality:

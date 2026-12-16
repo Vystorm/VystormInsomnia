@@ -42,7 +42,7 @@ public final class AfterimageService {
     private final Plugin plugin;
     private final CoreBridge core;
     private final Random random = new Random();
-    private final Map<UUID, Active> active = new HashMap<>();
+    private final Map<UUID, Active> active = new java.util.concurrent.ConcurrentHashMap<>();
 
     private final InsomniaConfig config;
 

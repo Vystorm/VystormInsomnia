@@ -22,8 +22,8 @@ public final class SleepService {
     private final RestedBonusService rested;
     private final StimulantService stimulants;
     private final InsomniaMobService mobs;
-    private final Map<UUID, SleepSession> sessions = new HashMap<>();
-    private final java.util.Set<UUID> dreamSessions = new java.util.HashSet<>();
+    private final Map<UUID, SleepSession> sessions = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<UUID> dreamSessions = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     public SleepService(InsomniaConfig config, FatigueService fatigue, PersistenceService persistence,
                         SleepQualityService quality, RestedBonusService rested,
@@ -42,7 +42,17 @@ public final class SleepService {
 
     public void counts(SleepCounts counts) { this.counts = counts; }
 
-    private final java.util.Set<UUID> wakeOnRecovery = new java.util.HashSet<>();
+    /** Short sleep lines: chat, action bar or off ({@code sleep.messages}, 0.37.0); null = chat. */
+    private SleepNotes notes;
+    public void notes(SleepNotes notes) { this.notes = notes; }
+
+    private void note(Player player, String key, Object... placeholders) {
+        String chat = config.message(player, key, placeholders);
+        if (notes == null || config.messages() == null) { player.sendMessage(chat); return; }
+        notes.send(player, chat, config.messages().text(player, key, placeholders));
+    }
+
+    private final java.util.Set<UUID> wakeOnRecovery = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public void cancelRecoveryWake(UUID id) { wakeOnRecovery.remove(id); }
     public boolean wakingOnRecovery(UUID id) { return wakeOnRecovery.contains(id); }
     public long remainingRecoverySeconds(UUID id, long now) {
@@ -117,10 +127,10 @@ public final class SleepService {
         Bukkit.getPluginManager().callEvent(new PlayerSleepStageChangeEvent(player, previous, SleepStage.FALLING_ASLEEP));
         long seconds = remainingRecoverySeconds(player.getUniqueId(), now);
         if (config.restedEnabled() && !config.denied(Key.REST_BONUS, player)) {
-            player.sendMessage(config.message(player, "bed_bonus", "seconds", seconds,
+            note(player, "bed_bonus", "seconds", seconds,
                     "quality", String.format(java.util.Locale.ROOT, "%.2f", session.qualityMultiplier()),
-                    "minutes", config.restedDurationMillis() / 60_000L, "xp", config.restedXpMultiplier()));
-        } else player.sendMessage(config.message(player, "bed_rest", "seconds", seconds));
+                    "minutes", config.restedDurationMillis() / 60_000L, "xp", config.restedXpMultiplier());
+        } else note(player, "bed_rest", "seconds", seconds);
 
     }
 
@@ -157,15 +167,32 @@ public final class SleepService {
         if (flush) persistence.save(state, true);
     }
 
+    /**
+     * Once a second for every sleeper. Folia (2026-12): the sleep quality reads the blocks and mobs around the bed, so
+     * each sleeper's part runs on his own thread ({@link at.vystorm.insomnia.Threads#on}); on Paper it runs at once on
+     * the main thread, in the same order as before. A player who has left is cleaned up here without world reads.
+     */
     public void tick(long now) {
         for (SleepSession session : sessions.values().toArray(SleepSession[]::new)) {
             Player player = Bukkit.getPlayer(session.playerUuid());
+            if (player == null || !player.isOnline()) {
+                if (player != null) stop(player, false);
+                else sessions.remove(session.playerUuid(), session);
+                continue;
+            }
+            at.vystorm.insomnia.Threads.on(player, () -> tick(player, session, now));
+        }
+    }
+
+    /** One sleeper's second, on his thread. */
+    void tick(Player player, SleepSession session, long now) {
+        {
+            if (sessions.get(session.playerUuid()) != session) return;   // woke up or left before his thread got to it
             boolean bedSession = !dreamSessions.contains(session.playerUuid());
             // sleep.enabled switched off at runtime: bed sessions end at once (no recovery, no rested bonus); dream visits go on.
-            if (player == null || !player.isOnline() || (bedSession && (!player.isSleeping() || !config.sleepEnabled()))) {
-                if (player != null) stop(player, false);
-                else sessions.remove(session.playerUuid());
-                continue;
+            if (!player.isOnline() || (bedSession && (!player.isSleeping() || !config.sleepEnabled()))) {
+                stop(player, false);
+                return;
             }
             PlayerFatigueState state = fatigue.require(player.getUniqueId());
             if (!dreamSessions.contains(session.playerUuid()) && now - session.lastQualityCheckAt() >= config.qualityRecheckMillis()) {
@@ -189,7 +216,7 @@ public final class SleepService {
                 session.stage(next);
                 state.sleepStage(next);
                 Bukkit.getPluginManager().callEvent(new PlayerSleepStageChangeEvent(player, previous, next));
-                if (next == SleepStage.DEEP_SLEEP) player.sendMessage(config.message(player, "sleep_deep"));
+                if (next == SleepStage.DEEP_SLEEP) note(player, "sleep_deep");
             }
 
             if (next == SleepStage.RESTED && !session.completed()) {
@@ -208,7 +235,7 @@ public final class SleepService {
                 }
                 fatigue.markHistory(player.getUniqueId(), now, "sleep_completed");
                 persistence.save(state, true);
-                if (!dream) player.sendMessage(config.message(player, "sleep_rested"));
+                if (!dream) note(player, "sleep_rested");
                 if (wakeOnRecovery.remove(player.getUniqueId()) && player.isSleeping()) player.wakeup(false);
             }
         }

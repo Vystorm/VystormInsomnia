@@ -45,7 +45,7 @@ public final class HallucinationService {
 
     /** A running whisper and the exact key it plays, so turning to it stops only that sound. */
     private record Whisper(UUID world, double x, double y, double z, long until, String key) {}
-    private final Map<UUID, String> lastWhisper = new HashMap<>();
+    private final Map<UUID, String> lastWhisper = new java.util.concurrent.ConcurrentHashMap<>();
 
     private final JavaPlugin plugin;
     private final InsomniaConfig config;
@@ -53,11 +53,11 @@ public final class HallucinationService {
     private final FatigueService fatigue;
     private final SleepService sleep;
     private final Random random = new Random();
-    private final Map<UUID, Long> nextCheck = new HashMap<>();
+    private final Map<UUID, Long> nextCheck = new java.util.concurrent.ConcurrentHashMap<>();
     /** One entry per running sight_loss, so each one releases exactly what it hid. */
-    private final Map<UUID, List<Set<UUID>>> hiddenPlayers = new HashMap<>();
-    private final Map<UUID, Long> eyelidsUntil = new HashMap<>();
-    private final Map<UUID, Whisper> whispers = new HashMap<>();
+    private final Map<UUID, List<Set<UUID>>> hiddenPlayers = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Long> eyelidsUntil = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Whisper> whispers = new java.util.concurrent.ConcurrentHashMap<>();
     private final VisibilityLocks visibility;
     /** Pending sight-loss releases and eyelid pulses; closed on shutdown (visibility is restored there directly). */
     private final TaskGroup tasks;
@@ -102,11 +102,11 @@ public final class HallucinationService {
         if (watchers != null) watchers.tick(now);
         if (!whispers.isEmpty()) whispers.values().removeIf(w -> now >= w.until());
         if (!config.hallucinationsEnabled()) return;
-        for (Player player : Bukkit.getOnlinePlayers()) {
+        at.vystorm.insomnia.Threads.eachPlayer(player -> {
             UUID id = player.getUniqueId();
-            if ((sleep != null && sleep.isSleeping(id)) || away.test(id)) continue;
+            if ((sleep != null && sleep.isSleeping(id)) || away.test(id)) return;
             long due = nextCheck.getOrDefault(id, 0L);
-            if (now < due) continue;
+            if (now < due) return;
             nextCheck.put(id, now + config.hallucinationCheckMillis());
             InsomniaStage stage = fatigue.stage(id);
             double chance = switch (stage) {
@@ -116,15 +116,15 @@ public final class HallucinationService {
                 case SLEEP_DEPRIVATION -> config.hallucinationChance("chance_sleep_deprivation", 0.35);
                 default -> 0.0;
             };
-            if (chance <= 0 || random.nextDouble() > chance) continue;
-            if (player.isDead()) continue;
+            if (chance <= 0 || random.nextDouble() > chance) return;
+            if (player.isDead()) return;
             boolean combat = activity != null && activity.inCombat(id, now);
-            if (budget.verdict(id, now, stage, budget.containerOpen(id), combat) != EffectRules.Verdict.OK) continue;
+            if (budget.verdict(id, now, stage, budget.containerOpen(id), combat) != EffectRules.Verdict.OK) return;
             Effect effect = choose(player, stage, now);
-            if (effect == null || !apply(player, effect, stage, now, false)) continue;
+            if (effect == null || !apply(player, effect, stage, now, false)) return;
             budget.record(id, now, effect, stage);
             fatigue.markHistory(id, now, marker(effect.id(), stage, fatigue.fatigue(id), fatigue.sleepDebt(id)));
-        }
+        });
     }
 
     /** History marker of a shown effect, read by {@code /insomnia triggers} and the panel's Hallucinations tab. */
@@ -244,8 +244,8 @@ public final class HallucinationService {
         boolean yawnFirst = stage.ordinal() >= InsomniaStage.OVERMUEDET.ordinal();
         if (yawnFirst) SoundCues.play(config.volumeFor(player), player, player.getLocation(), config.cue("yawn"), SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
         eyelidsUntil.put(id, now + 6_000L);
-        tasks.later(yawnFirst ? 20L : 1L, () -> pulse(id, since));
-        tasks.later(yawnFirst ? 80L : 60L, () -> pulse(id, since));
+        tasks.entityLater(player, yawnFirst ? 20L : 1L, () -> pulse(id, since)); // on the player's thread (Folia)
+        tasks.entityLater(player, yawnFirst ? 80L : 60L, () -> pulse(id, since));
         return true;
     }
 
@@ -316,7 +316,7 @@ public final class HallucinationService {
             hidden.add(other.getUniqueId());
         }
         hiddenPlayers.computeIfAbsent(viewer.getUniqueId(), ignored -> new ArrayList<>()).add(hidden);
-        tasks.later(config.sightLossTicks(), () -> release(viewer.getUniqueId(), hidden));
+        tasks.entityLater(viewer, config.sightLossTicks(), () -> release(viewer.getUniqueId(), hidden), () -> release(viewer.getUniqueId(), hidden));
     }
 
     /** Ends one sight_loss; an overlapping one keeps its own targets hidden until it ends. */

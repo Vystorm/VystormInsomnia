@@ -149,6 +149,9 @@ debt_reminder:
   preference_desc: '睡眠债较高时提醒我睡觉'
 
 setting:
+  disabled_worlds:
+    label: '不启用 Insomnia 的世界'
+    desc: 'Insomnia 在这些世界中不起作用；床与原版相同'
   debt_reminder:
     enabled:
       label: '睡眠债提醒'
@@ -221,6 +224,12 @@ setting:
       action_bar:
         label: '动作栏'
         desc: '向世界中的所有人显示睡觉人数和速度'
+      ignore_afk:
+        label: '跳过挂机玩家'
+        desc: '超过挂机时间没有操作的清醒玩家不会拖住黑夜'
+    messages:
+      label: '睡眠提示'
+      desc: '简短睡眠提示显示在哪里：动作栏、聊天栏或关闭'
     enabled:
       label: "睡眠"
       desc: "床上的实时睡眠；关闭 = 床和原版一样"
@@ -889,3 +898,8 @@ import_plan: "缺少：{missing}。已存在：{existing}。共享数据优先�
 bed_bonus: "完全恢复还需 {seconds} 秒，质量 {quality} 倍。休息加成持续 {minutes} 分钟，经验 {xp} 倍。"
 wave_replacement: "这次击杀不属于队伍，将补充一名守卫。"
 frozen_clock: "世界时间已冻结，休息仍按现实时间进行。"
+# 0.37.0: choices of setting sleep.messages
+sleep_messages_choice:
+  bar: '动作栏'
+  chat: '聊天栏'
+  silent: '关闭'

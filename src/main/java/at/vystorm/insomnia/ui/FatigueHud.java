@@ -35,9 +35,9 @@ public final class FatigueHud implements Listener {
     private final ClientUi ui;
     private final Messages texts;
     private final FatigueService fatigue;
-    private final Map<UUID, String> sent = new HashMap<>();
+    private final Map<UUID, String> sent = new java.util.concurrent.ConcurrentHashMap<>();
     /** Rested-bonus end sent per player (the client counts the bar down itself). */
-    private final Map<UUID, Long> restedSent = new HashMap<>();
+    private final Map<UUID, Long> restedSent = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.function.LongSupplier restedTotal;
 
     public FatigueHud(Plugin plugin, Vystorm.vystorm_core.web.ClientUiInterface clientUi, Messages texts, FatigueService fatigue) { this(plugin, clientUi, texts, fatigue, () -> 45L * 60_000L); }
@@ -72,7 +72,7 @@ public final class FatigueHud implements Listener {
 
     /** Every second from the runtime tick; sends only changes. */
     public void tick() {
-        for (Player player : Bukkit.getOnlinePlayers()) update(player);
+        at.vystorm.insomnia.Threads.eachPlayer(this::update); // each on his own thread (Folia)
     }
 
     private java.util.function.BooleanSupplier enabled = () -> true;

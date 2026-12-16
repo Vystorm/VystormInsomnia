@@ -143,6 +143,9 @@ debt_reminder:
   preference: Напоминания о долгах сна
   preference_desc: Напомни мне спать, когда мой долг сна высок
 setting:
+  disabled_worlds:
+    label: 'Миры без бессонницы'
+    desc: 'В этих мирах плагин ничего не делает; кровати работают как в ванилле'
   debt_reminder:
     enabled:
       label: Напоминания о долгах сна
@@ -215,6 +218,12 @@ setting:
       action_bar:
         label: Барьер действий
         desc: Показать спящие и скорость всем в мире
+      ignore_afk:
+        label: 'Пропускать AFK-игроков'
+        desc: 'Бодрствующие игроки без действий дольше AFK-времени не задерживают ночь'
+    messages:
+      label: 'Сообщения сна'
+      desc: 'Куда идут короткие строки о сне: панель действий, чат или никуда'
     enabled:
       label: "Сон"
       desc: "Сон в кровати в реальном времени; выкл. = кровати как в ванилле"
@@ -878,3 +887,8 @@ import_plan: "Отсутствуют: {missing}. Уже есть: {existing}. П
 bed_bonus: "До восстановления {seconds} с, качество ×{quality}. Бонус: {minutes} мин., опыт ×{xp}."
 wave_replacement: "Страж погиб не от группы. Появится замена."
 frozen_clock: "Время мира остановлено. Отдых идёт в реальном времени."
+# 0.37.0: choices of setting sleep.messages
+sleep_messages_choice:
+  bar: 'Панель действий'
+  chat: 'Чат'
+  silent: 'Выкл.'

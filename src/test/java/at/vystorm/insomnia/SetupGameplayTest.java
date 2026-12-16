@@ -33,7 +33,7 @@ class SetupGameplayTest {
     static final List<String> NOT_GAMEPLAY = List.of(
             "debt_reminder.enabled", "fatigue.exclude_creative", "fatigue.exclude_spectator", "fatigue.pause-afk.enabled",
             "sleep.wake_summary", "sleep.dialog.enabled", "sleep.dialog.day_naps", "sleep.dialog.custom_time",
-            "sleep.acceleration.action_bar", "player_menu.enabled", "player_menu.show_stage_to_players", "integrations.cityclaim",
+            "sleep.acceleration.action_bar", "sleep.acceleration.ignore_afk", "player_menu.enabled", "player_menu.show_stage_to_players", "integrations.cityclaim",
             "integrations.bloodmoon", "menu.enabled", "admin_tools.enabled", "client_hud.enabled", "web_page.enabled",
             "tutorial.enabled", "rankings.enabled");
 

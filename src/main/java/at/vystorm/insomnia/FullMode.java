@@ -99,6 +99,7 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
 
         try {
             runtime = api.tasks().of(plugin, "runtime");
+            Threads.use(runtime);
             core = new CoreBridge(api);
             if (!api.compat().server().hasDialogs())
                 plugin.getLogger().info("Native dialogs unavailable; Insomnia menus and sleep choices use clickable chat.");
@@ -171,12 +172,12 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
 
             mobs.cleanupOrphans();
             watchers.cleanupOrphans();
-            for (Player player : plugin.getServer().getOnlinePlayers()) {
+            Threads.eachPlayer(player -> {
                 microsleep.restoreAfterCrash(player);
                 fatigue.load(player, System.currentTimeMillis());
                 activity.join(player);
                 effectBudget.calm(player.getUniqueId(), System.currentTimeMillis());
-            }
+            });
 
             GameplayListener gameplay = new GameplayListener(
                     plugin, api, config, fatigue, activity, sleep, stimulants, hallucinations, microsleep, mobs, rested, visibility);
@@ -188,10 +189,18 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
             dreams.handleSharedEvents(api.priority().stages());
             accelerator = new at.vystorm.insomnia.sleep.SleepAccelerator(plugin, api, config, messages);
             accelerator.waitingForRest(sleep::wakingOnRecovery);
+            accelerator.awayWhen(player -> config.accelerationIgnoresAfk()
+                    && activity.locallyAfk(player.getUniqueId(), System.currentTimeMillis(), config.localAfkThresholdMillis()));
+            var sleepNotes = new at.vystorm.insomnia.service.SleepNotes(config::sleepMessages,
+                    at.vystorm.insomnia.service.SleepNotes.coreActionBar(api),
+                    line -> runtime.later(3L, () -> { if (plugin.isEnabled()) line.run(); }));
+            sleep.notes(sleepNotes);
+            accelerator.notes(sleepNotes);
             accelerator.apply();
             plugin.getServer().getPluginManager().registerEvents(accelerator, plugin);
             at.vystorm.insomnia.sleep.SleepDialog sleepDialog = new at.vystorm.insomnia.sleep.SleepDialog(
                     plugin, api, config, messages, accelerator, dreams, fatigue);
+            sleepDialog.notes(sleepNotes);
             plugin.getServer().getPluginManager().registerEvents(sleepDialog, plugin);
             hud = new FatigueHud(plugin, api.web().clientUi(), messages, fatigue, config::restedDurationMillis);
             hud.enabledWhen(config::clientHudEnabled);
@@ -398,6 +407,7 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
 
     @Override
     public void onDisable() {
+        Threads.use(null);
         if (runtime != null) runtime.close();
         if (stimulants != null) org.bukkit.Bukkit.removeRecipe(new org.bukkit.NamespacedKey(plugin, "coffee"));
         if (accelerator != null) accelerator.shutdown();

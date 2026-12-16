@@ -40,13 +40,13 @@ public final class DreamService implements Listener {
     private final ActivityService activity;
     private final SleepService sleep;
     private final String worldId;
-    private final Map<UUID, Nap> naps = new HashMap<>();
-    private final Set<UUID> restoringBed = new HashSet<>();
+    private final Map<UUID, Nap> naps = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Set<UUID> restoringBed = java.util.concurrent.ConcurrentHashMap.newKeySet();
     public boolean restoringBed(UUID id) { return restoringBed.contains(id); }
-    private final Map<UUID, PendingEntry> pendingEntries = new HashMap<>();
-    private final Map<UUID, DreamVisit> active = new HashMap<>();
-    private final Map<String, PendingReward> pendingRewards = new LinkedHashMap<>();
-    private final Set<String> warnedClaims = new HashSet<>();
+    private final Map<UUID, PendingEntry> pendingEntries = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, DreamVisit> active = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<String, PendingReward> pendingRewards = java.util.Collections.synchronizedMap(new LinkedHashMap<>());
+    private final Set<String> warnedClaims = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final NamespacedKey mobKey;
     private final NamespacedKey ownerKey;
     private final NamespacedKey visitKey;
@@ -86,6 +86,11 @@ public final class DreamService implements Listener {
             pendingRewards.put(earned.receipt(), new PendingReward(earned.player(), earned.receipt(), earned.dungeon(), items, earned));
         }
         if (!config.dreamEnabled()) return false;
+        // The dream realm is a plugin world made at runtime; Folia cannot do that (one console line, naps still work)
+        if (!Vystorm.vystorm_core.schedule.TaskGroup.supports(Vystorm.vystorm_core.schedule.TaskGroup.ServerFeature.RUNTIME_WORLDS)) {
+            Vystorm.vystorm_core.schedule.TaskGroup.unsupported(plugin, Vystorm.vystorm_core.schedule.TaskGroup.ServerFeature.RUNTIME_WORLDS, "The dream realm");
+            return false;
+        }
         loadWeekly();
         try {
             WorldSpec spec = worldSpec();
@@ -216,7 +221,7 @@ public final class DreamService implements Listener {
         Location targetSpawn = new Location(target, arrival.x() + 0.5, arrival.y(), arrival.z() + 0.5);
         if (player.isSleeping()) {
             if (!stopNap(player)) player.wakeup(false);
-            plugin.getServer().getScheduler().runTask(plugin, () -> requestEnter(player, targetSpawn));
+            at.vystorm.insomnia.Threads.next(player, () -> requestEnter(player, targetSpawn));
         } else requestEnter(player, targetSpawn);
     }
 
@@ -321,13 +326,16 @@ public final class DreamService implements Listener {
         };
     }
 
+    /**
+     * Once a second. Folia (2026-12): the bed check of a nap and the work of a dream visit read the blocks around the
+     * player, so they run on the player's own thread ({@link at.vystorm.insomnia.Threads#on}); on Paper at once, in
+     * the same order as before. Only the bookkeeping (who left, reward retries, stale entries) stays here.
+     */
     public void tick(long now) {
         for (UUID id : List.copyOf(naps.keySet())) {
             Player player = Bukkit.getPlayer(id);
             if (player == null) { naps.remove(id); continue; }
-            Nap nap = naps.get(id);
-            if (player.isDead() || !player.getWorld().equals(nap.origin.getWorld()) || !safeBed(nap.bed)
-                    || !player.isSleeping() || !config.daytimeBedSleepEnabled()) stopNap(player);
+            at.vystorm.insomnia.Threads.on(player, () -> napTick(player));
         }
         if (!pendingRewards.isEmpty() && now >= nextRewardRetry) {
             nextRewardRetry = now + 5_000L;
@@ -344,9 +352,25 @@ public final class DreamService implements Listener {
             UUID id = (UUID) entry.getKey(); DreamVisit visit = (DreamVisit) entry.getValue();
             Player player = Bukkit.getPlayer(id);
             if (player == null) continue; // Core's QUIT hook will close session.
-            if (player.getLocation().getY() < DreamWorldGenerator.MIN_Y - 4) { interruptedWake(player, true); continue; }
+            at.vystorm.insomnia.Threads.on(player, () -> visitTick(player, visit, now));
+        }
+    }
+
+    /** One napper's second, on his thread: the nap ends when he is no longer asleep in a safe bed. */
+    void napTick(Player player) {
+        Nap nap = naps.get(player.getUniqueId());
+        if (nap == null) return;   // ended before his thread got to it
+        if (player.isDead() || !player.getWorld().equals(nap.origin.getWorld()) || !safeBed(nap.bed)
+                || !player.isSleeping() || !config.daytimeBedSleepEnabled()) stopNap(player);
+    }
+
+    /** One dreamer's second, on his thread. */
+    private void visitTick(Player player, DreamVisit visit, long now) {
+        {
+            if (active.get(player.getUniqueId()) != visit) return;   // woke up before his thread got to it
+            if (player.getLocation().getY() < DreamWorldGenerator.MIN_Y - 4) { interruptedWake(player, true); return; }
             long remaining = visit.deadline - (visit.stalledAt == 0 ? now : visit.stalledAt);
-            if (remaining <= 0) { tell(player, "dream.waking"); wake(player, ExitReason.PLUGIN); continue; }
+            if (remaining <= 0) { tell(player, "dream.waking"); wake(player, ExitReason.PLUGIN); return; }
             for (int warning : config.dreamWarningSeconds()) {
                 long boundary = warning * 1000L;
                 if (remaining <= boundary && visit.warned.add(warning)) tell(player, "dream.time_warning", "seconds", warning);
@@ -360,7 +384,7 @@ public final class DreamService implements Listener {
                 tell(player, "dream.tower_arrived", "side", visit.tower.side() == 0 ? "A" : "B");
                 if (config.dreamTowerEffects()) player.playSound(player.getLocation(), Sound.BLOCK_AMETHYST_BLOCK_CHIME, .8f, .65f);
             } else if (transfer == TowerTransfer.Result.MISDIRECTED) {
-                wake(player, ExitReason.PLUGIN); continue;
+                wake(player, ExitReason.PLUGIN); return;
             } else if (transfer == TowerTransfer.Result.FAILED || transfer == TowerTransfer.Result.REFUSED) tell(player, "dream.tower_failed");
             if (visit.nightmareStarted && !visit.nightmareDone) advanceNightmare(visit, player, now);
         }
@@ -408,7 +432,7 @@ public final class DreamService implements Listener {
         UUID id = sleeper.getUniqueId();
         Block foot = bedFoot(event.getBed());
         naps.put(id, new Nap(sleeper.getLocation().clone(), foot.getLocation().add(.5, 1, .5), sleeper.getPose(), api.compat().gameplay().hasFixedPose(sleeper),sleeper.isSleepingIgnored()));
-        plugin.getServer().getScheduler().runTask(plugin, () -> {
+        at.vystorm.insomnia.Threads.next(sleeper, () -> {
             Player player = Bukkit.getPlayer(id);
             if (player == null || !naps.containsKey(id)) return;
             if (event.useBed() == Event.Result.DENY || !player.isSleeping()) { stopNap(player); return; }
