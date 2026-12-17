@@ -167,6 +167,79 @@ class StorageIntegrationTest {
         }
     }
 
+    /** Core's hand-off as two servers see it: one shared section store, no row claims. */
+    private static final class FakeHandoff implements PersistenceService.HandoffLink {
+        final java.util.Map<UUID, String> rows = new java.util.concurrent.ConcurrentHashMap<>();
+        final java.util.List<UUID> dirty = new java.util.concurrent.CopyOnWriteArrayList<>();
+        @Override public boolean active() { return true; }
+        @Override public void dirty(UUID uuid) { dirty.add(uuid); }
+    }
+
+    @Test
+    void coreHandoffCarriesTheRecordAndTheTableIsOnlyACopy() throws Exception {
+        FakeHandoff core = new FakeHandoff();
+        PersistenceService a = service("a", CompletableFuture.completedFuture(Optional.of(db)));
+        PersistenceService b = service("b", CompletableFuture.completedFuture(Optional.of(db)));
+        a.handoff(core);
+        b.handoff(core);
+        try {
+            UUID uuid = UUID.randomUUID();
+            SqlPlayerStore table = store("x");
+            table.mirror(List.of(record(uuid, 40)), 1L);         // the old network row: first join takes it
+
+            CompletableFuture<PlayerFatigueState> first = new CompletableFuture<>();
+            a.loadAsync(uuid, first::complete);
+            TimeUnit.MILLISECONDS.sleep(300);
+            assertFalse(first.isDone(), "nothing loads before Core delivered the section");
+            a.arrived(uuid, null);
+            PlayerFatigueState onA = first.get(5, TimeUnit.SECONDS);
+            assertEquals(40.0, onA.rawFatigue());
+
+            onA.fatigue(66.0);
+            a.flushDirty(List.of(onA));
+            assertEquals(List.of(uuid), core.dirty, "a change marks Core's section dirty");
+            // switch: Core snapshots A and gives the text to B; A's quit write only refreshes the copy
+            core.rows.put(uuid, PlayerRecord.of(onA).encode());
+            b.arrived(uuid, PlayerRecord.decode(uuid, core.rows.get(uuid)));
+            PlayerFatigueState onB = load(b, uuid);
+            assertEquals(66.0, onB.rawFatigue());
+            onA.sleepDebt(1.0);
+            a.saveAndRelease(onA);
+            a.shutdown();                                      // A's late quit copy lands first here
+            onB.sleepDebt(33.0);
+            onB.markDirty();
+            b.saveAndRelease(onB);
+            b.shutdown();
+            assertEquals(0, count("SELECT COUNT(*) FROM " + prefix + "_players WHERE claim_token IS NOT NULL"), "hand-off mode never claims rows");
+            assertEquals(33.0, table.read(uuid).orElseThrow().sleepDebt(), "the copy follows the last writer");
+        } finally {
+            a.shutdown();
+            b.shutdown();
+        }
+    }
+
+    @Test
+    void recordAndQuestTextRoundTrip() {
+        UUID uuid = UUID.randomUUID();
+        PlayerRecord record = record(uuid, 77.25);
+        assertEquals(record, PlayerRecord.decode(uuid, record.encode()));
+        assertThrows(IllegalArgumentException.class, () -> PlayerRecord.decode(uuid, "2;1"));
+        var progress = new at.vystorm.insomnia.dream.DreamQuestStore.Progress(4, at.vystorm.insomnia.dream.DreamQuestStore.Path.MERCY,
+                at.vystorm.insomnia.dream.DreamQuestStore.Decision.MASTER, true);
+        assertEquals(progress, at.vystorm.insomnia.dream.DreamQuestStore.decode(at.vystorm.insomnia.dream.DreamQuestStore.encode(progress)));
+        assertThrows(IllegalArgumentException.class, () -> at.vystorm.insomnia.dream.DreamQuestStore.decode("1;9;NONE;NONE;false"));
+    }
+
+    @Test
+    void autoFollowsCoresSharedDatabase() {
+        assertEquals(StorageSettings.Type.YAML, StorageSettings.resolve("auto", "DISABLED"));
+        assertEquals(StorageSettings.Type.MYSQL, StorageSettings.resolve("auto", "CONNECTING"));
+        assertEquals(StorageSettings.Type.MYSQL, StorageSettings.resolve("auto", "FAILED"), "configured but down: never the file");
+        assertEquals(StorageSettings.Type.YAML, StorageSettings.resolve("yaml", "AVAILABLE"));
+        assertEquals(StorageSettings.Type.MYSQL, StorageSettings.resolve("mariadb", "DISABLED"));
+        assertNull(StorageSettings.resolve("sqlite", "DISABLED"));
+    }
+
     @Test
     void mysqlModeReportsAMissingPoolInsteadOfFallingBack() throws Exception {
         CompletableFuture<String> failure = new CompletableFuture<>();

@@ -180,6 +180,8 @@ public final class GameplayListener implements Listener {
         stages.handle(plugin, EntityExplodeEvent.class, EventStage.PROTECT, true, this::onExplode);
         stages.handle(plugin, PlayerTeleportEvent.class, EventStage.ADJUST, this::onSpectateTeleport);
         stages.handle(plugin, PlayerTeleportEvent.class, EventStage.OBSERVE, this::onTeleported);
+        stages.handle(plugin, InventoryOpenEvent.class, EventStage.OBSERVE, this::onContainerOpened);
+        stages.handle(plugin, InventoryOpenEvent.class, EventStage.FINISH, true, this::onInventoryOpen);
     }
 
     /** Stage OBSERVE, registered in {@link #handleSharedEvents}. */
@@ -208,8 +210,7 @@ public final class GameplayListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBookTyped(org.bukkit.event.player.PlayerEditBookEvent event) { busy(event.getPlayer()); }
 
-    /** A container open counts as busy until five seconds after it was closed (0.33.0). */
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    /** A container open counts as busy until five seconds after it was closed (0.33.0). Stage OBSERVE, registered in {@link #handleSharedEvents}. */
     public void onContainerOpened(InventoryOpenEvent event) {
         if (budget != null && event.getPlayer() instanceof Player player) budget.container(player.getUniqueId(), true, System.currentTimeMillis());
     }
@@ -340,7 +341,7 @@ public final class GameplayListener implements Listener {
         hallucinations.endVisuals(event.getPlayer().getUniqueId());
     }
 
-    @EventHandler(priority = EventPriority.HIGHEST)
+    /** No inventory opens during a microsleep. Stage FINISH (HIGHEST, also cancelled events), registered in {@link #handleSharedEvents}. */
     public void onInventoryOpen(InventoryOpenEvent event) {
         if (event.getPlayer() instanceof Player player && microsleep.isActive(player.getUniqueId())) event.setCancelled(true);
     }

@@ -36,7 +36,35 @@ public final class PersistenceService {
     private static final int WRITE_ATTEMPTS = 3;
     private static final long LOAD_RETRY_MILLIS = 500L;
     private final java.util.concurrent.ConcurrentMap<UUID, Object> loads = new java.util.concurrent.ConcurrentHashMap<>();
-    public void cancelLoad(UUID uuid) { loads.remove(uuid); }
+    public void cancelLoad(UUID uuid) { loads.remove(uuid); arrivals.remove(uuid); }
+
+    /** Vystorm Core's player hand-off as this service sees it (no Core types, so it also loads with older Core). */
+    public interface HandoffLink {
+        boolean active();
+        /** Marks the online player's section as changed (main thread). */
+        void dirty(UUID uuid);
+    }
+
+    private volatile HandoffLink handoff;
+    /** What Core delivered at the join (empty = no section yet: first join takes the table row or a fresh state). */
+    private final java.util.concurrent.ConcurrentMap<UUID, Optional<PlayerRecord>> arrivals = new java.util.concurrent.ConcurrentHashMap<>();
+
+    public void handoff(HandoffLink link) { this.handoff = link; }
+
+    /**
+     * MySQL mode with Core's hand-off: the player's record travels in Core's section {@code fatigue} (loaded before the
+     * join, saved on autosave, switch, quit and stop, fenced by Core's lock epoch); the own table only keeps a copy
+     * for rankings and the first join, and the claim columns are not used.
+     */
+    public boolean handoffActive() {
+        HandoffLink link = handoff;
+        return !synchronous() && link != null && link.active();
+    }
+
+    /** Main thread: Core loaded the player's section; {@code record} null = none stored yet. */
+    public void arrived(UUID uuid, PlayerRecord record) {
+        if (handoffActive()) arrivals.put(uuid, Optional.ofNullable(record));
+    }
     /** File mode: how long the record of a player who left may wait in memory before data/fatigue.yml is written. */
     static final long QUIT_WRITE_DELAY_MILLIS = 5_000L;
     private long pendingSince;
@@ -238,6 +266,21 @@ public final class PersistenceService {
         long now = System.currentTimeMillis();
         try {
             if (needsReplay) replay(store);
+            if (handoffActive()) {
+                Optional<PlayerRecord> arrival = arrivals.get(uuid);
+                if (arrival == null) { // Core has not loaded the player yet (or holds him): never read around it
+                    io.schedule(() -> attemptLoad(store, uuid, deadline, failures, waitLogged, loaded, request), 100L, TimeUnit.MILLISECONDS);
+                    return;
+                }
+                PlayerRecord handed = arrival.isPresent() ? arrival.get() : store.read(uuid).orElse(null);
+                arrivals.remove(uuid, arrival);
+                mainThread.execute(() -> {
+                    loads.remove(uuid, request);
+                    long at = System.currentTimeMillis();
+                    loaded.accept(handed == null ? PlayerRecord.fresh(uuid, at) : handed.toState(at));
+                });
+                return;
+            }
             SqlPlayerStore.Claim claim = store.claim(uuid, now, now >= deadline);
             if (claim.busy()) {
                 if (!waitLogged) core.mid("Player " + uuid + " is still held by server " + claim.heldBy() + ", waiting for its save");
@@ -308,6 +351,7 @@ public final class PersistenceService {
     /** MySQL: drops the claim of a player whose load finished after they left. */
     public void release(UUID uuid) {
         if (synchronous() || ready == null) return;
+        if (handoffActive()) { arrivals.remove(uuid); return; }
         ready.thenAcceptAsync(store -> {
             try { store.release(uuid); }
             catch (SQLException failure) { core.high("Releasing player " + uuid + " failed: " + failure.getMessage()); }
@@ -318,6 +362,7 @@ public final class PersistenceService {
         List<PlayerFatigueState> dirty = new ArrayList<>();
         for (PlayerFatigueState state : states) if (state.dirty()) dirty.add(state);
         if (dirty.isEmpty()) return;
+        if (handoffActive()) for (PlayerFatigueState state : dirty) handoff.dirty(state.playerUuid());
         if (synchronous()) {
             requireLoaded();
             yaml.write(dirty.stream().map(PlayerRecord::of).toList());
@@ -367,6 +412,12 @@ public final class PersistenceService {
     }
 
     private void write(SqlPlayerStore store, List<PlayerFatigueState> states, List<PlayerRecord> records, Set<UUID> release) {
+        if (handoffActive()) {
+            // Core owns the data and writes it fenced; the table is only the copy, a failed write never blocks anyone.
+            try { store.mirror(records, System.currentTimeMillis()); }
+            catch (SQLException failure) { core.mid("Table copy of " + records.size() + " player(s) not written: " + failure.getMessage()); }
+            return;
+        }
         SQLException last = null;
         for (int attempt = 1; attempt <= WRITE_ATTEMPTS; attempt++) {
             try {

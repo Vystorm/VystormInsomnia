@@ -255,6 +255,45 @@ public final class SqlPlayerStore {
         return rejected;
     }
 
+    /** Reads a player without claiming him (Core hand-off: first join of a player who has no section yet). */
+    public java.util.Optional<PlayerRecord> read(UUID uuid) throws SQLException {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement ps = connection.prepareStatement("SELECT fatigue, sleep_debt, stimulant_suppression,"
+                     + " stimulant_crash_pending, stimulant_uses, stimulant_until, awake_since, last_sleep, last_microsleep,"
+                     + " rested_until FROM " + players + " WHERE uuid = ?")) {
+            ps.setString(1, uuid.toString());
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return java.util.Optional.empty();
+                return java.util.Optional.of(new PlayerRecord(uuid, rs.getDouble(1), rs.getDouble(2), rs.getDouble(3), rs.getDouble(4),
+                        rs.getInt(5), rs.getLong(6), rs.getLong(7), rs.getLong(8), rs.getLong(9), rs.getLong(10)));
+            }
+        }
+    }
+
+    /**
+     * Copy for rankings and offline reads while Vystorm Core's hand-off owns the players (Core fences the real data):
+     * written without looking at or changing claims.
+     */
+    public void mirror(Collection<PlayerRecord> records, long now) throws SQLException {
+        if (records.isEmpty()) return;
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement ps = connection.prepareStatement("INSERT INTO " + players + " (fatigue, sleep_debt,"
+                     + " stimulant_suppression, stimulant_crash_pending, stimulant_uses, stimulant_until, awake_since, last_sleep,"
+                     + " last_microsleep, rested_until, updated_at, uuid) VALUES (?,?,?,?,?,?,?,?,?,?,?,?) ON DUPLICATE KEY UPDATE"
+                     + " fatigue = VALUES(fatigue), sleep_debt = VALUES(sleep_debt), stimulant_suppression = VALUES(stimulant_suppression),"
+                     + " stimulant_crash_pending = VALUES(stimulant_crash_pending), stimulant_uses = VALUES(stimulant_uses),"
+                     + " stimulant_until = VALUES(stimulant_until), awake_since = VALUES(awake_since), last_sleep = VALUES(last_sleep),"
+                     + " last_microsleep = VALUES(last_microsleep), rested_until = VALUES(rested_until), updated_at = VALUES(updated_at)")) {
+            for (PlayerRecord record : records) {
+                bindValues(ps, 1, record);
+                ps.setLong(11, now);
+                ps.setString(12, record.uuid().toString());
+                ps.addBatch();
+            }
+            ps.executeBatch();
+        }
+    }
+
     /** Drops this server's claim without writing (player left before the load finished). */
     public void release(UUID uuid) throws SQLException {
         try (Connection connection = dataSource.getConnection();

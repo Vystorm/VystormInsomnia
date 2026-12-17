@@ -10,7 +10,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
-import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -25,7 +24,6 @@ import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -33,6 +31,20 @@ import java.util.UUID;
 import java.util.function.BiConsumer;
 
 public final class MicrosleepService {
+    /** Internal part of this class, see {@link MicrosleepWarnings}; made on first use (stateless, so a second copy from a race does no harm; a Mockito spy gets its own). */
+    private MicrosleepWarnings warningsPart;
+    MicrosleepWarnings warnings() {
+        MicrosleepWarnings h = warningsPart;
+        if (h == null) warningsPart = h = new MicrosleepWarnings(this);
+        return h;
+    }
+    /** Internal part of this class, see {@link MicrosleepRestore}; made on first use (stateless, so a second copy from a race does no harm; a Mockito spy gets its own). */
+    private MicrosleepRestore restoringPart;
+    MicrosleepRestore restoring() {
+        MicrosleepRestore h = restoringPart;
+        if (h == null) restoringPart = h = new MicrosleepRestore(this);
+        return h;
+    }
     public static final String TAG_PLACEHOLDER = "insomnia_placeholder_owner";
     public static final String TAG_CAMERA = "insomnia_camera_owner";
     private static final List<EquipmentSlot> BODY_SLOTS = List.of(EquipmentSlot.HEAD, EquipmentSlot.CHEST,
@@ -62,7 +74,7 @@ public final class MicrosleepService {
         end(player, true);
     }
 
-    private void recoveryGrace(Player player, String token) {
+    void recoveryGrace(Player player, String token) {
         var pdc = player.getPersistentDataContainer();
         String previous = pdc.get(RECOVERED_KEY, PersistentDataType.STRING);
         boolean pending = pdc.has(PENDING_GRACE_KEY, PersistentDataType.BYTE);
@@ -74,19 +86,19 @@ public final class MicrosleepService {
         }
     }
 
-    private record Session(UUID playerId, GameMode gameMode, Location location, boolean allowFlight,
+    record Session(UUID playerId, GameMode gameMode, Location location, boolean allowFlight,
                            boolean flying, ArmorStand body, ArmorStand camera, long endsAt) {}
 
     private final JavaPlugin plugin;
-    private final InsomniaConfig config;
-    private final CoreBridge core;
-    private final FatigueService fatigue;
-    private final SleepService sleep;
-    private final ActivityService activity;
-    private final VisibilityLocks visibility;
+    final InsomniaConfig config;
+    final CoreBridge core;
+    final FatigueService fatigue;
+    final SleepService sleep;
+    final ActivityService activity;
+    final VisibilityLocks visibility;
     private final Random random = new Random();
-    private final Map<UUID, Session> active = new java.util.concurrent.ConcurrentHashMap<>();
-    private final Map<UUID, UUID> bodyOwners = new java.util.concurrent.ConcurrentHashMap<>();
+    final Map<UUID, Session> active = new java.util.concurrent.ConcurrentHashMap<>();
+    final Map<UUID, UUID> bodyOwners = new java.util.concurrent.ConcurrentHashMap<>();
     private final Map<UUID, Long> nextCheck = new java.util.concurrent.ConcurrentHashMap<>();
     private final BiConsumer<Runnable, Long> later;
     /** Group behind {@link #later} in production (null in tests with an injected scheduler); closed on shutdown. */
@@ -98,7 +110,7 @@ public final class MicrosleepService {
         this(plugin, config, core, fatigue, sleep, activity, visibility, core.api().tasks().of(plugin, "microsleep"));
     }
 
-    private MicrosleepService(JavaPlugin plugin, InsomniaConfig config, CoreBridge core, FatigueService fatigue,
+    MicrosleepService(JavaPlugin plugin, InsomniaConfig config, CoreBridge core, FatigueService fatigue,
                               SleepService sleep, ActivityService activity, VisibilityLocks visibility, TaskGroup tasks) {
         this(plugin, config, core, fatigue, sleep, activity, visibility, (task, ticks) -> tasks.later(ticks, task));
         this.tasks = tasks;
@@ -136,7 +148,7 @@ public final class MicrosleepService {
         for (Session session : active.values().toArray(Session[]::new)) {
             Player player = Bukkit.getPlayer(session.playerId());
             if (player == null || !player.isOnline()) {
-                removeEntities(session);
+                restoring().removeEntities(session);
                 active.remove(session.playerId());
                 nextCheck.remove(session.playerId());
                 continue;
@@ -145,7 +157,7 @@ public final class MicrosleepService {
             at.vystorm.insomnia.Threads.on(player, () -> sessionTick(player, session, now));
         }
 
-        tickWarnings(now);
+        warnings().tickWarnings(now);
         if (!config.microsleepEnabled()) return;
         at.vystorm.insomnia.Threads.eachPlayer(player -> {
             UUID uuid = player.getUniqueId();
@@ -182,9 +194,9 @@ public final class MicrosleepService {
     /** A running warning; {@code inputAt} is the player's last input when it began. */
     record Warning(long startedAt, long deadline, boolean blinkOnly, long inputAt) {}
 
-    private final Map<UUID, Warning> warnings = new java.util.concurrent.ConcurrentHashMap<>();
-    private EffectBudget budget;
-    private java.util.function.Predicate<Player> calmVisuals = player -> false;
+    final Map<UUID, Warning> warnings = new java.util.concurrent.ConcurrentHashMap<>();
+    EffectBudget budget;
+    java.util.function.Predicate<Player> calmVisuals = player -> false;
 
     /** Shared calm rules and the "calm visuals" preference (0.33.0); without it (tests) warnings ignore both. */
     public void connect(EffectBudget budget, java.util.function.Predicate<Player> calmVisuals) {
@@ -192,73 +204,25 @@ public final class MicrosleepService {
         this.calmVisuals = calmVisuals;
     }
 
-    private java.util.function.Predicate<UUID> away = id -> false;
+    java.util.function.Predicate<UUID> away = id -> false;
 
     /** Players in the Dream Realm or napping: no warning and no nodding off for them (0.33.0). */
     public void awayWhen(java.util.function.Predicate<UUID> away) { this.away = away; }
 
     public boolean warning(UUID player) { return warnings.containsKey(player); }
 
-    /**
-     * Nodding off: "Your eyes are heavy... move or you will nod off" in the action bar and a yawn. Moving within
-     * {@link #WARNING_MILLIS} shakes it off; staying idle ends in a one-second darkness blink ({@code blinkOnly},
-     * Overtired; skipped for calm visuals) or in the short microsleep (Sleep deprivation). False when the player is
-     * already nodding off or asleep.
-     */
-    public boolean warn(Player player, long now, boolean blinkOnly) {
-        UUID uuid = player.getUniqueId();
-        if (active.containsKey(uuid) || warnings.containsKey(uuid) || sleep.isSleeping(uuid) || player.isDead()) return false;
-        if (config.denied(Key.MICROSLEEP, player) || config.denied(Key.HALLUCINATIONS, player)) return false;
-        long input = activity == null ? 0L : activity.lastInputAt(uuid);
-        warnings.put(uuid, new Warning(now, now + WARNING_MILLIS, blinkOnly, input));
-        actionBar(player, "nodding_off.warning");
-        SoundCues.play(config.volumeFor(player), player, player.getLocation(), config.cue("yawn"), org.bukkit.SoundCategory.PLAYERS, SoundCues.DEFAULTS.get("yawn").key());
-        return true;
-    }
+    public boolean warn(Player player, long now, boolean blinkOnly) { return warnings().warn(player, now, blinkOnly); }
+    /** The one-second darkness of Nodding off at Overtired; replaced in unit tests (potion types need the server registry). */
+    java.util.function.Consumer<Player> blink = player -> player.addPotionEffect(
+            new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS, 20, 0, false, false, false));
+    static WarningStep step(Warning warning, long now, long lastInputAt, boolean busy) { return MicrosleepWarnings.step(warning, now, lastInputAt, busy); }
 
     /** What a warning leads to at {@code now}: still waiting, shaken off, or due. Pure. */
     enum WarningStep { WAIT, AVERTED, DUE }
 
-    static WarningStep step(Warning warning, long now, long lastInputAt, boolean busy) {
-        if (lastInputAt > warning.inputAt() || busy) return WarningStep.AVERTED;
-        return now >= warning.deadline() ? WarningStep.DUE : WarningStep.WAIT;
-    }
 
-    private void tickWarnings(long now) {
-        if (warnings.isEmpty()) return;
-        for (UUID uuid : warnings.keySet().toArray(UUID[]::new)) {
-            Warning warning = warnings.get(uuid);
-            Player player = Bukkit.getPlayer(uuid);
-            if (player == null || !player.isOnline() || player.isDead() || sleep.isSleeping(uuid) || away.test(uuid)) { warnings.remove(uuid); continue; }
-            long input = activity == null ? warning.inputAt() : activity.lastInputAt(uuid);
-            boolean busy = budget != null && budget.busyNow(uuid, now);
-            WarningStep step = step(warning, now, input, busy);
-            if (step == WarningStep.WAIT) continue;
-            warnings.remove(uuid);
-            if (config.denied(Key.MICROSLEEP, player) || config.denied(Key.HALLUCINATIONS, player)) continue;
-            if (step == WarningStep.AVERTED) {
-                actionBar(player, "nodding_off.averted");
-                SoundCues.play(config.volumeFor(player), player, player.getLocation(), config.cue("nodding_off_averted"), org.bukkit.SoundCategory.PLAYERS, null);
-                if (fatigue.ready(uuid) && fatigue.state(uuid).isPresent())
-                    fatigue.markHistory(uuid, now, HallucinationService.marker("nodding_off_averted", fatigue.stage(uuid), fatigue.fatigue(uuid), fatigue.sleepDebt(uuid)));
-            } else if (warning.blinkOnly()) {
-                if (!calmVisuals.test(player)) blink.accept(player);
-            } else if (activity == null || !activity.inCombat(uuid, now)) {
-                start(player, now);
-            }
-        }
-    }
 
-    /** The one-second darkness of Nodding off at Overtired; replaced in unit tests (potion types need the server registry). */
-    java.util.function.Consumer<Player> blink = player -> player.addPotionEffect(
-            new org.bukkit.potion.PotionEffect(org.bukkit.potion.PotionEffectType.DARKNESS, 20, 0, false, false, false));
 
-    private void actionBar(Player player, String key) {
-        var texts = config.messages();
-        if (texts == null) return;
-        try { core.api().compat().platform().sendActionBar(player, texts.component(player, key)); }
-        catch (RuntimeException | LinkageError failure) { player.sendMessage(config.message(player, key)); }
-    }
 
     public boolean start(Player player, long now) {
         UUID uuid = player.getUniqueId();
@@ -428,71 +392,10 @@ public final class MicrosleepService {
         }
     }
 
-    public void end(Player player, boolean restorePosition) {
-        Session session = active.remove(player.getUniqueId());
-        if (session == null) return;
-        try {
-            // Disconnect may already report offline. Keep the recovery snapshot for the next join.
-            if (player.isOnline()) {
-                boolean restored = restore(player, Snapshot.of(session), restorePosition);
-                if (restored) player.getPersistentDataContainer().remove(SESSION_KEY);
-                at.vystorm.insomnia.Threads.eachPlayer(other -> visibility.show(other, player)); // each on his own thread (Folia)
-            }
-        } catch (RuntimeException failure) { core.high("Microsleep recovery deferred for " + player.getName() + ": " + failure.getMessage()); }
-        finally { removeEntities(session); }
-    }
+    public void end(Player player, boolean restorePosition) { restoring().end(player, restorePosition); }
 
-    /** Restoration token remains until game mode, flight and any requested return teleport succeeded. */
-    private boolean restore(Player player, Snapshot snapshot, boolean position) {
-        try { player.setSpectatorTarget(null); } catch (RuntimeException ignored) { }
-        player.setGameMode(snapshot.gameMode());
-        player.setAllowFlight(snapshot.allowFlight());
-        if (snapshot.allowFlight()) player.setFlying(snapshot.flying());
-        if (!position) return true;
-        World world = Bukkit.getWorld(snapshot.world());
-        if (world == null) {
-            core.high("Microsleep return world unavailable for " + player.getName() + "; recovery snapshot retained");
-            return false;
-        }
-        Location back = new Location(world, snapshot.x(), snapshot.y(), snapshot.z(), snapshot.yaw(), snapshot.pitch());
-        if (!at.vystorm.insomnia.Threads.folia()) return player.teleport(back);
-        // Folia has no direct teleport: through Core (the body stood where the player dozed off, nearly always in reach)
-        core.api().compat().platform().teleportAsync(player, back).whenComplete((ok, failure) -> {
-            if (failure != null || !Boolean.TRUE.equals(ok)) core.high("Microsleep return teleport failed for " + player.getName());
-        });
-        return true;
-    }
 
-    /** Reconnect/crash repair. A cancelled return is retried on the next join, never every tick. */
-    public boolean restoreAfterCrash(Player player) {
-        if (active.containsKey(player.getUniqueId())) return false;
-        var pdc = player.getPersistentDataContainer();
-        String raw = pdc.get(SESSION_KEY, PersistentDataType.STRING);
-        recoveryGrace(player, raw);
-        if (raw == null) return false;
-        Snapshot snapshot = Snapshot.decode(raw);
-        try {
-            if (snapshot == null) {
-                try { player.setSpectatorTarget(null); } catch (RuntimeException ignored) { }
-                if (player.getGameMode() == GameMode.SPECTATOR) {
-                    player.setGameMode(GameMode.SURVIVAL); player.setAllowFlight(false);
-                }
-                pdc.remove(SESSION_KEY);
-                core.high("Corrupt microsleep session of " + player.getName() + " reset to survival");
-                return true;
-            }
-            boolean restored = restore(player, snapshot, true);
-            for (UUID id : List.of(snapshot.body(), snapshot.camera())) {
-                Entity entity = Bukkit.getEntity(id);
-                if (entity != null) at.vystorm.insomnia.Threads.on(entity, entity::remove);
-            }
-            if (restored) {
-                pdc.remove(SESSION_KEY);
-                core.mid("Restored " + player.getName() + " from an interrupted microsleep");
-            }
-        } catch (RuntimeException failure) { core.high("Microsleep recovery deferred for " + player.getName() + ": " + failure.getMessage()); }
-        return true;
-    }
+    public boolean restoreAfterCrash(Player player) { return restoring().restoreAfterCrash(player); }
 
     /** Persisted form of a running session; world by UUID so renamed worlds still resolve. */
     record Snapshot(GameMode gameMode, boolean allowFlight, boolean flying, UUID world, double x, double y, double z,
@@ -532,20 +435,13 @@ public final class MicrosleepService {
         }
     }
 
-    private void removeEntities(Session session) {
-        // on their own threads (Folia); they stand where the player dozed off
-        ArmorStand body = session.body(), camera = session.camera();
-        at.vystorm.insomnia.Threads.on(body, () -> { if (body.isValid()) body.remove(); });
-        at.vystorm.insomnia.Threads.on(camera, () -> { if (camera.isValid()) camera.remove(); });
-        bodyOwners.remove(session.body().getUniqueId());
-    }
 
     public void shutdown() {
         for (UUID uuid : active.keySet().toArray(UUID[]::new)) {
             Player player = Bukkit.getPlayer(uuid);
             Session session = active.get(uuid);
             if (player != null) end(player, true);
-            else if (session != null) removeEntities(session);
+            else if (session != null) restoring().removeEntities(session);
         }
         active.clear();
         bodyOwners.clear();

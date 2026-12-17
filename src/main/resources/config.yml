@@ -90,14 +90,17 @@ dream:
 
 # Where player fatigue is stored. Changes need a server restart.
 storage:
-  # yaml  = plugins/VystormInsomnia/data/fatigue.yml (Core VersionedStore; default, for single servers)
+  # auto  = (default) follows Vystorm Core: database.shared off = yaml, on = mysql. With Core 0.88+ (player-handoff)
+  #         fatigue and the dream quest chapter travel with the player through Core's hand-off on a server switch
+  #         (one lock per player with fencing, so nothing is lost or doubled).
+  # yaml  = plugins/VystormInsomnia/data/fatigue.yml (Core VersionedStore; for single servers)
   # mysql = the shared Vystorm database. The credentials are NOT here but only in Core's
   #         plugins/vystorm_core/config.yml under database.shared (needs Vystorm Core 0.14.0+).
   #         Each named server imports missing players once and keeps fatigue.yml as backup.
   #         With the default server ID, only an empty table is imported.
   #         If the database is not available in mysql mode, the plugin disables itself instead of
   #         falling back to fatigue.yml, so no server writes stale data next to the database.
-  type: yaml
+  type: auto
   # Table name prefix in the shared database: <prefix>_players, <prefix>_imports (2-16 chars, a-z0-9).
   table-prefix: vinsom
   # Name of this server in the network, stored with the player it currently holds. Set a unique

@@ -55,6 +55,8 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
     private CoreBridge core;
     private InsomniaConfig config;
     private PersistenceService persistence;
+    /** Core's hand-off sections (MySQL storage on a Core with player-handoff); null otherwise. */
+    private at.vystorm.insomnia.core.InsomniaHandoff handoff;
     private ActivityService activity;
     private FatigueService fatigue;
     private SleepService sleep;
@@ -142,6 +144,7 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
             }
             dreams = new DreamService(plugin, api, config, fatigue, activity, sleep);
             if (dreams.enable()) core.mid("Dream Realm enabled with Core-managed durable visits and rewards");
+            startHandoff();
             visibility = new VisibilityLocks(plugin);
             hallucinations = new HallucinationService(plugin, config, core, fatigue, sleep, visibility);
             microsleep = new MicrosleepService(plugin, config, core, fatigue, sleep, activity, visibility);
@@ -405,8 +408,29 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
         core.mid("Configuration reloaded");
     }
 
+    /**
+     * MySQL storage on a Core with {@code player-handoff}: fatigue and the dream quest chapter follow the player through
+     * Core's hand-off (fenced by Core's lock epoch); without it the row claims work as before.
+     */
+    private void startHandoff() {
+        if (persistence.synchronous()) return;
+        try {
+            if (!Vystorm.vystorm_core.CoreApi.has("player-handoff")) return;
+            FatigueService states = fatigue;
+            DreamService dreamService = dreams;
+            handoff = new at.vystorm.insomnia.core.InsomniaHandoff(plugin, core, persistence,
+                    id -> states.state(id).map(at.vystorm.insomnia.storage.PlayerRecord::of).orElse(null),
+                    () -> dreamService == null ? null : dreamService.quests());
+            persistence.handoff(handoff);
+        } catch (RuntimeException | LinkageError failure) {
+            handoff = null;
+            core.high("Core hand-off unavailable, keeping the row claims: " + failure);
+        }
+    }
+
     @Override
     public void onDisable() {
+        if (handoff != null) handoff.saveNow(plugin); // first: Paper disables plugins before it kicks players on a stop
         Threads.use(null);
         if (runtime != null) runtime.close();
         if (stimulants != null) org.bukkit.Bukkit.removeRecipe(new org.bukkit.NamespacedKey(plugin, "coffee"));

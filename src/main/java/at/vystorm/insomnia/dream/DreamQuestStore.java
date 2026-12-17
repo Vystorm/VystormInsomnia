@@ -111,4 +111,22 @@ public final class DreamQuestStore {
         store.save(copy);data=copy;return next;
     }
     public static String rewardId(UUID player){return "dreamquest/v1/"+player;}
+
+    /** Text form for Vystorm Core's hand-off section {@code dreamquest}: {@code 1;stage;path;decision;active}. */
+    public static String encode(Progress p){return "1;"+p.stage()+";"+p.path()+";"+p.decision()+";"+p.active();}
+
+    /** @throws IllegalArgumentException for text that is not {@link #encode} version 1 or an invalid progress */
+    public static Progress decode(String text){
+        String[] v=text==null?new String[0]:text.trim().split(";");
+        if(v.length!=5 || !v[0].equals("1"))throw new IllegalArgumentException("Unknown dream quest progress: "+text);
+        try{return new Progress(Integer.parseInt(v[1]),Path.valueOf(v[2]),Decision.valueOf(v[3]),Boolean.parseBoolean(v[4]));}
+        catch(RuntimeException bad){throw new IllegalArgumentException("Unknown dream quest progress: "+text,bad);}
+    }
+
+    /** Takes the progress another server handed over (Core hand-off); the local file keeps it as a copy. */
+    public void adopt(UUID player,Progress handed){
+        Objects.requireNonNull(handed,"handed");
+        if(progress(player).equals(handed))return;
+        save(player,handed);
+    }
 }

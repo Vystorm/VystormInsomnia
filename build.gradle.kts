@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "at.vystorm"
-version = "0.37.0-26.2"
+version = "0.38.0-26.2"
 val pluginVersion = version.toString()
 
 val coreJar = file(providers.gradleProperty("vystormCoreJar").getOrElse("libs/Vystorm_Core.jar"))
@@ -23,6 +23,8 @@ dependencies {
     testImplementation("io.papermc.paper:paper-api:26.2.build.121-stable")
     // Only for StorageIntegrationTest against a local MariaDB; on the server the driver ships with Purpur.
     testRuntimeOnly("com.mysql:mysql-connector-j:9.2.0")
+    // Core's DataBaseInterface links HikariCP; the MariaDB integration tests mock it (local Gradle cache, no download)
+    testRuntimeOnly("com.zaxxer:HikariCP:5.1.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.0.1")
 }
 

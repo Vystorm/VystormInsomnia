@@ -7,7 +7,6 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -111,24 +110,24 @@ public final class InsomniaConfig {
      */
     public void reload() {
         File file = new File(plugin.getDataFolder(), "config.yml");
-        YamlConfiguration candidate = strictLoad(file);
+        YamlConfiguration candidate = ConfigMigration.strictLoad(file);
         YamlConfiguration defaults = bundledDefaults();
         if (defaults != null) candidate.setDefaults(defaults);
         int fileVersion = candidate.getInt("config_version", 1);
         boolean paceUpgrade = file.isFile() && fileVersion < CONFIG_VERSION;
         List<String> keptOn = new ArrayList<>();
         boolean migrated = migrate(candidate, keptOn);
-        YamlConfiguration newStimulants = strictLoad(new File(plugin.getDataFolder(), "stimulants.yml"));
-        YamlConfiguration newMobs = strictLoad(new File(plugin.getDataFolder(), "mobs.yml"));
+        YamlConfiguration newStimulants = ConfigMigration.strictLoad(new File(plugin.getDataFolder(), "stimulants.yml"));
+        YamlConfiguration newMobs = ConfigMigration.strictLoad(new File(plugin.getDataFolder(), "mobs.yml"));
 
-        List<String> errors = validate(candidate, plugin.getServer() != null);
-        validateFiniteNumbers(newStimulants, "stimulants.yml: ", errors);
-        validateFiniteNumbers(newMobs, "mobs.yml: ", errors);
+        List<String> errors = ConfigValidation.validate(candidate, plugin.getServer() != null);
+        ConfigValidation.validateFiniteNumbers(newStimulants, "stimulants.yml: ", errors);
+        ConfigValidation.validateFiniteNumbers(newMobs, "mobs.yml: ", errors);
         if (!errors.isEmpty()) throw new IllegalArgumentException(String.join("; ", errors));
 
         if (migrated) {
             try {
-                if (paceUpgrade) backupBeforePace(file);
+                if (paceUpgrade) ConfigMigration.backupBeforePace(file);
                 candidate.save(file);
                 DebugMessages.mid("[VystormInsomnia/InsomniaConfig] configuration updated to version " + CONFIG_VERSION + ".");
                 if (paceUpgrade && fileVersion < PACE_VERSION) plugin.getLogger().info(paceUpgradeLine(candidate.getDouble("fatigue.slowdown", DEFAULT_SLOWDOWN)));
@@ -143,25 +142,7 @@ public final class InsomniaConfig {
         mobs = newMobs;
     }
 
-    private static YamlConfiguration strictLoad(File file) {
-        YamlConfiguration yaml = new YamlConfiguration();
-        if (!file.isFile()) return yaml;
-        try {
-            yaml.load(file);
-        } catch (InvalidConfigurationException failure) {
-            // line and column of the YAML error; the file itself is never changed (0.31.1)
-            throw new IllegalArgumentException(file.getName() + " has a YAML error at " + YamlCheck.describe(failure));
-        } catch (IOException failure) {
-            throw new IllegalArgumentException(file.getName() + " cannot be read: " + firstLine(failure.getMessage()));
-        }
-        return yaml;
-    }
 
-    private static String firstLine(String text) {
-        if (text == null) return "unknown error";
-        int newline = text.indexOf('\n');
-        return newline < 0 ? text : text.substring(0, newline);
-    }
 
     private YamlConfiguration bundledDefaults() {
         InputStream stream = plugin.getResource("config.yml");
@@ -170,37 +151,13 @@ public final class InsomniaConfig {
     }
 
     /** Rescales stored rates once; returns true when the configuration was changed. */
-    static boolean migrate(ConfigurationSection config) { return migrate(config, new ArrayList<>()); }
+    static boolean migrate(ConfigurationSection config) { return ConfigMigration.migrate(config); }
 
     /**
      * The one-time updates by {@code config_version}; {@code keptOn} receives the hard effects (version 4) that stay on
      * because the admin had given them an own weight.
      */
-    static boolean migrate(ConfigurationSection config, List<String> keptOn) {
-        boolean changed = false;
-        for (var entry : java.util.Map.<String, Object>of(
-                "debt_reminder.enabled", false, "debt_reminder.threshold", 50.0,
-                "debt_reminder.interval_minutes", 15).entrySet()) {
-            if (!config.contains(entry.getKey(), true)) {
-                config.set(entry.getKey(), entry.getValue());
-                changed = true;
-            }
-        }
-        int version = config.getInt("config_version", 1);
-        if (version >= CONFIG_VERSION) return changed;
-        if (version < 2) {
-            for (String key : List.of("fatigue.base_per_minute", "fatigue.debt_per_minute")) {
-                if (config.isSet(key)) config.set(key, config.getDouble(key) / SLOWDOWN);
-            }
-        }
-        if (!config.contains("fatigue.slowdown", true)) {
-            // once (config_version is the marker): the new pace only where nobody tuned the rates
-            config.set("fatigue.slowdown", ratesAreOldDefaults(config) ? DEFAULT_SLOWDOWN : 1.0);
-        }
-        if (version < 4) calmEffects(config, keptOn);
-        config.set("config_version", CONFIG_VERSION);
-        return true;
-    }
+    static boolean migrate(ConfigurationSection config, List<String> keptOn) { return ConfigMigration.migrate(config, keptOn); }
 
     /**
      * Version 4 (0.33.0, the calm effects): the hard effects of 0.32.0 (blindness, darkness, sight loss, creeper hiss,
@@ -209,69 +166,19 @@ public final class InsomniaConfig {
      * false}) and lasts at most two seconds where it still had the old four. The new effects and Second wind are
      * written as switched on.
      */
-    static void calmEffects(ConfigurationSection config, List<String> keptOn) {
-        for (at.vystorm.insomnia.service.Effect effect : at.vystorm.insomnia.service.Effect.HARD) {
-            String weight = "hallucinations.weights." + effect.id();
-            boolean ownWeight = config.isSet(weight) && config.get(weight) instanceof Number number
-                    && number.intValue() != effect.defaultWeight();
-            String path = "hallucinations.effects." + effect.id();
-            boolean on = !config.isSet(path) || !(config.get(path) instanceof Boolean b) || b;
-            if (ownWeight && on) { keptOn.add(effect.id()); continue; }
-            config.set(path, false);
-        }
-        for (at.vystorm.insomnia.service.Effect effect : at.vystorm.insomnia.service.Effect.values()) {
-            if (effect.legacy()) continue;
-            if (!config.isSet("hallucinations.effects." + effect.id())) config.set("hallucinations.effects." + effect.id(), true);
-            if (!config.isSet("hallucinations.weights." + effect.id())) config.set("hallucinations.weights." + effect.id(), effect.defaultWeight());
-        }
-        if (!config.isSet("hallucinations.chance_tired")) config.set("hallucinations.chance_tired", 0.03);
-        if (!config.isSet("microsleep.unannounced")) config.set("microsleep.unannounced", false);
-        if (!config.isSet("microsleep.duration_max_seconds") || (config.get("microsleep.duration_max_seconds") instanceof Number n && n.intValue() == 4)) {
-            config.set("microsleep.duration_max_seconds", 2);
-            if (config.isSet("microsleep.duration_min_seconds") && config.getInt("microsleep.duration_min_seconds") > 2)
-                config.set("microsleep.duration_min_seconds", 2);
-        }
-        if (!config.isSet("rewards.second_wind.enabled")) config.set("rewards.second_wind.enabled", true);
-    }
+    static void calmEffects(ConfigurationSection config, List<String> keptOn) { ConfigMigration.calmEffects(config, keptOn); }
 
-    static String effectsUpgradeLine(List<String> keptOn) {
-        String line = "Hallucinations: the hard effects of 0.32.0 (blindness, darkness, sight loss, creeper hiss, zombie steps)"
-                + " are now off and the microsleep warns first. Switch them back on under hallucinations.effects and with"
-                + " microsleep.unannounced: true.";
-        if (!keptOn.isEmpty()) line += " Kept on because you gave them an own weight: " + String.join(", ", keptOn) + ".";
-        return line + " The previous config.yml is in " + PACE_BACKUP + ".";
-    }
+    static String effectsUpgradeLine(List<String> keptOn) { return ConfigMigration.effectsUpgradeLine(keptOn); }
 
     /** True when base and debt rate are unset or still hold the 0.32.0 defaults (0.125 and 0.0875). */
-    static boolean ratesAreOldDefaults(ConfigurationSection config) {
-        return holdsOrUnset(config, "fatigue.base_per_minute", OLD_BASE_PER_MINUTE)
-                && holdsOrUnset(config, "fatigue.debt_per_minute", OLD_DEBT_PER_MINUTE);
-    }
+    static boolean ratesAreOldDefaults(ConfigurationSection config) { return ConfigMigration.ratesAreOldDefaults(config); }
 
-    private static boolean holdsOrUnset(ConfigurationSection config, String key, double old) {
-        if (!config.contains(key, true)) return true;
-        return config.get(key) instanceof Number number && Math.abs(number.doubleValue() - old) < 1e-9;
-    }
 
-    static String paceUpgradeLine(double slowdown) {
-        return slowdown == DEFAULT_SLOWDOWN
-                ? "Fatigue pace: fatigue.slowdown is now " + DEFAULT_SLOWDOWN + ", players get tired 2.5 times slower than"
-                        + " before. Set it to 1.0 for the old pace. The previous config.yml is in " + PACE_BACKUP + "."
-                : "Fatigue pace: your own fatigue rates stay as they are (fatigue.slowdown: " + slowdown + "). Set it to "
-                        + DEFAULT_SLOWDOWN + " for the new default pace. The previous config.yml is in " + PACE_BACKUP + ".";
-    }
+    static String paceUpgradeLine(double slowdown) { return ConfigMigration.paceUpgradeLine(slowdown); }
 
-    private static void backupBeforePace(File file) throws IOException {
-        java.nio.file.Path backup = file.toPath().resolveSibling(PACE_BACKUP);
-        if (!java.nio.file.Files.exists(backup))
-            java.nio.file.Files.copy(file.toPath(), backup, java.nio.file.StandardCopyOption.COPY_ATTRIBUTES);
-    }
 
     /** Fatigue or debt per minute after {@code fatigue.slowdown}: {@code raw / slowdown}, slowdown kept in its range. */
-    public static double paced(double raw, double slowdown) {
-        double factor = Double.isFinite(slowdown) ? Math.max(MIN_SLOWDOWN, Math.min(MAX_SLOWDOWN, slowdown)) : 1.0;
-        return raw / factor;
-    }
+    public static double paced(double raw, double slowdown) { return ConfigMigration.paced(raw, slowdown); }
 
     private void ensureResource(String name) {
         File target = new File(plugin.getDataFolder(), name);
@@ -279,174 +186,15 @@ public final class InsomniaConfig {
     }
 
     /** Every problem in the main configuration; empty when it is usable. */
-    static List<String> validate(ConfigurationSection config) { return validate(config, false); }
+    static List<String> validate(ConfigurationSection config) { return ConfigValidation.validate(config); }
 
-    private static List<String> validate(ConfigurationSection config, boolean itemRegistryAvailable) {
-        List<String> errors = new ArrayList<>();
-        validateFiniteNumbers(config, "", errors);
-        for (String ending : List.of("guardian", "wanderer", "liberator", "sovereign")) {
-            String key = "dream.quests.rewards." + ending;
-            if (!config.contains(key)) continue;
-            List<String> rewards = config.getStringList(key);
-            if (rewards.isEmpty() || rewards.size() > 36) errors.add(key + " must contain 1..36 rewards");
-            for (String spec : rewards) {
-                String[] parts = spec.split(":", -1);
-                try {
-                    var material = org.bukkit.Material.valueOf(parts[0].trim().toUpperCase(java.util.Locale.ROOT));
-                    int count = parts.length == 1 ? 1 : Integer.parseInt(parts[1].trim());
-                    if (parts.length > 2 || count < 1 || count > 99 || material == org.bukkit.Material.AIR
-                            || (itemRegistryAvailable && (!material.isItem() || count > material.getMaxStackSize())))
-                        errors.add(key + ": invalid reward " + spec);
-                } catch (IllegalArgumentException ex) { errors.add(key + ": invalid reward " + spec); }
-            }
-        }
-        for (String key : List.of("debt_reminder.threshold", "debt_reminder.interval_minutes")) {
-            double value = config.getDouble(key, key.endsWith("threshold") ? 50.0 : 15.0);
-            double max = key.endsWith("threshold") ? 100.0 : 1440.0;
-            if ((config.contains(key) && !isNumber(config, key)) || !Double.isFinite(value) || value < 1 || value > max)
-                errors.add(key + " must be a finite number between 1 and " + max);
-        }
-        if (config.contains("debt_reminder.enabled") && !config.isBoolean("debt_reminder.enabled"))
-            errors.add("debt_reminder.enabled must be a boolean");
-        List<Double> stages = stageThresholds(config);
-        if (stages.size() != 4 || stages.get(0) < 0 || stages.get(3) > 100
-                || !(stages.get(0) < stages.get(1) && stages.get(1) < stages.get(2) && stages.get(2) < stages.get(3))) {
-            errors.add("fatigue.stages must contain four ascending values between 0 and 100");
-        }
-        atLeast(errors, config, "fatigue.update_interval_ticks", 20);
-        atLeast(errors, config, "fatigue.base_per_minute", 0);
-        atLeast(errors, config, "fatigue.debt_per_minute", 0);
-        if (config.isSet("fatigue.slowdown") && (!isNumber(config, "fatigue.slowdown")
-                || config.getDouble("fatigue.slowdown") < MIN_SLOWDOWN || config.getDouble("fatigue.slowdown") > MAX_SLOWDOWN))
-            errors.add("fatigue.slowdown must be a number between " + format(MIN_SLOWDOWN) + " and " + format(MAX_SLOWDOWN));
-        if (config.isSet("fatigue.pause-afk.threshold_seconds")
-                && (!isNumber(config, "fatigue.pause-afk.threshold_seconds") || config.getDouble("fatigue.pause-afk.threshold_seconds") < 60)) {
-            errors.add("fatigue.pause-afk.threshold_seconds must be a number >= 60");
-        }
-        atLeast(errors, config, "insomnia_mobs.shards_per_window", 0);
-        positive(errors, config, "insomnia_mobs.shard_window_seconds");
-        atLeast(errors, config, "insomnia_mobs.shard_diminishing_after", 0);
-        atLeast(errors, config, "sleep.fatigue_recovery_per_second", 0);
-        atLeast(errors, config, "sleep.debt_recovery_per_second", 0);
-        for (String key : List.of("fatigue.dirty_flush_seconds", "activity.mining_window_seconds",
-                "activity.combat_window_seconds", "activity.boss_window_seconds", "sleep.falling_asleep_seconds",
-                "sleep.light_sleep_seconds", "sleep.deep_sleep_seconds", "sleep.quality_recheck_seconds",
-                "hallucinations.check_interval_seconds", "hallucinations.sight_loss_seconds",
-                "microsleep.check_interval_seconds", "microsleep.duration_min_seconds",
-                "insomnia_mobs.check_interval_seconds", "insomnia_mobs.lifetime_seconds",
-                "insomnia_mobs.min_spawn_distance", "rested.duration_minutes")) {
-            positive(errors, config, key);
-        }
-        atLeast(errors, config, "microsleep.cooldown_seconds", 0);
-        if (config.getInt("microsleep.duration_max_seconds") < config.getInt("microsleep.duration_min_seconds")) {
-            errors.add("microsleep.duration_max_seconds must be >= duration_min_seconds");
-        }
-        if (config.getInt("insomnia_mobs.max_spawn_distance") < config.getInt("insomnia_mobs.min_spawn_distance")) {
-            errors.add("insomnia_mobs.max_spawn_distance must be >= min_spawn_distance");
-        }
-        for (String key : List.of("hallucinations.chance_tired", "hallucinations.chance_exhausted", "hallucinations.chance_overmuedet",
-                "hallucinations.chance_sleep_deprivation", "microsleep.chance_per_check",
-                "insomnia_mobs.base_spawn_chance", "rested.hunger_reduction")) {
-            probability(errors, config, key);
-        }
-        errors.addAll(at.vystorm.insomnia.storage.StorageSettings.validate(config));
-        for (String key : List.of("microsleep.min_fatigue", "insomnia_mobs.min_fatigue")) {
-            double value = config.getDouble(key);
-            if (value < 0 || value > 100) errors.add(key + " must be between 0 and 100");
-        }
-        atLeast(errors, config, "insomnia_mobs.max_per_player", 0);
-        atLeast(errors, config, "insomnia_mobs.max_global", 0);
-        atLeast(errors, config, "rested.xp_multiplier", 0);
-        atLeast(errors, config, "rested.regeneration_per_5_seconds", 0);
-        int restRadius = config.getInt("rest.campfire.radius", 3);
-        if (restRadius < 1 || restRadius > 8) errors.add("rest.campfire.radius must be 1..8");
-        atLeast(errors, config, "rest.campfire.settle_seconds", 0);
-        atLeast(errors, config, "rest.campfire.fatigue_per_second", 0);
-        double restFloor = config.getDouble("rest.campfire.min_fatigue", 30.0);
-        if (restFloor < 0 || restFloor > 100) errors.add("rest.campfire.min_fatigue must be between 0 and 100");
-        if (config.getDouble("dream.entry.minimum_fatigue", 40) < 0 || config.getDouble("dream.entry.minimum_fatigue", 40) > 100)
-            errors.add("dream.entry.minimum_fatigue must be between 0 and 100");
-        positive(errors, config, "dream.duration.minimum_minutes");
-        positive(errors, config, "dream.duration.maximum_minutes");
-        if (config.getInt("dream.duration.maximum_minutes", 20) < config.getInt("dream.duration.minimum_minutes", 5))
-            errors.add("dream.duration.maximum_minutes must be >= minimum_minutes");
-        positive(errors, config, "dream.entry.cooldown_seconds");
-        int density = config.getInt("dream.world.decoration_density", 100);
-        if (density < 0 || density > 100) errors.add("dream.world.decoration_density must be 0..100");
-        for (String key : List.of("sky_island_density", "natural_accent_density", "natural_object_density")) {
-            int value = config.getInt("dream.world." + key, key.equals("sky_island_density") ? 100 : 65);
-            if (value < 0 || value > 100) errors.add("dream.world." + key + " must be 0..100");
-        }
-        int delay = config.getInt("dream.towers.transition_millis", 750);
-        if (delay < 0 || delay > 3000) errors.add("dream.towers.transition_millis must be 0..3000");
-        int cooldown = config.getInt("dream.towers.cooldown_seconds", 3);
-        if (cooldown < 1 || cooldown > 60) errors.add("dream.towers.cooldown_seconds must be 1..60");
-        if (config.isSet("dream.deadline.warning_seconds")
-                && config.getIntegerList("dream.deadline.warning_seconds").stream().anyMatch(v -> v <= 0))
-            errors.add("dream.deadline.warning_seconds entries must be > 0");
-        if (config.isSet("dream.nightmare.wave_mobs")
-                && config.getIntegerList("dream.nightmare.wave_mobs").stream().anyMatch(v -> v < 1 || v > 32))
-            errors.add("dream.nightmare.wave_mobs entries must be between 1 and 32");
-        if (config.getIntegerList("dream.nightmare.wave_mobs").size() > 5)
-            errors.add("dream.nightmare.wave_mobs must contain at most five waves");
-        if (config.getDouble("dream.duration.maximum_fatigue", 80.0) <= config.getDouble("dream.entry.minimum_fatigue", 40.0))
-            errors.add("dream.duration.maximum_fatigue must be greater than dream.entry.minimum_fatigue");
-        for (String preset : at.vystorm.insomnia.sleep.SleepPreferences.PRESETS) {
-            String key = "sleep.dialog.presets." + preset;
-            if (!config.isSet(key)) continue;
-            String value = config.getString(key, "");
-            if (value != null && !value.isBlank() && at.vystorm.insomnia.sleep.WakeTimes.parseClock(value) < 0)
-                errors.add(key + " must be a clock time hh:mm (00:00-23:59) or '' to hide it");
-        }
-        for (String key : List.of("sleep.acceleration.min_speed", "sleep.acceleration.max_speed")) {
-            if (config.isSet(key) && (!isNumber(config, key) || config.getDouble(key) < 1.0 || config.getDouble(key) > 100.0))
-                errors.add(key + " must be a number between 1 and 100");
-        }
-        if (config.getDouble("sleep.acceleration.max_speed", 10.0) < config.getDouble("sleep.acceleration.min_speed", 2.0))
-            errors.add("sleep.acceleration.max_speed must be >= min_speed");
-        if (config.isSet("sleep.acceleration.curve") && (!isNumber(config, "sleep.acceleration.curve")
-                || config.getDouble("sleep.acceleration.curve") < 0.1 || config.getDouble("sleep.acceleration.curve") > 5.0))
-            errors.add("sleep.acceleration.curve must be a number between 0.1 and 5");
-        return errors;
-    }
 
-    private static void validateFiniteNumbers(ConfigurationSection config, String prefix, List<String> errors) {
-        config.getValues(true).forEach((key, value) -> validateFiniteValue(prefix + key, value, errors));
-    }
 
-    private static void validateFiniteValue(String key, Object value, List<String> errors) {
-        if (value instanceof Number number && !Double.isFinite(number.doubleValue())) {
-            errors.add(key + " = " + number);
-        } else if (value instanceof List<?> values) {
-            for (int i = 0; i < values.size(); i++) validateFiniteValue(key + "[" + i + "]", values.get(i), errors);
-        } else if (value instanceof java.util.Map<?, ?> values) {
-            values.forEach((name, entry) -> validateFiniteValue(key + "." + name, entry, errors));
-        }
-    }
 
-    private static void atLeast(List<String> errors, ConfigurationSection config, String key, double min) {
-        if (!config.isSet(key)) return;
-        if (!isNumber(config, key) || config.getDouble(key) < min) errors.add(key + " must be a number >= " + format(min));
-    }
 
-    private static void positive(List<String> errors, ConfigurationSection config, String key) {
-        if (!config.isSet(key)) return;
-        if (!isNumber(config, key) || config.getDouble(key) <= 0) errors.add(key + " must be a number > 0");
-    }
 
-    private static void probability(List<String> errors, ConfigurationSection config, String key) {
-        if (!config.isSet(key)) return;
-        double value = config.getDouble(key);
-        if (!isNumber(config, key) || value < 0 || value > 1) errors.add(key + " must be between 0 and 1");
-    }
 
-    private static boolean isNumber(ConfigurationSection config, String key) {
-        return config.get(key) instanceof Number;
-    }
 
-    private static String format(double value) {
-        return value == Math.rint(value) ? Long.toString((long) value) : Double.toString(value);
-    }
 
     public boolean fatigueEnabled() { return main.getBoolean("fatigue.enabled", true); }
     public boolean debtReminderEnabled() { return main.getBoolean("debt_reminder.enabled", false); }
@@ -468,7 +216,7 @@ public final class InsomniaConfig {
 
     public List<Double> stageThresholds() { return stageThresholds(main); }
 
-    private static List<Double> stageThresholds(ConfigurationSection config) {
+    static List<Double> stageThresholds(ConfigurationSection config) {
         List<?> raw = config.getList("fatigue.stages", List.of(20.0, 40.0, 60.0, 80.0));
         List<Double> out = new ArrayList<>();
         for (Object value : raw) if (value instanceof Number number) out.add(number.doubleValue());

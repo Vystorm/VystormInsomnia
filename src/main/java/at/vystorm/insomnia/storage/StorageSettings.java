@@ -18,18 +18,41 @@ public record StorageSettings(Type type, String tablePrefix, String serverId, in
 
     public boolean mysql() { return type == Type.MYSQL; }
 
-    public static StorageSettings from(ConfigurationSection config) {
-        String type = config.getString("storage.type", "yaml").trim().toLowerCase(Locale.ROOT);
-        return new StorageSettings(type.equals("mysql") ? Type.MYSQL : Type.YAML,
+    public static StorageSettings from(ConfigurationSection config) { return from(config, sharedStatus()); }
+
+    /**
+     * {@code auto} (default) follows Vystorm Core: {@code database.shared} off = YAML (as before), on = MySQL (never a
+     * fallback to the file); {@code yaml}/{@code mysql} (also {@code mariadb}) force one of them.
+     */
+    public static StorageSettings from(ConfigurationSection config, String sharedStatus) {
+        return new StorageSettings(java.util.Objects.requireNonNullElse(resolve(config.getString("storage.type", "auto"), sharedStatus), Type.YAML),
                 config.getString("storage.table-prefix", DEFAULT_PREFIX).trim(),
                 config.getString("storage.server-id", DEFAULT_SERVER_ID).trim(),
                 config.getInt("storage.claim-wait-seconds", 10));
     }
 
+    /** {@code storage.type} plus Core's shared database status ({@code SharedDatabase.Status} name) to a type; null = unknown. */
+    public static Type resolve(String configured, String sharedStatus) {
+        String type = configured == null ? "auto" : configured.trim().toLowerCase(Locale.ROOT);
+        return switch (type) {
+            case "", "auto" -> "DISABLED".equals(sharedStatus) ? Type.YAML : Type.MYSQL;
+            case "yaml", "yml", "file", "local" -> Type.YAML;
+            case "mysql", "mariadb", "shared", "network" -> Type.MYSQL;
+            default -> null;
+        };
+    }
+
+    /** Core's shared database status; DISABLED without a Core that has it. */
+    static String sharedStatus() {
+        try {
+            if (!Vystorm.vystorm_core.CoreApi.has(Vystorm.vystorm_core.CoreApi.Capability.SHARED_DATABASE)) return "DISABLED";
+            return Vystorm.vystorm_core.database.SharedDatabase.status().name();
+        } catch (RuntimeException | LinkageError noCore) { return "DISABLED"; }
+    }
+
     public static List<String> validate(ConfigurationSection config) {
         List<String> errors = new ArrayList<>();
-        String type = config.getString("storage.type", "yaml").trim().toLowerCase(Locale.ROOT);
-        if (!type.equals("yaml") && !type.equals("mysql")) errors.add("storage.type must be yaml or mysql");
+        if (resolve(config.getString("storage.type", "auto"), "DISABLED") == null) errors.add("storage.type must be auto, yaml or mysql");
         if (!PREFIX.matcher(config.getString("storage.table-prefix", DEFAULT_PREFIX).trim()).matches()) {
             errors.add("storage.table-prefix must be 2-16 characters [a-z][a-z0-9]*");
         }

@@ -24,7 +24,7 @@ Gespeichert werden nur spielerbezogene Werte: Müdigkeit, Schlafschuld, Stimulan
 
 ```yaml
 storage:
-  type: yaml            # yaml (Standard) | mysql
+  type: auto            # auto (Standard: folgt Cores database.shared) | yaml | mysql; mit Core 0.88+ wandern Müdigkeit und Traumquest über Cores Spieler-Übergabe
   table-prefix: vinsom  # Tabellen <präfix>_players und <präfix>_imports
   server-id: default    # Name dieses Servers im Netzwerk, je Server eindeutig setzen
   claim-wait-seconds: 10

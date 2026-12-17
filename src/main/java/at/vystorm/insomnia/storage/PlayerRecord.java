@@ -18,6 +18,23 @@ public record PlayerRecord(UUID uuid, double fatigue, double sleepDebt, double s
                 state.restedUntilEpochMillis());
     }
 
+    /** Text form for Vystorm Core's hand-off section {@code fatigue} (version 1, values separated by {@code ;}). */
+    public String encode() {
+        return "1;" + fatigue + ";" + sleepDebt + ";" + stimulantSuppression + ";" + stimulantCrashPending + ";" + stimulantUses
+                + ";" + stimulantUntil + ";" + awakeSince + ";" + lastSleep + ";" + lastMicrosleep + ";" + restedUntil;
+    }
+
+    /** @throws IllegalArgumentException for text that is not {@link #encode} version 1 */
+    public static PlayerRecord decode(UUID uuid, String text) {
+        String[] v = text == null ? new String[0] : text.trim().split(";");
+        if (v.length != 11 || !v[0].equals("1")) throw new IllegalArgumentException("Unknown fatigue record: " + text);
+        try {
+            return new PlayerRecord(uuid, Double.parseDouble(v[1]), Double.parseDouble(v[2]), Double.parseDouble(v[3]),
+                    Double.parseDouble(v[4]), Integer.parseInt(v[5]), Long.parseLong(v[6]), Long.parseLong(v[7]),
+                    Long.parseLong(v[8]), Long.parseLong(v[9]), Long.parseLong(v[10]));
+        } catch (NumberFormatException bad) { throw new IllegalArgumentException("Unknown fatigue record: " + text, bad); }
+    }
+
     /** A clean state for {@code uuid}; used when nothing is stored yet. */
     public static PlayerFatigueState fresh(UUID uuid, long now) {
         PlayerFatigueState state = new PlayerFatigueState(uuid, now);

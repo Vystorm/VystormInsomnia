@@ -1,3 +1,10 @@
+## 0.38.0-26.2 — 2026-12-17
+
+- New default `storage.type: auto`: it follows Vystorm Core (shared database on = mysql, off = files). Existing configs that name `yaml` keep it.
+- With Core 0.88.0 or newer, fatigue, sleep debt and dream-quest progress move to the next server through Core's player hand-off, with Core's one lock per player. The players table stays as a copy. Sleep counts for rankings and pending dream rewards stay on the server where they happened.
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Apart from the points above, commands, permissions, configs and saved data stay the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 0.37.0-26.2 — 2026-12-16
 
 - AFK players no longer hold up the night: an awake player without any input for the AFK time (`fatigue.pause-afk.threshold_seconds`, 5 minutes by default) is not counted when time runs faster for sleepers. Works without an AFK plugin; switch: `sleep.acceleration.ignore_afk`. NPCs (Citizens and others) and vanished players are never counted.
