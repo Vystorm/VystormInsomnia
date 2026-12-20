@@ -125,10 +125,10 @@ menu:
   chat_button: Усталость
 dialog:
   title: Усталость
-  state: '<gray>Государство: </gray>{stage}'
+  state: "<gray>Состояние: </gray>{stage}"
   fatigue: 'Усталость: {bar} {value} %'
   debt: 'Долг за сон: {bar} {value} %'
-  rested: 'Отдых бонус: {rested}'
+  rested: "Бонус отдыха: {rested}"
   stimulant: <yellow>Стимулятор активен еще в течение {minutes} мин – последует переутомление.</yellow>
   sleeping: <aqua>Ты спишь.</aqua>
   refresh: Свежий
@@ -440,9 +440,12 @@ hud:
   fatigue: Усталость {value} % · {stage}
   debt: Долг сна {value} %
 panel:
+  tab-hub: "Меню"
+  tab-dreams: "Сны"
+  tab-visions: "Видения"
   loading: Ваши данные об усталости все еще загружаются.
-  state: государство
-  rested: Отдых бонус
+  state: "Состояние"
+  rested: "Отдых"
   fatigue: Усталость {value} %
   debt: Долг сна {value} %
   stimulant: Стимулятор активен еще в течение {minutes} мин – последует переутомление.
@@ -461,10 +464,10 @@ web:
     loading: Загрузка...
     offline: Ты не в игре. Ваши ценности появляются, как только вы находитесь в Интернете.
     not-loaded: Ваши данные об усталости все еще загружаются.
-    stage: государство
+    stage: Состояние
     fatigue: Усталость
     debt: Спящий долг
-    rested: Отдых бонус
+    rested: Бонус отдыха
     rested-none: нет
     rested-minutes: '{minutes} мин осталось'
     stimulant: Стимулятор активен еще в течение {minutes} мин – последует переутомление.

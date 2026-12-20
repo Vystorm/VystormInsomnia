@@ -83,17 +83,17 @@ class FatiguePanelHistoryTest {
         assertNull(PanelTesting.find(doc, "history-list-empty"));
         String text = doc.toString();
         assertTrue(text.contains("line one") && text.contains("line two") && text.contains("No hallucinations recorded this session."), text);
-        assertTrue(text.contains("History") && text.contains("Hallucinations"), text);
+        assertTrue(text.contains("History") && text.contains("Visions"), text);
     }
 
     @Test
     void givenSevenLanguages_whenTabsRendered_thenTranslatedAndShort() throws Exception {
         Lang lang = lang();
         for (String code : LANGUAGES) {
-            for (String key : List.of("panel.tab-status", "panel.tab-history", "panel.tab-triggers")) {
+            for (String key : List.of("panel.tab-status", "panel.tab-history", "panel.tab-visions", "panel.tab-dreams", "panel.tab-hub", "panel.rested")) {
                 String label = lang.plain(code, key);
                 assertFalse(label.equals(key) || label.isBlank(), code + " " + key);
-                assertTrue(label.length() <= 14, code + " " + key + " " + label);
+                assertTrue(label.length() <= 10, code + " " + key + " " + label);
             }
             String line = lang.plain(code, "panel.history-entry", "minutes", 3, "fatigue", "1.0", "debt", "2.0", "event", "E");
             assertTrue(line.contains("3") && line.contains("1.0") && line.contains("2.0") && line.contains("E"), code + " " + line);

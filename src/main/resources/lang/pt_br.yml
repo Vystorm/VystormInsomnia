@@ -440,9 +440,12 @@ hud:
   fatigue: Fadiga {value} % · {stage}
   debt: Dívida de sono {value} %
 panel:
+  tab-hub: "Início"
+  tab-dreams: "Sonhos"
+  tab-visions: "Visões"
   loading: Seus dados de fadiga ainda estão carregando.
   state: Estado
-  rested: Bônus descansado
+  rested: "Descanso"
   fatigue: Fadiga {value} %
   debt: Dívida de sono {value} %
   stimulant: Estimulante ativo por mais {minutes} min - um acidente de fadiga segue.

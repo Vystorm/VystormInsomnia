@@ -99,9 +99,12 @@ public final class FatiguePanel {
         }
         var tabs = tabs(ctx, status, historyLines(texts, player, recent, false, now), historyLines(texts, player, recent, true, now));
         if (menu != null && menu.dreams() != null && menu.dreams().available(player))
-            tabs.tab("dream", ctx.text("qol.realm"), menu.dreams().panel(ctx));
-        tabs.tab("home", ctx.text("qol.home"), Ui.button("home").label(ctx.text("qol.home"))
-                .onClick(a -> { api.gui().openDirectory(player, 0); return Result.ok(); }));
+            tabs.tab("dream", ctx.text("panel.tab-dreams"), menu.dreams().panel(ctx));
+        // 0.39.0: the hub tab opens Core's menu at once instead of a page with a single button
+        tabs.lazyTab("home", ctx.text("panel.tab-hub")).onTab((a, tab) -> {
+            if ("home".equals(tab)) a.closeAndThen(p -> api.gui().openDirectory(p, 0));
+            return Result.ok();
+        });
         page.size(Panel.Size.LARGE).children(tabs);
         List<Ui.Button> buttons = new ArrayList<>(List.of(footer(ctx,
                 player.hasPermission(InsomniaMenu.ADMIN) ? InsomniaMenu.settingsKey(plugin) : null)));
@@ -126,7 +129,7 @@ public final class FatiguePanel {
     static Ui.Tabs tabs(PanelContext ctx, Ui.Element<?> status, List<String> history, List<String> triggers) {
         return Ui.tabs("views").tab("status", ctx.text("panel.tab-status"), status)
                 .tab("history", ctx.text("panel.tab-history"), list(ctx, "history-list", history, "history.empty"))
-                .tab("triggers", ctx.text("panel.tab-triggers"), list(ctx, "triggers-list", triggers, "history.no_triggers"));
+                .tab("triggers", ctx.text("panel.tab-visions"), list(ctx, "triggers-list", triggers, "history.no_triggers"));
     }
 
     private static Ui.Box list(PanelContext ctx, String id, List<String> lines, String emptyKey) {

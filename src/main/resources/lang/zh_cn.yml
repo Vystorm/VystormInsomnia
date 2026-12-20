@@ -447,9 +447,12 @@ hud:
   fatigue: '疲劳 {value} % · {stage}'
   debt: '睡眠负债 {value} %'
 panel:
+  tab-hub: "主菜单"
+  tab-dreams: "梦境"
+  tab-visions: "幻觉"
   loading: '你的疲劳数据仍在加载。'
   state: '状态'
-  rested: '精力充沛加成'
+  rested: "精力加成"
   fatigue: '疲劳 {value} %'
   debt: '睡眠负债 {value} %'
   stimulant: '兴奋剂还会持续 {minutes} 分钟——之后会出现疲劳反扑。'

@@ -447,9 +447,12 @@ hud:
   fatigue: 'Fatigue {value} % · {stage}'
   debt: 'Sleep debt {value} %'
 panel:
+  tab-hub: "Hub"
+  tab-dreams: "Dreams"
+  tab-visions: "Visions"
   loading: 'Your fatigue data is still loading.'
   state: 'State'
-  rested: 'Rested bonus'
+  rested: "Rested"
   fatigue: 'Fatigue {value} %'
   debt: 'Sleep debt {value} %'
   stimulant: 'Stimulant active for another {minutes} min – a fatigue crash follows.'

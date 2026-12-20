@@ -87,7 +87,7 @@ class QualityOfLifeMenuTest {
             enabled.set(tools);
             var view = Vystorm.vystorm_core.panel.PanelTesting.render(panel.render(ctx));
             assertTrue(view.toString().contains("Spectator pause"));
-            assertNotNull(Vystorm.vystorm_core.panel.PanelTesting.find(view, "home"));
+            assertTrue(Vystorm.vystorm_core.panel.PanelTesting.find(view, "views").toString().contains("\"id\":\"home\""), view.toString()); // 0.39.0: Hub is a tab that opens Core's menu
             assertEquals(tools, Vystorm.vystorm_core.panel.PanelTesting.find(view, "overview") != null);
             menu.open(viewer);
             assertTrue(dialog.body().stream().anyMatch(b -> PlainTextComponentSerializer.plainText()

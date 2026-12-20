@@ -442,9 +442,12 @@ hud:
   fatigue: '{value} % · {stage}'
   debt: Indebitamento del sonno {value} %
 panel:
+  tab-hub: "Menu"
+  tab-dreams: "Sogni"
+  tab-visions: "Visioni"
   loading: I tuoi dati di affaticamento stanno ancora caricando.
   state: Stato
-  rested: Bonus a riposo
+  rested: "Riposo"
   fatigue: Stanchezza {value} %
   debt: Indebitamento del sonno {value} %
   stimulant: Stimulant attivo per un altro {minutes} min – un crash di fatica segue.

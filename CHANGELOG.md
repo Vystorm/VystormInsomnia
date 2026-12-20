@@ -1,3 +1,10 @@
+## 0.39.0-26.2 — 2026-12-20
+
+- `/insomnia` menu: shorter tab names that fit (Status, History, Visions, Dreams, Hub). The Hub tab now opens the Vystorm main menu at once instead of showing a page with a single button.
+- The Status tab says "Rested" instead of "Rested bonus", so the line is no longer cut.
+- Dream Realm tab: its buttons have icons and a little space between them.
+- Russian: "State" was translated as "country"; it now reads "Состояние" in the menu, the dialog and the web page.
+
 ## 0.38.0-26.2 — 2026-12-17
 
 - New default `storage.type: auto`: it follows Vystorm Core (shared database on = mysql, off = files). Existing configs that name `yaml` keep it.

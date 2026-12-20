@@ -448,9 +448,12 @@ hud:
   fatigue: 'Müdigkeit {value} % · {stage}'
   debt: 'Schlafschuld {value} %'
 panel:
+  tab-hub: "Zentrale"
+  tab-dreams: "Träume"
+  tab-visions: "Trugbilder"
   loading: 'Deine Müdigkeitsdaten werden noch geladen.'
   state: 'Zustand'
-  rested: 'Ausgeruht-Bonus'
+  rested: "Ausgeruht"
   fatigue: 'Müdigkeit {value} %'
   debt: 'Schlafschuld {value} %'
   stimulant: 'Stimulanz wirkt noch {minutes} min – danach folgt ein Müdigkeits-Crash.'

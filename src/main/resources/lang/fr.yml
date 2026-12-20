@@ -443,9 +443,12 @@ hud:
   fatigue: Fatigue {value} % · {stage}
   debt: Dette de sommeil {value} %
 panel:
+  tab-hub: "Accueil"
+  tab-dreams: "Rêves"
+  tab-visions: "Visions"
   loading: Vos données de fatigue sont toujours chargées.
   state: État
-  rested: Prime reposée
+  rested: "Repos"
   fatigue: Fatigue {value} %
   debt: Dette de sommeil {value} %
   stimulant: Stimulant actif pendant {minutes} min – un accident de fatigue suit.

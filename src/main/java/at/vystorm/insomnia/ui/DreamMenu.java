@@ -51,10 +51,22 @@ public final class DreamMenu {
 
     Ui.Box panel(PanelContext ctx) {
         Player p = ctx.player();
-        Ui.Box box = Ui.col();
+        // 0.39.0: icon buttons with a gap, like the other Vystorm menus
+        Ui.Box box = Ui.col().gap(6);
         for (Action action : actions(p)) box.child(Ui.button(action.key()).label(ctx.text("qol." + action.key()))
+                .icon(Ui.item(icon(action.key())))
                 .onClick(a -> { action.run().accept(p); return Result.ok(); }));
         return box;
+    }
+
+    static org.bukkit.Material icon(String action) {
+        return switch (action) {
+            case "quest" -> org.bukkit.Material.WRITABLE_BOOK;
+            case "pouch" -> org.bukkit.Material.CHEST;
+            case "weekly" -> org.bukkit.Material.CLOCK;
+            case "companions" -> org.bukkit.Material.PLAYER_HEAD;
+            default -> org.bukkit.Material.PAPER;
+        };
     }
 
     void open(Player p) {
