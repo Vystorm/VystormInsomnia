@@ -1,3 +1,7 @@
+## 0.39.1-26.2 — 2026-12-22
+
+- config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. The file lists the common settings first and groups the technical ones under ADVANCED headings. No setting, default or behaviour changed, and an existing config.yml is kept as it is.
+
 ## 0.39.0-26.2 — 2026-12-20
 
 - `/insomnia` menu: shorter tab names that fit (Status, History, Visions, Dreams, Hub). The Hub tab now opens the Vystorm main menu at once instead of showing a page with a single button.

@@ -1,3 +1,21 @@
+# Vystorm Insomnia
+# Fatigue, sleep and the Dream Realm. Players get tired while they play, see and hear hallucinations, may nod off for a
+# moment and attract insomnia mobs when badly tired; sleeping (in a bed, at a campfire, in the Dream Realm) recovers them.
+#
+# The settings most owners change:
+#   1. fatigue.slowdown          how fast players get tired (the whole pace in one number)
+#   2. sleep.acceleration.*      how time runs faster while players sleep (multiplayer night skip)
+#   3. hallucinations.enabled    switch the scary effects on or off
+#   4. insomnia_mobs.enabled     switch the mobs that appear to very tired players on or off
+#   5. disabled_worlds           worlds where the plugin does nothing
+#   6. dream.enabled             the Dream Realm and its quests
+#
+# Apply changes with /insomnia admin reload (or edit the same values in game with /vadmin config VystormInsomnia). Values
+# marked "needs a restart" are only read at server start. Every feature has an on/off switch (all on by default);
+# switched-off commands disappear from tab completion and help and answer "This feature is switched off on this server."
+# Other files: stimulants.yml (coffee and similar items) and mobs.yml (insomnia mob tiers and drops).
+
+# Do not change: used to migrate this file in later versions.
 config_version: 4
 
 # Worlds where Insomnia does nothing at all: no fatigue, no hallucinations, no insomnia mobs, no sleep stages or
@@ -12,12 +30,15 @@ debt_reminder:
   threshold: 50.0
   interval_minutes: 15
 
-# Dream visits use Core's durable snapshot and RewardPouch; disabling this leaves ordinary sleep unchanged.
+# The Dream Realm: a separate world players can visit while sleeping, with a quest campaign, nightmare waves and loot.
+# A visit saves the player's real state first and restores it afterwards. false = the Dream Realm is off and ordinary
+# sleep is unchanged.
 dream:
   enabled: true
   quests:
     enabled: true
-    # One campaign per player. Ending rewards use a permanent Core RewardPouch receipt.
+    # One campaign per player; the ending reached decides the reward. Rewards are items written as material:amount
+    # (for example emerald:3); each ending is paid out only once.
     rewards:
       guardian: [emerald:3, golden_carrot:4]
       wanderer: [amethyst_shard:8, ender_pearl:2]
@@ -30,15 +51,23 @@ dream:
     # Companions per dreamer (1-8).
     max: 3
   entry:
+    # Fatigue (0-100) a player needs before entering the dream realm.
     minimum_fatigue: 40
+    # Worlds a player may enter the dream from. Empty list = every world.
     allowed_worlds: []
+    # Region kinds (from Vystorm Core regions) where entering is refused.
     blocked_region_kinds: [arena, combat, prison]
+    # Seconds a player must wait between two visits (at least 1).
     cooldown_seconds: 300
   duration:
+    # A visit lasts longer the more tired the player is: this many minutes at minimum_fatigue above ...
     minimum_minutes: 5
+    # ... and this many at maximum_fatigue (at least minimum_minutes).
     maximum_minutes: 20
+    # Fatigue (0-100) at which the longest visit is reached; must be higher than entry.minimum_fatigue.
     maximum_fatigue: 80
   deadline:
+    # Seconds before the end of a visit when the player gets a warning. Whole numbers above 0; empty list = no warnings.
     warning_seconds: [60, 30]
   world:
     id: insomnia:dreamweite
@@ -56,7 +85,7 @@ dream:
     dungeons_enabled: true
     # Static invisible ambient light for vegetation; no runtime lighting task.
     ambient_light: true
-    # Landscape layers of the dream world (0.31.0). false = the layer is not built, whatever its density says.
+    # Landscape layers of the dream world. false = the layer is not built, whatever its density says.
     # Like the densities, a change applies at the next restart and rebuilds only the dream world.
     sky_islands:
       enabled: true
@@ -88,77 +117,87 @@ dream:
     modifiers: 2
     reward: [diamond:1, experience_bottle:16]
 
-# Where player fatigue is stored. Changes need a server restart.
-storage:
-  # auto  = (default) follows Vystorm Core: database.shared off = yaml, on = mysql. With Core 0.88+ (player-handoff)
-  #         fatigue and the dream quest chapter travel with the player through Core's hand-off on a server switch
-  #         (one lock per player with fencing, so nothing is lost or doubled).
-  # yaml  = plugins/VystormInsomnia/data/fatigue.yml (Core VersionedStore; for single servers)
-  # mysql = the shared Vystorm database. The credentials are NOT here but only in Core's
-  #         plugins/vystorm_core/config.yml under database.shared (needs Vystorm Core 0.14.0+).
-  #         Each named server imports missing players once and keeps fatigue.yml as backup.
-  #         With the default server ID, only an empty table is imported.
-  #         If the database is not available in mysql mode, the plugin disables itself instead of
-  #         falling back to fatigue.yml, so no server writes stale data next to the database.
-  type: auto
-  # Table name prefix in the shared database: <prefix>_players, <prefix>_imports (2-16 chars, a-z0-9).
-  table-prefix: vinsom
-  # Name of this server in the network, stored with the player it currently holds. Set a unique
-  # name per server so claims left by a crash are freed on the next start.
-  server-id: default
-  # When a player switches servers, wait this long for the previous server to save them, then take over.
-  claim-wait-seconds: 10
-
 fatigue:
   # false = fatigue and sleep debt stop rising (sleeping still reduces them).
   enabled: true
+  # How often fatigue is recalculated, in ticks (20 ticks = 1 second). At least 20; 100 = every 5 seconds.
   update_interval_ticks: 100
   # How many times slower players get tired than the two rates below say (0.5-10.0). The whole pace in one value:
-  # 1.0 = the pace up to 0.32.0 (Exhausted after about 5 h 20 min of normal play), 2.5 = default (about 13 h 20 min),
+  # 1.0 = the original, faster pace (Exhausted after about 5 h 20 min of normal play), 2.5 = default (about 13 h 20 min),
   # 3.0 = three times as long. Fatigue and sleep debt both follow it; sleep, naps and campfires recover as before.
   slowdown: 2.5
   # Rates per minute of normal play before the slowdown. 0.125 / 2.5 = 0.05 points a minute: each stage (20 points)
   # takes about 6 h 40 min of normal play.
+  # Fatigue points gained per minute of normal play before the slowdown (0 or more; the scale is 0-100). 0 = never tired.
   base_per_minute: 0.125
+  # Sleep debt gained per minute of normal play before the slowdown (0 or more). Sleep debt is the slow-growing
+  # shadow of fatigue that only a real bed repays. 0 = no sleep debt builds up.
   debt_per_minute: 0.0875
-  # Fatigue pauses in these modes. Local AFK below measures input inactivity only and never sets an AFK flag.
+  # Fatigue pauses in these game modes (true = pauses, false = players keep getting tired there). Local AFK below measures input inactivity only and never sets an AFK flag.
+  # Creative mode.
   exclude_creative: true
+  # Spectator mode.
   exclude_spectator: true
   pause-afk:
     # Local input inactivity only; this does not set or claim an external AFK status.
     enabled: true
     threshold_seconds: 300 # minimum 60
+  # Fatigue points (0-100) where the stages start: Tired, Exhausted, Overtired, Sleep deprivation. Exactly four
+  # values, each higher than the one before. Many other settings (hallucinations, microsleep, mobs) key off these stages.
   stages: [20.0, 40.0, 60.0, 80.0]
+  # How often changed fatigue data is written to storage, in seconds (at least 1). Data is also saved on logout and
+  # shutdown; a lower value only protects against crashes.
   dirty_flush_seconds: 300
 
 activity:
-  # Activity factors: sprinting, swimming, mining, combat and bosses make players tired faster (0.31.0 switch).
+  # Activity factors: sprinting, swimming, mining, combat and bosses make players tired faster.
   # false = every activity counts as normal play, whatever the factors below say.
   enabled: true
+  # Tiredness multiplier per activity (1.0 = normal pace, 2.0 = twice as fast). If several apply at once, the
+  # highest one counts. Below 1.0 would make an activity tire less than standing still.
+  # Normal play (walking, standing).
   normal: 1.0
+  # Sprinting.
   sprint: 1.2
+  # Mining blocks (counts for mining_window_seconds after each broken block).
   mining: 1.1
+  # Swimming.
   swimming: 1.2
+  # Fighting (counts for combat_window_seconds after the last hit dealt or taken).
   combat: 1.5
+  # Fighting one of the boss types below.
   boss: 2.0
+  # How long after the last broken block a player still counts as mining, in seconds (at least 1).
   mining_window_seconds: 8
+  # How long after the last fight action a player still counts as in combat, in seconds (at least 1). Rested
+  # health regeneration also pauses while in combat.
   combat_window_seconds: 20
+  # How long after the last hit on a boss the boss factor still applies, in seconds (at least 1).
   boss_window_seconds: 30
+  # Entity types that count as bosses (Bukkit entity type names, upper case). Empty list = no bosses.
   boss_types: [WITHER, ENDER_DRAGON, WARDEN, ELDER_GUARDIAN]
 
 sleep:
-  # Master switch of the plugin's sleep (0.31.0). false = beds work as in vanilla: no sleep stages, no recovery of
+  # Master switch of the plugin's sleep. false = beds work as in vanilla: no sleep stages, no recovery of
   # fatigue or sleep debt from sleep, no sleep dialog, no time acceleration, no naps and no new rested bonus.
   # Fatigue then only drops at a campfire, so switch fatigue off as well if players should not get tired at all.
   # The Dream Realm keeps working through /dream. Stored fatigue is kept.
   enabled: true
+  # Naps in a bed during the day. false = beds do nothing in daylight (as in vanilla).
   daytime:
     enabled: true
+  # A sleeper passes through three stages, each with its own length in seconds (at least 1). Falling asleep: no
+  # recovery yet.
   falling_asleep_seconds: 10
+  # Light sleep: the length of the second stage.
   light_sleep_seconds: 20
+  # Deep sleep: the length of the third stage (the sleeper stays here until getting up or fully rested).
   deep_sleep_seconds: 30
+  # Fatigue points a sleeper recovers per second of deep sleep, before the sleep quality below (0 or more).
   fatigue_recovery_per_second: 1.0
+  # Sleep debt points a sleeper recovers per second (0 or more).
   debt_recovery_per_second: 0.5
+  # How often the sleep quality is measured again while sleeping, in seconds (at least 1).
   quality_recheck_seconds: 10
   # Stops the vanilla night skip completely (also without time acceleration below).
   cancel_vanilla_night_skip: false
@@ -206,46 +245,66 @@ sleep:
     # Show "x/y sleeping – time runs 6x faster" in the action bar of everyone in the world.
     action_bar: true
   quality:
-    # Sleep quality from roof, light, monsters, weather, towns and blood moon (0.31.0 switch).
+    # Sleep quality from roof, light, monsters, weather, towns and blood moon.
     # false = every sleep has the base quality below.
     enabled: true
+    # Quality of a sleep before the multipliers below. 1.0 = normal; recovery is multiplied by the final quality.
     base: 1.0
+    # The multipliers are applied one after the other (1.0 = no effect, below 1.0 = worse sleep).
+    # A block roof above the bed.
     roof_multiplier: 1.10
+    # No roof above the bed.
     exposed_multiplier: 0.85
+    # Light level at the bed of 7 or less.
     low_light_multiplier: 1.05
+    # Light level at the bed of 12 or more.
     bright_light_multiplier: 0.90
+    # A monster within 8 blocks.
     monster_nearby_multiplier: 0.70
+    # Storm and no roof.
     storm_exposed_multiplier: 0.75
+    # Bed inside a CityClaim town (needs integrations.cityclaim).
     city_multiplier: 1.15
+    # Bed inside a rented CityClaim plot (needs integrations.cityclaim).
     rental_multiplier: 1.20
+    # The final quality is limited to this range, whatever the multipliers give (0.25 = a quarter of normal recovery).
     min: 0.25
+    # Upper limit (2.0 = twice the normal recovery).
     max: 2.0
     # Cozy bedroom: each furnishing type within cozy_radius of the bed (carpet/wool, potted plant,
     # bookshelf, lantern/candle, painting/item frame, chest/barrel) adds this much quality.
     cozy_per_furnishing: 0.04
+    # Search radius around the bed for furnishings, in blocks (rounded to a whole number).
     cozy_radius: 4
-    # Cozy bedrooms (0.31.0 switch). false = furnishings add nothing and the coziness line is not shown.
+    # Cozy bedrooms. false = furnishings add nothing and the coziness line is not shown.
     # cozy_per_furnishing: 0 keeps its meaning.
     cozy:
       enabled: true
 
+# Coffee and other stimulant items (their recipes and strength are in stimulants.yml). false = the items do nothing and
+# the coffee recipe is removed.
 stimulants:
   enabled: true
 
-# Hallucinations (0.33.0): only the tired player sees or hears them. Calm rules for all of them: at most one per
+# Hallucinations: only the tired player sees or hears them. Calm rules for all of them: at most one per
 # window (Tired 10 min, Exhausted 4 min, Overtired 2 min, Sleep deprivation 1 min), never the same twice in a row,
 # none in the first 2 minutes after joining or waking, none in combat and none while the player placed or broke a
 # block, used a container or typed in the last 5 seconds. The first effect of every stage is a soft one.
 # Players can switch the visual ones off for themselves in /vsettings (calm visuals).
 hallucinations:
   enabled: true
+  # How often each tired player is rolled for a hallucination, in seconds (at least 1).
   check_interval_seconds: 10
-  # Chance per check and stage; the calm rules above decide on top.
+  # Chance per check and stage, 0.0-1.0 (0.03 = 3 %); the calm rules above decide on top. The stage names are the four
+  # fatigue.stages; "overmuedet" is the Overtired stage (the key keeps its old spelling).
   chance_tired: 0.03
   chance_exhausted: 0.05
   chance_overmuedet: 0.18
   chance_sleep_deprivation: 0.35
+  # How long the sight-loss effect lasts, in seconds (at least 1).
   sight_loss_seconds: 4
+  # How often each effect is picked relative to the others (whole numbers, 0 = never, 20 is twice as likely as 10).
+  # Only effects switched on below take part.
   weights:
     yawn: 24
     heavy_eyelids: 20
@@ -277,9 +336,11 @@ hallucinations:
     # Overtired 60+: "Your eyes are heavy..." and a one-second blink if the player stays idle. At 80+ the
     # microsleep below uses the same warning first.
     nodding_off: true
+    # Overtired: a door seems to open or close somewhere nearby.
     door: true
+    # Overtired: a shadow slips past at the edge of view.
     shadow: true
-    # The hard effects of 0.32.0, off since 0.33.0 (they stay for one more version):
+    # The hard effects (they stay available but are off by default):
     footsteps: false
     creeper: false
     darkness: false
@@ -292,31 +353,51 @@ microsleep:
   # Nodding off at min_fatigue and above: a warning first ("move or you will nod off"); moving within 5 s shakes it
   # off, staying idle ends in a short blink-out. Never while busy or in combat.
   enabled: true
-  # true = the microsleep of 0.32.0 without a warning.
+  # true = the microsleep comes without a warning first.
   unannounced: false
+  # Fatigue (0-100) from which a player can nod off.
   min_fatigue: 80.0
+  # How often each player is rolled, in seconds (at least 1).
   check_interval_seconds: 10
+  # Chance per roll, 0.0-1.0 (0.08 = 8 %).
   chance_per_check: 0.08
+  # Length of the blink-out in seconds: a random time between the two values (at least 1; the maximum must not be
+  # lower than the minimum).
   duration_min_seconds: 1
+  # Upper end of that range, in seconds.
   duration_max_seconds: 2
+  # Pause after a microsleep before the next one can happen, in seconds (0 = none).
   cooldown_seconds: 120
 
+# Insomnia mobs: nightmare creatures that only the very tired player sees and fights. Which creatures appear, their
+# strength and their drops are set per tier in mobs.yml.
 insomnia_mobs:
   enabled: true
+  # Fatigue (0-100) from which mobs can appear. The tiers in mobs.yml have their own minimum on top.
   min_fatigue: 70.0
+  # How often each tired player is rolled, in seconds (at least 1).
   check_interval_seconds: 15
+  # Chance per roll, 0.0-1.0 (0.08 = 8 %). A BloodMoon multiplies it.
   base_spawn_chance: 0.08
+  # Mobs alive at the same time per player (0 = none can spawn).
   max_per_player: 3
+  # Mobs alive at the same time on the whole server (0 = none can spawn).
   max_global: 20
+  # Spawn distance from the player in blocks (the code uses at least 2 as the minimum). The maximum must not be lower
+  # than the minimum.
   min_spawn_distance: 8
   max_spawn_distance: 18
+  # A mob disappears after this many seconds (at least 1), or sooner if its owner logs out or goes to sleep.
   lifetime_seconds: 120
   # Owner-only ECHO_SHARD drops are capped per rolling window; later rewards are reduced.
+  # (0 or more, 0 = no echo shards at all.)
   shards_per_window: 3
+  # Length of that window in seconds (1-86400).
   shard_window_seconds: 900
+  # After this many shard drops within one window, further drops are reduced (0 = reduced from the first one).
   shard_diminishing_after: 1
 
-# Sounds of the hallucinations (0.33.0): Minecraft's own sounds, no resource pack needed. Any sound key works, also one
+# Sounds of the hallucinations: Minecraft's own sounds, no resource pack needed. Any sound key works, also one
 # of your own pack; '' = silent. Nothing here sounds like real danger. Volume 0-2, pitch 0.5-2.
 # Other quiet choices: yawn 'minecraft:entity.horse.breathe' or 'minecraft:entity.sniffer.sniffing';
 # second_wind 'minecraft:entity.warden.heartbeat' (reads like a Warden nearby) or 'minecraft:block.amethyst_block.resonate'.
@@ -354,18 +435,23 @@ sounds:
     volume: 0.4
     pitch: 1.0
 
-# Staying awake pays a little (0.33.0), sleeping well pays more (the rested bonus below).
+# Staying awake pays a little, sleeping well pays more (the rested bonus below).
 rewards:
   second_wind:
     # The first time a player reaches Overtired (60) in an awake cycle: a heartbeat and 3 minutes of Speed and Haste,
     # then fatigue +5. Once per awake cycle (a new cycle starts after sleeping below Tired).
     enabled: true
 
+# The rested bonus after sleeping well in a bed. Switch off: no bonus is granted.
 rested:
   enabled: true
+  # How long the bonus lasts, in minutes (at least 1).
   duration_minutes: 45
+  # Experience gained is multiplied by this (1.05 = 5 % more; 0 or more).
   xp_multiplier: 1.05
+  # Health points (1 = half a heart) healed every 5 seconds outside combat (0 = none).
   regeneration_per_5_seconds: 0.5
+  # Share of hunger loss that is prevented, 0.0-1.0 (0.15 = 15 % less).
   hunger_reduction: 0.15
 
 # Resting by a lit campfire or soul campfire: stand still next to it and fatigue slowly drops, but never
@@ -380,46 +466,67 @@ rest:
     fatigue_per_second: 0.2
     min_fatigue: 30.0
 
-# Fatigue entry in Core's player menu (sneak + right-click another player, Core 0.43.0+).
+# Fatigue entry in Core's player menu (sneak + right-click another player).
 # Admins (insomnia.admin) get the values and quick actions there and in /insomnia admin overview.
 player_menu:
   enabled: true
   # Everyone else sees how tired the other player looks (stage only, no numbers).
   show_stage_to_players: true
 
+# Optional plugins. Switches apply on reload; restart after installing one of them.
 integrations:
-  # Better sleep in CityClaim towns and rentals; worse sleep and more insomnia mobs during a BloodMoon. Switches apply on reload; restart after installing a dependency.
+  # Better sleep in CityClaim towns and rentals (the city and rental multipliers in sleep.quality).
   cityclaim: true
+  # Worse sleep and more insomnia mobs during a BloodMoon.
   bloodmoon: true
 
-# Fatigue menu and panel (Core main menu, Character), /insomnia, /insomnia status, history and triggers (0.31.0).
+# Fatigue menu and panel (Core main menu, Character), /insomnia, /insomnia status, history and triggers.
 # false = these answer "This feature is switched off on this server." and the menu entry is gone. Admin tools stay.
 menu:
   enabled: true
 
-# Admin tools: /insomnia admin get, setfatigue, setdebt, sleep, effect, spawnmob and overview (0.31.0).
+# Admin tools: /insomnia admin get, setfatigue, setdebt, sleep, effect, spawnmob and overview.
 # false = they answer that the feature is off. /insomnia admin reload always works.
 admin_tools:
   enabled: true
 
-# Fatigue bars and stage toasts for players with the Vystorm client mod (0.31.0). false = nothing is sent and
+# Fatigue bars and stage toasts for players with the Vystorm client mod. false = nothing is sent and
 # bars already shown are removed; the chat messages stay.
 client_hud:
   enabled: true
 
-# Fatigue page in Vystorm Core's web UI (0.31.0). Read at startup: a change needs a server restart.
+# Fatigue page in Vystorm Core's web UI. Read at startup: a change needs a server restart.
 web_page:
   enabled: true
 
-# Insomnia tutorial in the Vystorm Core main menu (0.31.0). A change needs a server restart.
+# Insomnia tutorial in the Vystorm Core main menu. A change needs a server restart.
 tutorial:
   enabled: true
 
-# Rankings for Vystorm Boards and placeholders (0.32.0): sleep:nights (bed sleeps until fully rested) and
-# sleep:dreams (Dream Realm visits), counted from 0.32.0 on in data/sleep-counts.json. Needs Vystorm Core 0.67.0 or
-# newer for the rankings themselves. false: no rankings and no counting; the counts already kept stay.
+# Rankings for Vystorm Boards and placeholders: sleep:nights (bed sleeps until fully rested) and
+# sleep:dreams (Dream Realm visits), counted in data/sleep-counts.json. Needs a recent Vystorm Core for the
+# rankings themselves. false: no rankings and no counting; the counts already kept stay.
 rankings:
   enabled: true
 
-# Switched-off commands disappear from tab completion and help at once and answer "This feature is switched off on
-# this server."
+# ---------- ADVANCED: storage ----------
+# Where player fatigue is stored. Changes need a server restart.
+storage:
+  # auto  = (default) follows Vystorm Core: database.shared off = yaml, on = mysql. Fatigue and the dream quest
+  #         chapter travel with the player through Core's player hand-off on a server switch
+  #         (one lock per player with fencing, so nothing is lost or doubled).
+  # yaml  = plugins/VystormInsomnia/data/fatigue.yml (for single servers)
+  # mysql = the shared Vystorm database. The credentials are NOT here but only in Core's
+  #         plugins/vystorm_core/config.yml under database.shared (needs a recent Vystorm Core).
+  #         Each named server imports missing players once and keeps fatigue.yml as backup.
+  #         With the default server ID, only an empty table is imported.
+  #         If the database is not available in mysql mode, the plugin disables itself instead of
+  #         falling back to fatigue.yml, so no server writes stale data next to the database.
+  type: auto
+  # Table name prefix in the shared database: <prefix>_players, <prefix>_imports (2-16 chars, a-z0-9).
+  table-prefix: vinsom
+  # Name of this server in the network, stored with the player it currently holds. Set a unique
+  # name per server so claims left by a crash are freed on the next start.
+  server-id: default
+  # When a player switches servers, wait this long for the previous server to save them, then take over.
+  claim-wait-seconds: 10
