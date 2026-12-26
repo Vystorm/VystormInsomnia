@@ -29,7 +29,7 @@ final class DreamWeekly {
     private void loadWeeklyBoard() {
         long week = WeeklyNightmare.week(System.currentTimeMillis());
         // a weekly file with a YAML error is copied aside first: saveWeekly() writes it again
-        org.bukkit.configuration.file.YamlConfiguration yaml = at.vystorm.insomnia.config.YamlCheck.loadData(weeklyFile().toPath(), s.plugin.getLogger());
+        org.bukkit.configuration.file.YamlConfiguration yaml = s.api.data().yaml().loadData(weeklyFile(), s.plugin.getLogger());
         Map<String, String> rows = new HashMap<>();
         var section = yaml.getConfigurationSection("times");
         if (section != null && yaml.getLong("week", Long.MIN_VALUE) == week) for (String id : section.getKeys(false)) rows.put(id, section.getString(id, ""));

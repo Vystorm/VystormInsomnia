@@ -15,8 +15,9 @@ import java.util.List;
  */
 public final class DreamCommand implements CommandExecutor, TabCompleter {
     private final DreamService dreams;
+    private final at.vystorm.insomnia.ui.Messages messages;
 
-    public DreamCommand(DreamService dreams) { this.dreams = dreams; }
+    public DreamCommand(DreamService dreams, at.vystorm.insomnia.ui.Messages messages) { this.dreams = dreams; this.messages = messages; }
     List<String> questActions(Player player) { return dreams.questActions(player); }
     List<String> companionNames(Player player, boolean joining) { return dreams.companionNames(player, joining); }
     public void quest(Player player, String action) { dreams.quest(player, action); }
@@ -28,7 +29,7 @@ public final class DreamCommand implements CommandExecutor, TabCompleter {
     public void weekly(Player player) { dreams.weekly(player); }
 
     @Override public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player player)) { sender.sendMessage("Only players can use this command."); return true; }
+        if (!(sender instanceof Player player)) { sender.sendMessage(messages.chat(sender, "player_only")); return true; }
         return run(player, command.getName());
     }
 

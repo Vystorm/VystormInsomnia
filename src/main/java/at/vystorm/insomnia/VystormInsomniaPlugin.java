@@ -4,7 +4,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Bukkit entry point. {@link FullMode#onEnable()} refuses a Core older than {@link #MIN_CORE_VERSION} and disables the plugin. */
 public final class VystormInsomniaPlugin extends JavaPlugin {
-    static final String MIN_CORE_VERSION = "0.88.0";
+    static final String MIN_CORE_VERSION = "0.91.0";
     private Mode mode;
 
     interface Mode {

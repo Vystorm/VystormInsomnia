@@ -23,7 +23,7 @@ import static org.mockito.Mockito.*;
 
 /** The History and Hallucinations tabs of the fatigue panel (0.33.0). */
 class FatiguePanelHistoryTest {
-    private static final String[] LANGUAGES = {"en", "de", "fr", "it", "pt_br", "ru", "zh_cn"};
+    private static final String[] LANGUAGES = {"en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn"};
     private static final long NOW = 10 * 60_000L;
     private static final List<PlayerInsightHistory.Entry> RECENT = List.of(
             new PlayerInsightHistory.Entry(0, 20, 5, "sample"),

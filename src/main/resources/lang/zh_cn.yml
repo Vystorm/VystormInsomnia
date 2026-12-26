@@ -151,7 +151,10 @@ debt_reminder:
 setting:
   disabled_worlds:
     label: '不启用 Insomnia 的世界'
-    desc: 'Insomnia 在这些世界中不起作用；床与原版相同'
+    desc: 'Insomnia 在这些世界中不起作用；床与原版相同；* 匹配任意文字'
+  enabled_worlds:
+    label: '仅这些世界'
+    desc: '列表不为空时，Insomnia 只在这些世界中运行；* 匹配任意文字'
   debt_reminder:
     enabled:
       label: '睡眠债提醒'

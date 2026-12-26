@@ -145,7 +145,10 @@ debt_reminder:
 setting:
   disabled_worlds:
     label: 'Mundos sem Insônia'
-    desc: 'A Insônia não faz nada nesses mundos; as camas funcionam como no vanilla'
+    desc: 'A Insônia não faz nada nesses mundos; as camas funcionam como no vanilla; * substitui qualquer texto'
+  enabled_worlds:
+    label: 'Somente estes mundos'
+    desc: 'Se a lista não estiver vazia, a Insônia funciona só nestes mundos; * substitui qualquer texto'
   debt_reminder:
     enabled:
       label: A dívida do sono lembra

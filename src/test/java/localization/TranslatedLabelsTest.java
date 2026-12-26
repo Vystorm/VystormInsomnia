@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 
 /** Labels players see on items, buttons and menu titles must not stay English in the other languages. */
 class TranslatedLabelsTest {
-    private static final List<String> LANGUAGES = List.of("de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("de", "fr", "it", "pt_br", "es", "ru", "zh_cn");
     private static final List<String> LABELS = List.of("dream.exit_tool", "sleep_choice.chat_settings",
             "sleep_choice.nap_title");
     // "Fatigue" is also French, so the fatigue labels are checked in the Italian test below.

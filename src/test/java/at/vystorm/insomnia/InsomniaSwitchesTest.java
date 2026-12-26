@@ -49,7 +49,7 @@ class InsomniaSwitchesTest {
             "hallucinations.effects.yawn", "hallucinations.effects.footsteps", "hallucinations.effects.creeper",
             "hallucinations.effects.door", "hallucinations.effects.darkness", "hallucinations.effects.blindness",
             "hallucinations.effects.shadow", "hallucinations.effects.sight_loss");
-    static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
 
     @TempDir Path folder;
     private JavaPlugin plugin;
@@ -76,7 +76,7 @@ class InsomniaSwitchesTest {
         YamlConfiguration file = yaml("config.yml");
         for (int i = 0; i < pathValue.length; i += 2) file.set((String) pathValue[i], pathValue[i + 1]);
         file.save(folder.resolve("config.yml").toFile());
-        return new InsomniaConfig(plugin);
+        return new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
     }
 
     private static List<String> switches() {
@@ -162,7 +162,7 @@ class InsomniaSwitchesTest {
         for (String top : List.of("menu", "admin_tools", "client_hud", "web_page", "tutorial")) old.set(top, null);
         old.save(folder.resolve("config.yml").toFile());
         assertFalse(Files.readString(folder.resolve("config.yml")).contains("admin_tools"));
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(config.sleepEnabled() && config.sleepQualityEnabled() && config.cozyEnabled() && config.activityEnabled());
         assertTrue(config.menuEnabled() && config.adminToolsEnabled() && config.clientHudEnabled() && config.webPageEnabled() && config.tutorialEnabled());
         assertEquals(0.04, config.cozyPerFurnishing());

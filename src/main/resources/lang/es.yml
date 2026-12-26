@@ -1,0 +1,911 @@
+# VystormInsomnia – textos en español (localización de Vystorm Core). Funcionan los códigos de color clásicos (&7) y
+# MiniMessage. Los mensajes de chat llevan "prefix" delante. Marcadores entre {llaves}.
+prefix: '&8[&5Insomnio&8] '
+
+status: '&7Fatiga: &f{fatigue}% &8| &7Deuda de sueño: &f{debt}% &8| &7Fase: &f{stage} &8| &7Descansado: &f{rested}'
+stage_tired: '&eEmpiezas a sentirte cansado. Una cama, una siesta o descansar junto a una hoguera te ayudarán.'
+stage_exhausted: '&6Tu concentración baja a ojos vista. El café te da tiempo; solo una cama ayuda de verdad.'
+stage_overmuedet: '&cEstás extenuado y tus sentidos te engañan. Una siesta o una hoguera te alivian; duerme pronto.'
+stage_sleep_deprivation: '&4Privación de sueño grave: te dormirás de pie. Sigue moviéndote y busca una cama ya.'
+sleep_start: '&7Intentas dormirte...'
+dream:
+  name_cloud_ruins: 'Ruinas de las Nubes'
+  name_crystal_vault: 'Cripta de Cristal'
+  name_nightmare_keep: 'Torreón de la Pesadilla'
+  dungeon_direction: '&b{name} &7– entrada en &f{x}, {y}, {z}&7. Senderos de tierra llevan allí desde la llegada. Usa &f/dream &7para volver a ver estos lugares.'
+  hint_cloud_ruins: '&aRuinas de las Nubes: explora en orden las marcas del suelo desde la entrada. Al final, interactúa con la piedra dorada de recompensa.'
+  hint_crystal_vault: '&bCripta de Cristal: haz clic derecho en las cuatro losas de cristal en orden, desde la entrada hasta la última cámara. Una losa equivocada reinicia la secuencia.'
+  hint_nightmare_keep: "&5Entra en la arena. Las muertes de tu grupo cuentan para tus oleadas y las recompensas de tu bolsa."
+  tower_departing: '&dLa torre está dando la vuelta a tu sueño. Quédate quieto un momento.'
+  tower_arrived: '&bHas llegado al lado espejo {side}. Tu tiempo de sueño sigue corriendo.'
+  tower_failed: '&eEl traslado ha fallado. Te quedas en este lado.'
+  tower_unavailable: '&eLa torre no está lista. Termina el combate y espera un momento.'
+  napping: '&7Ahora puedes dormir de día. Salir de la cama o /wake te despierta; /dream entra en el reino de los sueños.'
+  choice: '&7Descansa aquí o elige /dream para entrar en el reino de los sueños. Usa /wake para volver.'
+  exit_tool: '&5Hilo del Sueño · /wake'
+  mob_name: '&5Guardián del Sueño'
+  disabled: '&cEl Reino de los Sueños no está disponible ahora.'
+  survival_only: '&cLos viajes oníricos solo están disponibles en modo Supervivencia.'
+  in_combat: '&cEspera a salir del combate antes de entrar en un sueño.'
+  recovery_pending: '&cTu visita anterior a un mundo gestionado aún se está recuperando.'
+  not_tired: '&7Aún no estás lo bastante cansado para soñar ({fatigue}%).'
+  world_denied: '&cNo puedes empezar un viaje onírico desde este mundo.'
+  clear_cursor: '&cPrimero quita el objeto de tu cursor.'
+  clear_crafting: '&cPrimero saca los objetos de la cuadrícula de fabricación abierta.'
+  bed_required: '&7Ponte cerca de una cama segura y prueba &f/dream &7de nuevo.'
+  storage_unavailable: '&cNo se pudieron leer tus recompensas oníricas de forma segura. No se ha iniciado ningún viaje.'
+  pouch_recovery: '&eUna entrega de recompensas anterior necesita recuperarse. Usa &f/dreamloot &eprimero.'
+  entry_failed: '&cNo se pudo iniciar el viaje onírico de forma segura.'
+  entry_refused: '&cCore ha rechazado el viaje onírico ({reason}).'
+  entered: '&bEntras en el Reino de los Sueños. Tienes unos {minutes} minutos; usa &f/wake &bpara volver a salvo.'
+  not_visiting: '&7Ahora mismo no estás en el Reino de los Sueños.'
+  waking: '&bTe despiertas y vuelves a salvo...'
+  time_warning: '&eTe quedan {seconds} segundos de sueño.'
+  time_bar: '&fTiempo de sueño: {time}'
+  time_left: '&7Tiempo de sueño restante: unos {minutes} min.'
+  cloud_waypoint: '&aPunto de ruta {step}/{total} explorado.'
+  cloud_ready: '&aLas Ruinas de las Nubes están exploradas. Busca la marca dorada de recompensa.'
+  cloud_need_waypoints: '&7Primero explora en orden los puntos marcados.'
+  reward_marker: '&7Interactúa con la marca dorada de recompensa.'
+  crystal_progress: '&bSecuencia de cristal {step}/{total}.'
+  crystal_reset: '&cLos cristales enmudecen. La secuencia vuelve a empezar.'
+  nightmare_wave: '&5¡Oleada de pesadilla {wave}/{total}!'
+  reward_unconfigured: '&cNo hay ninguna recompensa válida configurada para este lugar onírico.'
+  dungeon_complete: '&aLugar onírico completado: {dungeon}.'
+  loot_pouched: '&dEl botín de {dungeon} se ha guardado de forma permanente en tu Bolsa de Sueños.'
+  loot_delivered: '&aSe ha entregado una recompensa onírica a tu inventario de forma segura.'
+  loot_empty: '&7Tu Bolsa de Sueños está vacía.'
+  loot_full: '&eTu inventario está lleno; la recompensa se queda en la Bolsa de Sueños.'
+  loot_busy: '&cNo puedes reclamar recompensas durante una visita o una recuperación.'
+  loot_recovery: '&cLa entrega de recompensas necesita recuperarse. Inténtalo de nuevo tras reconectar.'
+sleep_preview: '&7Calidad de sueño actual: &f{quality}x&7. Un descanso completo da {rested_minutes} min de descanso y {xp_multiplier}x de XP.'
+fatigue:
+  paused_creative: '&eEl aumento de fatiga está en pausa en modo Creativo.'
+  paused_spectator: '&eEl aumento de fatiga está en pausa en modo Espectador.'
+  paused_local_afk: '&eEl aumento de fatiga se pausa tras {seconds}s sin acciones del jugador.'
+history:
+  page: '&7Página {page}/{pages}'
+  invalid_page: '&cElige una página entre 1 y {pages}.'
+  title: '&7Historial reciente de fatiga y deuda de sueño:'
+  triggers_title: '&7Alucinaciones recientes y su causa observada:'
+  entry: '&8{at} &7Fatiga {fatigue}% / deuda {debt}% — {event}'
+  sample: 'muestra'
+  sleep_started: 'empezó a dormir'
+  sleep_completed: 'sueño completado'
+  rest_started: 'descansando junto a una hoguera'
+  stimulant: 'estimulante usado: {detail}'
+  hallucination: 'Alucinación: {effect}; fase {stage}, fatiga {fatigue}%, deuda de sueño {debt}%'
+  empty: '&7Sin historial reciente.'
+  no_triggers: '&7No se han registrado alucinaciones en esta sesión.'
+  memory_only: "&8Los eventos recientes se guardan entre sesiones."
+sleep_deep: '&bHas caído en un sueño profundo.'
+sleep_rested: "&aEstás totalmente descansado."
+sleep_summary: '&7Has dormido {seconds} s: fatiga &f{fatigue_before}% → {fatigue_after}%&7, deuda de sueño &f{debt_before}% → {debt_after}%&7. Duerme hasta estar totalmente descansado para el efecto completo.'
+status_stimulant: '&eCafeína: quedan {minutes} min {seconds} s; {uses} dosis desde el último descanso completo. Fatiga tras el bajón según los valores actuales: &f{fatigue}%&e (la actividad y el sueño pueden cambiarlo).'
+stimulant: '&eLa cafeína frena tu fatiga durante un rato.'
+stimulant_weak: '&6Por tu tolerancia, el efecto es mucho más débil.'
+stimulant_crash: '&cEl efecto se pasa: llega el bajón de fatiga.'
+microsleep: '&4Se te cierran los ojos un momento...'
+no_permission: '&cNo tienes permiso para hacer eso.'
+player_only: '&cEste comando solo está disponible para jugadores.'
+data_loading: '&7Tus datos de fatiga aún se están cargando; inténtalo de nuevo en un momento.'
+player_not_found: '&cJugador no encontrado o no conectado.'
+invalid_number: '&cNúmero no válido.'
+reloaded: '&aConfiguración recargada.'
+config_invalid: '&cConfiguración no válida, se mantienen los valores anteriores: {errors}. Los valores numéricos deben ser finitos (ni NaN ni infinito).'
+
+admin:
+  set_fatigue: '&7Fatiga de {player} = {value}'
+  set_debt: '&7Deuda de sueño de {player} = {value}'
+  rested: '&a{player} está ahora totalmente descansado.'
+  effect_unknown: '&cEfecto desconocido: {effects}'
+  effect_done: '&aEfecto activado.'
+  effect_refused: '&cEste efecto no se puede mostrar aquí ahora (necesita un hueco libre cerca o a la vista).'
+  mob_spawned: '&aCriatura de Insomnio generada.'
+  mob_refused: '&cGeneración rechazada.'
+
+stage_name:
+  rested: 'Descansado'
+  tired: 'Cansado'
+  exhausted: 'Agotado'
+  overmuedet: 'Extenuado'
+  sleep_deprivation: 'Privación de sueño'
+
+hint:
+  rested: 'Dormir en una cama bajo techo y a oscuras es lo que mejor recupera.'
+  exhausted: 'Tu concentración baja: busca pronto una cama segura.'
+  overmuedet: 'Tus sentidos te engañan. ¡Duerme en cuanto puedas!'
+  sleep_deprivation: 'Privación de sueño grave: se acercan los microsueños y las pesadillas.'
+
+rested_left:
+  none: 'no'
+  minutes: '{minutes} min'
+
+menu:
+  title: 'Fatiga'
+  description: 'Tu fatiga, deuda de sueño y bonificación de descanso'
+  chat_button: 'Fatiga'
+
+dialog:
+  title: 'Fatiga'
+  state: '<gray>Estado: </gray>{stage}'
+  fatigue: 'Fatiga: {bar} {value} %'
+  debt: 'Deuda de sueño: {bar} {value} %'
+  rested: 'Bonificación de descanso: {rested}'
+  stimulant: '<yellow>Estimulante activo {minutes} min más; después llega un bajón de fatiga.</yellow>'
+  sleeping: '<aqua>Estás dormido.</aqua>'
+  refresh: '↻ Actualizar'
+  close: 'Cerrar'
+  web: 'Página web'
+
+settings:
+  title: 'Fatiga y sueño'
+  description: 'Fatiga, sueño, alucinaciones y microsueño. Los cambios se aplican al momento.'
+
+# Ajustes del servidor (Ajustes → Servidor → Fatiga y sueño): setting.<ruta de config>.label|desc
+debt_reminder:
+  message: '&6Tu deuda de sueño es del {debt}%. El café y las hogueras no la reducen. Duerme en una cama para recuperarte. Puedes desactivar los avisos en /vsettings → Sueño.'
+  preference: 'Avisos de deuda de sueño'
+  preference_desc: 'Avisarme para dormir cuando mi deuda de sueño sea alta'
+
+setting:
+  disabled_worlds:
+    label: 'Mundos sin Insomnio'
+    desc: 'Insomnio no hace nada en estos mundos; las camas funcionan como en vanilla; * equivale a cualquier texto'
+  enabled_worlds:
+    label: 'Solo estos mundos'
+    desc: 'Si no está vacía, Insomnio solo funciona en estos mundos; * equivale a cualquier texto'
+  debt_reminder:
+    enabled:
+      label: 'Avisos de deuda de sueño'
+      desc: 'Avisos en el chat a jugadores despiertos con mucha deuda de sueño (desactivado por defecto)'
+    threshold:
+      label: 'Umbral de deuda de sueño'
+      desc: 'Porcentaje mínimo de deuda de sueño para un aviso'
+    interval_minutes:
+      label: 'Intervalo de avisos (minutos)'
+      desc: 'Tiempo mínimo entre avisos para cada jugador durante esta sesión'
+  fatigue:
+    enabled:
+      label: 'La fatiga aumenta'
+      desc: 'Desactivado = la fatiga y la deuda de sueño dejan de crecer'
+    slowdown:
+      label: 'Ritmo de fatiga (ralentización)'
+      desc: 'Cuántas veces más despacio se cansan los jugadores: 1 = ritmo antiguo, 2.5 = por defecto, 3 = el triple de tiempo'
+    base_per_minute:
+      label: 'Fatiga por minuto'
+      desc: 'Aumento con actividad normal antes de la ralentización (0.125 / 2.5 ≈ 6 h 40 min por fase)'
+    debt_per_minute:
+      label: 'Deuda de sueño por minuto'
+      desc: 'Aumento de la deuda de sueño'
+    pause-afk:
+      enabled:
+        label: "Pausa sin actividad"
+        desc: "La fatiga deja de subir para jugadores sin acciones"
+    exclude_creative:
+      label: "Pausa en Creativo"
+      desc: "La fatiga no sube en modo Creativo"
+    exclude_spectator:
+      label: "Pausa en Espectador"
+      desc: "La fatiga no sube en modo Espectador"
+  sleep:
+    fatigue_recovery_per_second:
+      label: 'Recuperación durmiendo /s'
+      desc: 'Reducción de fatiga por segundo de sueño'
+    debt_recovery_per_second:
+      label: 'Reducción de deuda durmiendo /s'
+      desc: 'Reducción de deuda de sueño por segundo de sueño'
+    cancel_vanilla_night_skip:
+      label: 'Impedir el salto de noche vanilla'
+      desc: 'Dormir no se salta la noche'
+    dialog:
+      enabled:
+        label: 'Diálogo de sueño'
+        desc: 'Preguntar al dormir: dormir hasta una hora, reino de los sueños o levantarse'
+      day_naps:
+        label: 'Diálogo en siestas'
+        desc: 'Preguntar también en siestas de día (solo con el reino de los sueños abierto)'
+      custom_time:
+        label: 'Hora propia de despertar'
+        desc: 'Ofrecer un selector de hora en el diálogo de sueño'
+    wake_summary:
+      label: 'Resumen al despertar'
+      desc: 'Al levantarte pronto ves cuánto has dormido y qué te ha quitado'
+    acceleration:
+      enabled:
+        label: 'Aceleración del tiempo'
+        desc: 'El tiempo corre más rápido cuantos más jugadores duermen, en vez de saltarse la noche'
+      min_speed:
+        label: 'Velocidad con pocos durmiendo'
+        desc: 'Veces más rápido con el primero de varios durmientes (1-100)'
+      max_speed:
+        label: 'Velocidad con todos dormidos'
+        desc: 'Veces más rápido cuando duermen todos (1-100); 10 ≈ un minuto por noche'
+      curve:
+        label: 'Curva de velocidad'
+        desc: '1 = lineal, 2 = lento hasta que duerman casi todos, 0.5 = rápido desde el principio'
+      action_bar:
+        label: 'Barra de acción'
+        desc: 'Mostrar durmientes y velocidad a todos en el mundo'
+      ignore_afk:
+        label: 'Ignorar jugadores AFK'
+        desc: 'Los jugadores despiertos sin acciones durante el tiempo AFK no retrasan la noche'
+    messages:
+      label: 'Mensajes de sueño'
+      desc: 'Dónde van los mensajes cortos de sueño: barra de acción, chat o nada'
+    enabled:
+      label: "Sueño"
+      desc: "Sueño en tiempo real en camas; desactivado = las camas funcionan como en vanilla"
+    quality:
+      enabled:
+        label: "Calidad del sueño"
+        desc: "El techo, la luz, los monstruos y el clima cambian lo bien que duermen los jugadores"
+      cozy:
+        enabled:
+          label: "Dormitorios acogedores"
+          desc: "Los muebles alrededor de la cama mejoran el sueño"
+    daytime:
+      enabled:
+        label: "Siestas de día"
+        desc: "Los jugadores pueden echarse una siesta en una cama de día"
+  stimulants:
+    enabled:
+      label: 'Estimulantes'
+      desc: 'La cafeína y similares frenan la fatiga'
+  hallucinations:
+    enabled:
+      label: 'Alucinaciones'
+      desc: 'Sonidos y alteraciones visuales con mucho cansancio'
+    chance_tired:
+      label: 'Alucinación: cansado'
+      desc: 'Probabilidad por comprobación'
+    chance_exhausted:
+      label: 'Alucinación: agotado'
+      desc: 'Probabilidad por comprobación'
+    chance_overmuedet:
+      label: 'Alucinación: extenuado'
+      desc: 'Probabilidad por comprobación'
+    chance_sleep_deprivation:
+      label: 'Alucinación: privación de sueño'
+      desc: 'Probabilidad por comprobación'
+    effects:
+      yawn:
+        label: "Alucinación: bostezo"
+        desc: "Un bostezo que solo oye el jugador cansado"
+      footsteps:
+        label: "Alucinación: pasos"
+        desc: "Pasos detrás del jugador"
+      creeper:
+        label: "Alucinación: creeper"
+        desc: "Un siseo de creeper sin creeper"
+      door:
+        label: "Alucinación: puerta"
+        desc: "Una puerta que se cierra donde no hay ninguna"
+      darkness:
+        label: "Alucinación: oscuridad"
+        desc: "La vista se oscurece un momento"
+      blindness:
+        label: "Alucinación: ceguera"
+        desc: "Ceguera breve"
+      shadow:
+        label: "Alucinación: sombra"
+        desc: "Una bocanada de sombra junto al jugador"
+      sight_loss:
+        label: "Alucinación: pérdida de vista"
+        desc: "Otros jugadores desaparecen de la vista un momento"
+      heavy_eyelids:
+        label: 'Alucinación: párpados pesados'
+        desc: 'Al quedarse quieto la vista se atenúa; al moverse se aclara'
+      whispers:
+        label: 'Alucinación: susurros'
+        desc: 'Susurros suaves desde un lado; girarse hacia ellos los detiene'
+      afterimage:
+        label: 'Alucinación: imágenes residuales'
+        desc: 'Bloques fantasma al borde de la vista que desaparecen al mirarlos'
+      watcher:
+        label: 'Alucinación: el Observador'
+        desc: 'Una rara figura oscura a lo lejos que desaparece al mirarla'
+      nodding_off:
+        label: 'Cabezadas'
+        desc: 'Primero un aviso; moverse lo evita, quedarse quieto acaba en un breve parpadeo'
+  microsleep_grace: "Gracia tras el microsueño: quedan {seconds} segundos."
+  microsleep_recovered: "Microsueño interrumpido: recuperación comprobada. {seconds} segundos de gracia; la fatiga y la deuda de sueño se conservan."
+  microsleep:
+    enabled:
+      label: 'Microsueño'
+      desc: 'Dar una cabezada breve con mucha fatiga'
+    min_fatigue:
+      label: 'Microsueño a partir de fatiga'
+      desc: 'Fatiga en %'
+    chance_per_check:
+      label: 'Probabilidad de microsueño'
+      desc: 'Probabilidad por comprobación'
+    cooldown_seconds:
+      label: 'Pausa de microsueño (s)'
+      desc: 'Tiempo mínimo entre dos microsueños'
+    unannounced:
+      label: 'Microsueño sin aviso'
+      desc: 'El microsueño de la 0.32.0: llega sin aviso y no se puede evitar'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Segundo aliento'
+        desc: 'Primer Extenuado de un ciclo despierto: 3 minutos de Velocidad y Prisa minera, luego +5 de fatiga'
+  insomnia_mobs:
+    enabled:
+      label: 'Criaturas de Insomnio'
+      desc: 'Monstruos de pesadilla con mucha fatiga'
+    min_fatigue:
+      label: 'Criaturas de Insomnio desde fatiga'
+      desc: 'Fatiga en %'
+    base_spawn_chance:
+      label: 'Probabilidad de criaturas'
+      desc: 'Probabilidad por comprobación'
+  rested:
+    enabled:
+      label: 'Bonificación de descanso'
+      desc: 'Bonificación tras un sueño completo'
+    duration_minutes:
+      label: 'Duración del descanso (min)'
+      desc: 'Duración de la bonificación'
+    xp_multiplier:
+      label: 'XP por descanso'
+      desc: 'Multiplicador de XP de la bonificación'
+  integrations:
+    cityclaim:
+      label: 'Integración de ciudades'
+      desc: "Calidad de sueño en ciudades. Se aplica al recargar."
+    bloodmoon:
+      label: 'Integración de luna de sangre'
+      desc: "Penalización de sueño en luna de sangre. Se aplica al recargar."
+  rest:
+    campfire:
+      enabled:
+        label: 'Descanso en hoguera'
+        desc: 'Quedarse quieto junto a una hoguera encendida baja la fatiga poco a poco'
+      fatigue_per_second:
+        label: 'Descanso en hoguera por segundo'
+        desc: 'Fatiga perdida por segundo de descanso (una cama recupera 1.0)'
+      min_fatigue:
+        label: 'Descanso en hoguera hasta'
+        desc: 'Una hoguera nunca baja la fatiga por debajo de este valor'
+  player_menu:
+    enabled:
+      label: 'Entrada en menú de jugador'
+      desc: 'Entrada de fatiga al hacer clic derecho agachado en un jugador (Core 0.43+)'
+    show_stage_to_players:
+      label: 'Otros ven la fase'
+      desc: 'Los jugadores ven lo cansado que parece otro jugador (sin números)'
+  activity:
+    enabled:
+      label: "Factores de actividad"
+      desc: "Correr, nadar, minar y luchar cansan más rápido"
+  dream:
+    enabled:
+      label: "Reino de los Sueños"
+      desc: "Visitas oníricas con /dream, límite de tiempo y botín onírico"
+    quests:
+      enabled:
+        label: "Campaña onírica"
+        desc: "La campaña El Sueño Roto con cuatro finales"
+    companions:
+      enabled:
+        label: "Sueños compartidos"
+        desc: "Los soñadores pueden invitar hasta a tres compañeros"
+    weekly:
+      enabled:
+        label: "Pesadilla semanal"
+        desc: "Desafío semanal con tabla y recompensa"
+    world:
+      dungeons_enabled:
+        label: "Mazmorras oníricas"
+        desc: "Tres mazmorras en el mundo onírico; requiere reinicio"
+      ambient_light:
+        label: "Luz ambiental onírica"
+        desc: "Luz suave para plantas oníricas; requiere reinicio"
+      sky_islands:
+        enabled:
+          label: "Islas flotantes"
+          desc: "Islas flotantes en el mundo onírico; requiere reinicio"
+      natural_accents:
+        enabled:
+          label: "Plantas oníricas"
+          desc: "Plantas y detalles de bioma en el mundo onírico; requiere reinicio"
+      natural_objects:
+        enabled:
+          label: "Objetos oníricos"
+          desc: "Troncos, rocas, champiñones y cristales en el mundo onírico; requiere reinicio"
+      decorations:
+        enabled:
+          label: "Decoración onírica"
+          desc: "Decoraciones del mundo onírico; requiere reinicio"
+  menu:
+    enabled:
+      label: "Menú de fatiga"
+      desc: "Menú, /insomnia status, historial y desencadenantes"
+  admin_tools:
+    enabled:
+      label: "Herramientas de admin"
+      desc: "Herramientas de /insomnia admin; reload siempre funciona"
+  client_hud:
+    enabled:
+      label: "Barras del mod cliente"
+      desc: "Barras de fatiga y avisos para el mod cliente de Vystorm"
+  web_page:
+    enabled:
+      label: "Página web"
+      desc: "Página de fatiga en la interfaz web de Core; requiere reinicio"
+  tutorial:
+    enabled:
+      label: "Tutorial"
+      desc: "Tutorial en el menú principal de Core; requiere reinicio"
+  rankings:
+    enabled:
+      label: "Clasificaciones"
+      desc: "Clasificaciones de noches dormidas y sueños para Vystorm Boards (Core 0.67.0 o posterior)"
+
+# Mod cliente (barras del HUD y panel nativo)
+hud:
+  rested: 'Descansado'
+  fatigue: 'Fatiga {value} % · {stage}'
+  debt: 'Deuda de sueño {value} %'
+panel:
+  tab-hub: "Inicio"
+  tab-dreams: "Sueños"
+  tab-visions: "Visiones"
+  loading: 'Tus datos de fatiga aún se están cargando.'
+  state: 'Estado'
+  rested: "Descansado"
+  fatigue: 'Fatiga {value} %'
+  debt: 'Deuda de sueño {value} %'
+  stimulant: 'Estimulante activo {minutes} min más; después llega un bajón de fatiga.'
+  sleeping: 'Estás dormido.'
+  settings: 'Ajustes del servidor'
+  settings-unavailable: 'Ajustes no disponibles.'
+  tab-status: "Estado"
+  tab-history: "Historial"
+  tab-triggers: "Alucinaciones"
+  history-entry: "hace {minutes} min · fatiga {fatigue}% · deuda de sueño {debt}% · {event}"
+
+# Página web en la interfaz web de Core (/app/insomnia); web.ui.* sin MiniMessage (se envía tal cual)
+web:
+  module:
+    title: 'Fatiga'
+    description: 'Fatiga, deuda de sueño e historial'
+  ui:
+    loading: 'Cargando…'
+    offline: 'No estás en el juego. Tus valores aparecerán en cuanto te conectes.'
+    not-loaded: 'Tus datos de fatiga aún se están cargando.'
+    stage: 'Estado'
+    fatigue: 'Fatiga'
+    debt: 'Deuda de sueño'
+    rested: 'Bonificación de descanso'
+    rested-none: 'ninguna'
+    rested-minutes: 'quedan {minutes} min'
+    stimulant: 'Estimulante activo {minutes} min más; después llega un bajón de fatiga.'
+    sleeping: 'Estás dormido.'
+    history: 'Historial'
+    history-empty: 'Aún no hay historial; se toma una muestra por minuto mientras estás conectado.'
+    history-hint: "Los eventos recientes se guardan entre sesiones. ({count})"
+    thresholds: 'Fases desde {values} % de fatiga'
+    legend-fatigue: 'Fatiga'
+    legend-debt: 'Deuda de sueño'
+admin_usage: '&7/insomnia admin <get|setfatigue|setdebt|sleep|effect|spawnmob|overview|reload>'
+sleep_cozy: '&7Comodidad: &f{count}/{max} &7(+{bonus}% de calidad de sueño): &f{found}&7. Aún posible: {missing}.'
+status_cozy: '&7Comodidad junto a la cama: &f{count}/{max} &7(+{bonus}% de calidad de sueño): &f{found}&7. Aún posible: {missing}.'
+status_next:
+  minutes: '&7Siguiente fase: &f{stage} &7en unos &f{minutes} min &7de juego normal.'
+  hours: '&7Siguiente fase: &f{stage} &7en unas &f{hours} h {minutes} min &7de juego normal.'
+cozy:
+  soft: alfombra o lana
+  plant: planta en maceta
+  books: librería
+  light: farol o vela
+  art: cuadro o marco
+  storage: cofre o barril
+  none: nada
+rest:
+  started: '&6Te acomodas junto a la hoguera. Tu fatiga baja poco a poco, hasta el {floor}%. Moverte o luchar termina el descanso.'
+  bar: '&6Descansando junto al fuego &8· &7Fatiga &f{fatigue}% &8→ &7{floor}%'
+  floor: '&7Has descansado todo lo que permite una hoguera ({floor}%). Para más, duerme en una cama.'
+  stopped: '&7Dejas de descansar.'
+  status: '&6Estás descansando junto a una hoguera.'
+overview:
+  button: 'Todos los jugadores'
+  title: 'Fatiga de todos los jugadores'
+  intro: '{count} jugadores conectados, los más cansados primero. Haz clic en un jugador para ver valores y acciones rápidas.'
+  empty: 'No hay ningún jugador conectado con datos de fatiga cargados.'
+  more: '…y {count} más (solo se muestran los 40 más cansados).'
+  row: '{player} · {stage} · {fatigue} % {state}'
+  row_hover: 'Deuda de sueño {debt} %'
+  sleeping: '(dormido)'
+  resting: '(en la hoguera)'
+  activity: 'Ahora mismo: {state}'
+  player_title: 'Fatiga: {player}'
+  back: '← Todos los jugadores'
+  back_menu: '← Fatiga'
+  chat_title: '&7Fatiga de todos los jugadores ({count}), los más cansados primero:'
+  chat_line: '&f{player} &8· &7{stage} &8· &7fatiga &f{fatigue}% &8· &7deuda &f{debt}% {state}'
+  action:
+    rest: 'Descanso completo'
+    clear_debt: 'Borrar deuda de sueño'
+    less: 'Fatiga −20'
+    more: 'Fatiga +20'
+player_menu:
+  admin_name: '&dFatiga: {player}'
+  admin_lore: "&7Fase: &f{stage}\n&7Fatiga: &f{fatigue} %\n&7Deuda de sueño: &f{debt} %\n&eClic: valores y acciones rápidas"
+  name: '&d{player} &8· &f{stage}'
+  lore:
+    rested: '&7Bien despierto y descansado.'
+    tired: '&7Bosteza de vez en cuando.'
+    exhausted: '&7Tiene ojeras.'
+    overmuedet: '&7Apenas puede mantener los ojos abiertos.'
+    sleep_deprivation: '&7Necesita una cama con urgencia. ¿Le ofreces una?'
+
+# Diálogo de sueño y aceleración del tiempo (0.18.0)
+sleep_choice:
+  title: 'Dormir'
+  nap_title: 'Siesta'
+  now: 'Son las <white>{time}</white>. ¿Cuánto quieres dormir?'
+  nap_now: 'Son las <white>{time}</white>. En una siesta de día el reloj no va más rápido; descansas hasta que te levantes.'
+  faster: '<gray>Cuantos más jugadores duermen, más rápido pasa el tiempo.</gray>'
+  no_acceleration: '<gray>La noche termina por la mañana.</gray>'
+  dream_ready: '<light_purple>Reino de los sueños: abierto para ti (fatiga {fatigue} %).</light_purple>'
+  dream_not_tired: '<gray>Reino de los sueños: desde {min} % de fatiga (tú: {fatigue} %).</gray>'
+  hour_label: 'Hora propia de despertar'
+  remember: "No volver a preguntar (cámbialo en /vsettings)"
+  keep_sleeping: 'Seguir durmiendo'
+  keep_napping: 'Seguir con la siesta'
+  button:
+    morning: 'Hasta la mañana ({time})'
+    noon: 'Hasta el mediodía ({time})'
+    evening: 'Hasta la tarde ({time})'
+    night: 'Hasta la noche siguiente ({time})'
+    custom: 'Hasta mi propia hora'
+    sleep: 'Dormir'
+    dream: 'Entrar en el reino de los sueños'
+    get_up: 'Levantarse'
+  sleeping_until: '&7Duermes hasta las &f{time}&7. Cuantos más jugadores duermen, más rápido pasa el tiempo.'
+  sleeping: '&7Duermes hasta la mañana.'
+  auto: '&7Duermes hasta las &f{time}&7 (tu elección guardada; cámbiala en /vsettings).'
+  remembered: '&7Guardado. No se te volverá a preguntar; cámbialo en /vsettings → Sueño.'
+  woke: '&7Te despiertas. Son las &f{time}&7.'
+  chat_night: '&7Son las &f{time}&7. Dormir:'
+  chat_nap: '&7Siesta. ¿Reino de los sueños o levantarte?'
+  chat_button: '&b[{label}]'
+  chat_hover: 'Clic para elegir'
+  chat_settings: '&8[Ajustes]'
+  action_bar: '&7{sleeping}/{players} durmiendo &8– &fel tiempo corre {speed}× más rápido'
+  settings:
+    title: 'Sueño'
+    description: 'Qué pasa cuando te acuestas en una cama'
+    mode: 'Al acostarme'
+    mode_desc: 'Preguntar siempre, usar mi elección guardada o preguntar en el chat'
+    mode_ask: 'Preguntar con un diálogo'
+    mode_auto: "Usar mi elección guardada, no preguntar"
+    mode_chat: 'Preguntar en el chat'
+    choice: 'Elección guardada'
+    choice_desc: 'Se usa cuando no se te pregunta; lo que eliges en el diálogo se guarda aquí'
+    choice_morning: 'Hasta la mañana'
+    choice_noon: 'Hasta el mediodía'
+    choice_evening: 'Hasta la tarde'
+    choice_night: 'Hasta la noche siguiente'
+    choice_custom: 'Hasta mi propia hora'
+    choice_dream: 'Reino de los sueños'
+    hour: 'Hora propia de despertar'
+    hour_desc: 'Hora (0-23) para "hasta mi propia hora"'
+
+# /insomnia, /dream, /wake y /dreamloot mediante Vystorm Core 0.45.0+: descripción, ayuda y autocompletado por jugador.
+# Los "aliases" en commands.<comando> son comandos raíz extra (en todo el servidor; el admin elige los idiomas en la config
+# de Core commands.localized-aliases); "name" y "aliases" de un subcomando se aceptan en todos los idiomas, el inglés siempre funciona.
+commands:
+  insomnia:
+    description: "Fatiga y sueño: menú, estado, historial, desencadenantes y administración (/insomnia, /vinsomnia)"
+    aliases: []
+    sub:
+      menu:
+        name: menu
+        aliases: []
+        description: "Abrir el menú de fatiga"
+      status:
+        name: status
+        aliases: []
+        description: "Tu fatiga, deuda de sueño, fase y bonificación de descanso"
+      history:
+        name: history
+        aliases: []
+        description: "Tus últimas muestras de fatiga y eventos de sueño"
+      triggers:
+        name: triggers
+        aliases: []
+        description: "Tus últimas alucinaciones y qué las desencadenó"
+      admin:
+        name: admin
+        aliases: []
+        description: "Administración: valores, sueño, efectos, criaturas, resumen y recarga"
+        sub:
+          get:
+            name: get
+            aliases: []
+            description: "Mostrar el estado de fatiga de un jugador"
+            usage: "JUGADOR"
+            args:
+              player: JUGADOR
+          setfatigue:
+            name: setfatigue
+            aliases: []
+            description: "Fijar la fatiga de un jugador (+n/-n la cambia)"
+            usage: "JUGADOR 0-100|+n|-n"
+            args:
+              player: JUGADOR
+              value: "0-100|+n|-n"
+          setdebt:
+            name: setdebt
+            aliases: []
+            description: "Fijar la deuda de sueño de un jugador (+n/-n la cambia)"
+            usage: "JUGADOR 0-100|+n|-n"
+            args:
+              player: JUGADOR
+              value: "0-100|+n|-n"
+          sleep:
+            name: sleep
+            aliases: []
+            description: "Hacer descansar a un jugador al instante"
+            usage: "JUGADOR"
+            args:
+              player: JUGADOR
+          effect:
+            name: effect
+            aliases: []
+            description: "Provocar una alucinación a un jugador (sin nombre: lista los efectos)"
+            usage: "JUGADOR [EFECTO]"
+            args:
+              player: JUGADOR
+              value: EFECTO
+          spawnmob:
+            name: spawnmob
+            aliases: []
+            description: "Generar una criatura de Insomnio de un nivel cerca de un jugador"
+            usage: "JUGADOR NIVEL"
+            args:
+              player: JUGADOR
+              value: NIVEL
+          preflight:
+            name: preflight
+            aliases: []
+            description: "Comparar los registros locales de fatiga con la base de datos compartida"
+          reload:
+            name: reload
+            aliases: []
+            description: "Comprobar y recargar la configuración"
+          overview:
+            usage: "[PÁGINA] [NOMBRE]"
+            name: overview
+            aliases: []
+            description: "Resumen de fatiga de todos los jugadores conectados"
+  dream:
+    description: "Entrar en el reino de los sueños desde una cama segura cercana"
+    aliases: []
+    sub:
+      quest:
+        name: "quest"
+        aliases: []
+        description: "Sigue tu historia onírica ramificada y guardada"
+        args:
+          action: "ELECCIÓN"
+      invite:
+        name: "invite"
+        aliases: []
+        description: "Invitar a otro soñador a tu sueño"
+        args:
+          player: "JUGADOR"
+      join:
+        name: "join"
+        aliases: []
+        description: "Unirte a un sueño al que te han invitado"
+        args:
+          player: "JUGADOR"
+      leave:
+        name: "leave"
+        aliases: []
+        description: "Salir del sueño compartido"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Reintentar una oleada bloqueada del Torreón de la Pesadilla"
+      weekly:
+        name: "weekly"
+        aliases: []
+        description: "El desafío de pesadilla de esta semana y sus mejores tiempos"
+
+    values:
+      status: "estado"
+      start: "empezar"
+      pause: "pausa"
+      mercy: "piedad"
+      courage: "valor"
+      restore: "restaurar"
+      master: "dominar"
+
+  wake:
+    description: "Salir del reino de los sueños a salvo"
+    aliases: []
+  dreamloot:
+    description: "Reclamar tus recompensas oníricas guardadas"
+    aliases: []
+
+# Versión gratuita: misión
+quest:
+  unavailable: "Las misiones oníricas están desactivadas o no tienes permiso."
+  usage: "/dream quest status|start|pause|mercy|courage|restore|master"
+  paused: "El Sueño Roto te espera. /dream quest start empieza o reanuda tu historia guardada; pause detiene el progreso de la misión."
+  chapter_0: "Capítulo I — Una voz atrapada en cristal te pide que recuperes su memoria. Completa la Cripta de Cristal."
+  chapter_1: "La memoria revela a un guardián perdido. Elige mercy para proteger a su pueblo o courage para enfrentarte a su captor: /dream quest mercy|courage."
+  chapter_2: "Capítulo II — Tu primera elección marca el camino. Completa la mazmorra marcada para recuperar el corazón del sueño."
+  chapter_3: "El corazón puede sanar el sueño o convertirse en tu brújula. Elige restore o master: /dream quest restore|master."
+  chapter_4: "Capítulo III — Queda una última prueba. Completa la última mazmorra para sellar el final que elegiste."
+  objective: "Siguiente objetivo: {dungeon}. Tu progreso sobrevive a despertares, desconexiones y reinicios."
+  ending_guardian: "Final — Guardián del Alba. Protegiste a los perdidos y restauraste su hogar. El sueño recuerda tu bondad."
+  ending_wanderer: "Final — Viajero Estelar. Salvaste a los perdidos y llevaste el corazón más allá de cielos conocidos. Te esperan nuevos horizontes."
+  ending_liberator: "Final — Libertador del Sueño. Te enfrentaste a la pesadilla y devolviste su corazón robado. El miedo ya no gobierna este reino."
+  ending_sovereign: "Final — Soberano del Crepúsculo. Conquistaste la pesadilla y ataste su corazón a tu voluntad. Una corona poderosa y solitaria es tuya."
+  reward: "Este final es permanente. Recoge su recompensa única fuera del sueño con /dreamloot."
+weekly:
+  disabled: 'El desafío semanal de pesadilla está desactivado.'
+  started: '&5Pesadilla semanal: &d{modifiers}&5. ¡El reloj corre!'
+  cleared: '&dPesadilla superada en &f{time}&d (puesto {rank} de {count} esta semana).'
+  record: '&6¡Nuevo récord semanal: &f{time}&6, puesto {rank} de {count}!'
+  reward: '&aPrimera victoria de la semana: la recompensa semanal te espera en tu bolsa de sueños (/dreamloot).'
+  header: '&5Pesadilla semanal: &d{modifiers} &7(termina en {days} d {hours} h)'
+  empty: '&7Nadie la ha superado aún esta semana.'
+  row: '&7{rank}. &f{player} &7– {time}'
+  own: '&7Tu mejor tiempo: &f{time} &7(puesto {rank})'
+  own-none: '&7Aún no has superado la pesadilla de esta semana.'
+  modifier:
+    swift: 'Guardianes veloces'
+    armored: 'Guardianes acorazados'
+    ferocious: 'Guardianes feroces'
+    horde: 'Horda'
+    darkness: 'Oscuridad'
+companion:
+  disabled: 'Los sueños compartidos están desactivados en este servidor.'
+  not-dreaming: 'Tienes que estar en el sueño para invitar a alguien.'
+  target-not-dreaming: '{player} no está en el sueño ahora mismo.'
+  invited: 'Has invitado a {player} a tu sueño (válido 60 segundos).'
+  invitation: '&d{player} te invita a su sueño: luchad juntos contra su pesadilla. &f[Clic para unirte]'
+  joined: 'Ahora compartes el sueño de {player}. Ves a sus guardianes; tus muertes cuentan para él.'
+  joined-host: '{player} se ha unido a tu sueño.'
+  ended: 'El sueño compartido con {player} ha terminado.'
+  none: 'No estás compartiendo ningún sueño.'
+  error-self: 'No puedes invitarte a ti mismo.'
+  error-already: '{player} ya comparte tu sueño.'
+  error-host-busy: 'Eres compañero en otro sueño; usa antes /dream leave.'
+  error-target-busy: '{player} ya comparte otro sueño.'
+  error-full: 'Como máximo {max} compañeros pueden compartir un sueño.'
+  error-no-invite: 'No tienes ninguna invitación abierta.'
+feature_off: "&eEsta función está desactivada en este servidor."
+feature_needs: "&eEsto necesita “{switch}” ({path}), que está desactivado en este servidor."
+placeholder:
+  fatigue: "Fatiga del jugador, de 0 a 100 con un decimal; vacío con la fatiga desactivada"
+  fatigue_int: "Fatiga redondeada a un número entero"
+  debt: "Deuda de sueño, de 0 a 100 con un decimal"
+  stage: "Fase: RESTED, TIRED, EXHAUSTED, OVERMUEDET o SLEEP_DEPRIVATION"
+  stage_name: "Fase en el idioma del jugador"
+  sleeping: "true o false: el jugador duerme; vacío con el sueño desactivado"
+  rested_minutes: "Minutos de bonificación de descanso restantes; vacío con la bonificación desactivada"
+  rested: "true o false: la bonificación de descanso está activa"
+  caffeine_seconds: "Segundos de efecto estimulante restantes; vacío con los estimulantes desactivados"
+  caffeine_doses: "Dosis de estimulante desde el último descanso completo"
+rankings:
+  nights:
+    label: "Descansos en cama completados"
+    description: "Descansos en cama completados"
+  dreams:
+    label: "Sueños"
+    description: "Visitas al Reino de los Sueños"
+
+# 0.33.0: efectos tranquilos
+nodding_off:
+  warning: '&7Te pesan los ojos... &fmuévete&7 o te quedarás dormido.'
+  averted: '&7Te lo sacudes de encima.'
+second_wind:
+  start: '&a¡Segundo aliento! Durante {minutes} minutos eres más rápido y picas antes. Después tu fatiga sube {fatigue}.'
+  end: '&7Tu segundo aliento se ha acabado. Fatiga +{fatigue}.'
+calm_visuals:
+  preference: 'Efectos visuales tranquilos'
+  preference_desc: 'Sin alucinaciones que cambien lo que veo (oscurecimiento, bloques fantasma, figuras); sonidos y textos se mantienen'
+effect:
+  yawn: 'bostezo'
+  heavy_eyelids: 'párpados pesados'
+  whispers: 'susurros'
+  afterimage: 'imágenes residuales'
+  watcher: 'el Observador'
+  nodding_off: 'cabezada'
+  nodding_off_averted: 'cabezada (evitada)'
+  door: 'una puerta que se cierra'
+  shadow: 'sombra'
+  footsteps: 'pasos'
+  creeper: 'siseo de creeper'
+  darkness: 'oscuridad'
+  blindness: 'ceguera'
+  sight_loss: 'otros desaparecieron'
+  second_wind: 'segundo aliento'
+
+area-flag:
+  fatigue: "Aumento de fatiga"
+  fatigue-desc: "Aquí los jugadores no acumulan fatiga ni deuda de sueño pasivas."
+  hallucinations: "Alucinaciones"
+  hallucinations-desc: "Aquí los jugadores no sufren alucinaciones ni imágenes residuales."
+  insomnia-mobs: "Criaturas de Insomnio"
+  insomnia-mobs-desc: "Aquí no pueden aparecer criaturas de Insomnio ni Observadores."
+  microsleep: "Microsueño"
+  microsleep-desc: "Aquí los jugadores no pueden dar cabezadas."
+  day-naps: "Siestas de día"
+  day-naps-desc: "Aquí los jugadores no pueden usar camas para siestas de día."
+  dream-world: "Entrada al sueño"
+  dream-world-desc: "Aquí los jugadores no pueden entrar al Reino de los Sueños desde camas."
+  rest-bonus: "Bonificaciones de descanso"
+  rest-bonus-desc: "Aquí no tienen efecto el descanso en hoguera, la comodidad del dormitorio ni la bonificación de descanso."
+
+qol:
+  realm: "Reino de los Sueños"
+  quest: "Misión"
+  pouch: "Bolsa de Sueños"
+  weekly: "Pesadilla semanal"
+  companions: "Compañeros"
+  claim: "Reclamar una recompensa"
+  pending: "Recompensas pendientes: {count}"
+  outside: "Despierta para reclamar tus recompensas."
+  invite: "Invitar a {player}"
+  join: "Unirse a {player}"
+  home: "Inicio de Core"
+  confirm: "Confirmar"
+  previous: "Página anterior"
+  next: "Página siguiente"
+  search: "Buscar por nombre"
+  rest_confirm: "¿Descanso completo para {player}? Fatiga {fatigue} → 0, deuda {debt} → 0. Los estimulantes se reinician y empieza la bonificación de descanso."
+  debt_confirm: "¿Borrar la deuda de {player}? {debt} → 0."
+  quest_confirm: "¿Elegir {branch} para siempre?"
+  quest_invalid: "Esa acción no está disponible. Acciones actuales: {actions}."
+
+wind_preview: "Vista previa: Velocidad I y Prisa minera I durante {minutes} min, luego +{fatigue} de fatiga."
+dream_navigation: "Usa /dream para ver las coordenadas de las mazmorras."
+bed_rest: "Recuperación completa en {seconds}s."
+dose_exhausted: "Tolerancia agotada. Descansa del todo antes de tomar otra dosis."
+site_absent: "Este mundo onírico no tiene lugar para este desafío."
+banked: "Entregadas {count} entradas de la bolsa. Quedan: {left}."
+resumed: "El seguimiento de fatiga se ha reanudado."
+rest_until_full: "Despertar totalmente descansado ({seconds}s)"
+dream_void: "Te has caído del sueño."
+dream_hit: "Un golpe mortal te ha despertado."
+dream_return: "{count} entradas de la bolsa guardadas. Los puzles y oleadas sin terminar se reinician."
+personal_volume: "Volumen de alucinaciones (%)"
+personal_volume_desc: "Pon 0 para silenciar los sonidos personales de fatiga."
+entry_enabled: "Activar esta entrada"
+entry_desc: "Usar esta entrada al cargar la configuración."
+day_clock: "Acelerar el día al dormir"
+day_clock_desc: "Permitir que los durmientes aceleren el día además de la noche."
+invite_pref: "Invitaciones a sueños"
+invite_desc: "Recibir invitaciones para ayudar a otro soñador. Usa /dream leave para rechazar una invitación abierta."
+invite_muted: "Este jugador ha silenciado las invitaciones a sueños."
+declined: "Invitaciones pendientes rechazadas."
+wave_progress: "{player}: oleada {wave}, {kills}/{total} muertes contadas."
+wake_bar: "Avisos de velocidad del sueño"
+wake_bar_desc: "Mostrar actualizaciones del reloj mientras duermo."
+dream_wait: "Tu espera entre sueños sigue activa. Descansa un poco más."
+wave_stalled: "No hay sitio seguro para esta oleada. Tu tiempo de sueño está en pausa. Usa /dream retry para reintentar la oleada."
+coffee_name: "Café"
+tired_night: "Te sientes cansado. Duerme esta noche en una cama segura."
+tired_fire: "Te sientes cansado. Descansa junto a la hoguera encendida cercana."
+tired_nap: "Estás lo bastante cansado para una siesta."
+bed_support: "Ambas mitades de la cama deben apoyarse en bloques sólidos."
+bed_space: "Deja libres dos bloques sobre ambas mitades de la cama."
+import_plan: "Faltan: {missing}. Ya presentes: {existing}. Los datos compartidos tienen prioridad."
+bed_bonus: "{seconds}s hasta la recuperación completa con calidad {quality}×. Descansado: {minutes} min, {xp}× XP."
+wave_replacement: "El guardián cayó sin muerte del grupo. Aparecerá uno de reemplazo."
+frozen_clock: "El reloj del mundo está parado. Puedes descansar en tiempo real."
+# 0.37.0: opciones del ajuste sleep.messages
+sleep_messages_choice:
+  bar: 'Barra de acción'
+  chat: 'Chat'
+  silent: 'Desactivado'

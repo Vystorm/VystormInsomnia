@@ -3,6 +3,7 @@ package at.vystorm.insomnia.config;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
+import Vystorm.vystorm_core.config.YamlFilesInterface;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -38,7 +39,7 @@ class BrokenFilesTest {
     }
 
     @Test void givenBrokenConfig_whenReloaded_thenTheFileStaysThePreviousConfigStaysAndTheErrorNamesLineAndColumn() throws Exception {
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         var before = config.stimulants();
         Path file = folder.resolve("config.yml");
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
@@ -48,7 +49,7 @@ class BrokenFilesTest {
         assertSame(before, config.stimulants(), "the previous configuration stays active");
         assertArrayEquals(bytes, Files.readAllBytes(file));
         // start: the same strict load refuses the file and leaves it as it is
-        assertThrows(IllegalArgumentException.class, () -> new InsomniaConfig(plugin));
+        assertThrows(IllegalArgumentException.class, () -> new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT));
         assertArrayEquals(bytes, Files.readAllBytes(file));
         verify(plugin, never()).saveConfig();
     }
@@ -56,7 +57,8 @@ class BrokenFilesTest {
     @Test void givenBrokenConfig_whenTheSettingsMenuSaves_thenTheFileIsNotOverwritten() throws Exception {
         Path file = folder.resolve("config.yml");
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
-        assertFalse(YamlCheck.saveConfig(plugin));
+        at.vystorm.insomnia.ui.InsomniaMenu.settings(plugin, YamlFilesInterface.DEFAULT, key -> key)
+                .section("server", "t", "", at.vystorm.insomnia.ui.InsomniaMenu.ADMIN, p -> {}).afterSave().accept(null);
         verify(plugin, never()).saveConfig();
         assertEquals(BROKEN, Files.readString(file, StandardCharsets.UTF_8));
     }
@@ -64,7 +66,7 @@ class BrokenFilesTest {
     @Test void givenBrokenWeeklyFile_whenLoaded_thenItIsCopiedAsideBeforeItCanBeWritten() throws Exception {
         Path file = folder.resolve("weekly-nightmare.yml");
         Files.writeString(file, BROKEN, StandardCharsets.UTF_8);
-        YamlConfiguration loaded = YamlCheck.loadData(file, java.util.logging.Logger.getAnonymousLogger());
+        YamlConfiguration loaded = YamlFilesInterface.DEFAULT.loadData(file.toFile(), java.util.logging.Logger.getAnonymousLogger());
         assertTrue(loaded.getKeys(false).isEmpty());
         try (Stream<Path> files = Files.list(folder)) {
             Path copy = files.filter(p -> p.getFileName().toString().startsWith("weekly-nightmare.yml.broken-")).findFirst().orElseThrow(() -> new AssertionError("no copy"));

@@ -1,6 +1,7 @@
 package at.vystorm.insomnia.config;
 
 import Vystorm.vystorm_core._parsersDebuggerEtc.debugger.DebugMessages;
+import Vystorm.vystorm_core.config.YamlFilesInterface;
 import at.vystorm.insomnia.InsomniaFlags;
 import at.vystorm.insomnia.ui.Messages;
 import org.bukkit.Location;
@@ -25,6 +26,8 @@ import java.util.List;
  */
 public final class InsomniaConfig {
     private final JavaPlugin plugin;
+    /** Core's strict YAML reader ({@code api.data().yaml()}). */
+    private final YamlFilesInterface yaml;
     private java.util.function.ToDoubleFunction<Player> volume = p -> 100.0;
     public void personalVolume(java.util.function.ToDoubleFunction<Player> preference) { volume = preference; }
     public float volumeFor(Player player) { return (float) Math.clamp(volume.applyAsDouble(player) / 100.0, 0, 1); }
@@ -55,18 +58,47 @@ public final class InsomniaConfig {
     }
 
     /**
-     * Worlds where Insomnia does nothing at all (0.37.0, {@code disabled_worlds}): no fatigue, no effects, no sleep
-     * handling, no naps, no dream entry from beds there; beds work as in vanilla. Names compare case-insensitively.
+     * Worlds where Insomnia does nothing at all: no fatigue, no effects, no sleep handling, no naps, no dream entry
+     * from beds there; beds work as in vanilla. {@code disabled_worlds} (0.37.0) is a blacklist, {@code enabled_worlds}
+     * (0.40.0) a whitelist (empty = every world); see {@link #worldOff}.
      */
     public boolean worldDisabled(org.bukkit.World world) {
         if (world == null || main == null) return false;
-        return worldListed(main.getStringList("disabled_worlds"), world.getName());
+        return worldOff(main.getStringList("enabled_worlds"), main.getStringList("disabled_worlds"), world.getName(), dreamWorldName());
     }
 
+    /**
+     * Whether Insomnia is off in {@code world}: listed in {@code disabled} (wins), or {@code enabled} names at least one
+     * world and {@code world} matches none of them. The own Dream Realm ({@code dreamWorld}) is never shut out by the
+     * whitelist, so a whitelist of the normal worlds keeps dreams working; listing it in {@code disabled} still counts.
+     */
+    public static boolean worldOff(List<String> enabled, List<String> disabled, String world, String dreamWorld) {
+        if (world == null) return false;
+        if (worldListed(disabled, world)) return true;
+        boolean whitelist = enabled != null && enabled.stream().anyMatch(name -> name != null && !name.isBlank());
+        if (!whitelist) return false;
+        if (dreamWorld != null && dreamWorld.trim().equalsIgnoreCase(world)) return false;
+        return !worldListed(enabled, world);
+    }
+
+    /** Whether one of {@code names} matches {@code world}: case-insensitive, {@code *} = any text, {@code ?} = one character. */
     public static boolean worldListed(List<String> names, String world) {
         if (names == null || world == null) return false;
-        for (String name : names) if (name != null && name.trim().equalsIgnoreCase(world)) return true;
+        for (String name : names) if (name != null && !name.isBlank() && globMatches(name.trim(), world)) return true;
         return false;
+    }
+
+    static boolean globMatches(String pattern, String text) {
+        String p = pattern.toLowerCase(java.util.Locale.ROOT), t = text.toLowerCase(java.util.Locale.ROOT);
+        int pi = 0, ti = 0, star = -1, mark = 0;
+        while (ti < t.length()) {
+            if (pi < p.length() && (p.charAt(pi) == '?' || p.charAt(pi) == t.charAt(ti))) { pi++; ti++; }
+            else if (pi < p.length() && p.charAt(pi) == '*') { star = pi++; mark = ti; }
+            else if (star >= 0) { pi = star + 1; ti = ++mark; }
+            else return false;
+        }
+        while (pi < p.length() && p.charAt(pi) == '*') pi++;
+        return pi == p.length();
     }
 
     /** Awake players who are AFK (no input for pause-afk threshold) do not hold up the night (0.37.0). */
@@ -79,8 +111,9 @@ public final class InsomniaConfig {
     private YamlConfiguration stimulants;
     private YamlConfiguration mobs;
 
-    public InsomniaConfig(JavaPlugin plugin) {
+    public InsomniaConfig(JavaPlugin plugin, YamlFilesInterface yaml) {
         this.plugin = plugin;
+        this.yaml = yaml;
         ensureResource("stimulants.yml");
         ensureResource("mobs.yml");
         reload();
@@ -110,15 +143,15 @@ public final class InsomniaConfig {
      */
     public void reload() {
         File file = new File(plugin.getDataFolder(), "config.yml");
-        YamlConfiguration candidate = ConfigMigration.strictLoad(file);
+        YamlConfiguration candidate = ConfigMigration.strictLoad(yaml, file);
         YamlConfiguration defaults = bundledDefaults();
         if (defaults != null) candidate.setDefaults(defaults);
         int fileVersion = candidate.getInt("config_version", 1);
         boolean paceUpgrade = file.isFile() && fileVersion < CONFIG_VERSION;
         List<String> keptOn = new ArrayList<>();
         boolean migrated = migrate(candidate, keptOn);
-        YamlConfiguration newStimulants = ConfigMigration.strictLoad(new File(plugin.getDataFolder(), "stimulants.yml"));
-        YamlConfiguration newMobs = ConfigMigration.strictLoad(new File(plugin.getDataFolder(), "mobs.yml"));
+        YamlConfiguration newStimulants = ConfigMigration.strictLoad(yaml, new File(plugin.getDataFolder(), "stimulants.yml"));
+        YamlConfiguration newMobs = ConfigMigration.strictLoad(yaml, new File(plugin.getDataFolder(), "mobs.yml"));
 
         List<String> errors = ConfigValidation.validate(candidate, plugin.getServer() != null);
         ConfigValidation.validateFiniteNumbers(newStimulants, "stimulants.yml: ", errors);

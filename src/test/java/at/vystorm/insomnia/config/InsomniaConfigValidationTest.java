@@ -44,7 +44,7 @@ class InsomniaConfigValidationTest {
     @org.junit.jupiter.params.ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({"stimulants.yml,coffee.fatigue_reduction", "mobs.yml,tiers.1.health_multiplier"})
     void nonFiniteAuxiliaryConfigCannotReplaceTheActiveSnapshot(String file, String key) throws IOException {
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         var stimulants = config.stimulants();
         var mobs = config.mobTiers();
         var yaml = YamlConfiguration.loadConfiguration(folder.resolve(file).toFile());
@@ -95,7 +95,7 @@ class InsomniaConfigValidationTest {
     }
 
     @Test void reminderReloadRejectsInvalidValuesAndKeepsPreviousSnapshot() throws IOException {
-        var config = new InsomniaConfig(plugin);
+        var config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertFalse(config.debtReminderEnabled(), "chat reminders ship off (0.36.1)");
         assertEquals(50.0, config.debtReminderThreshold());
         assertEquals(900_000L, config.debtReminderIntervalMillis());
@@ -177,7 +177,7 @@ class InsomniaConfigValidationTest {
         old.set("player_menu", null);
         old.save(folder.resolve("config.yml").toFile());
 
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(config.campfireRestEnabled());
         assertEquals(3, config.campfireRadius());
         assertEquals(5_000L, config.campfireSettleMillis());
@@ -189,7 +189,7 @@ class InsomniaConfigValidationTest {
 
     @Test
     void invalidReloadKeepsThePreviousValuesActive() throws IOException {
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(0.08, config.microsleepChance());
 
         YamlConfiguration edited = YamlConfiguration.loadConfiguration(folder.resolve("config.yml").toFile());
@@ -211,7 +211,7 @@ class InsomniaConfigValidationTest {
 
     @Test
     void yamlSyntaxErrorsAreRejectedInsteadOfLoadingAnEmptyFile() throws IOException {
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         Files.writeString(folder.resolve("mobs.yml"), "tiers:\n  1: [unclosed\n");
         IllegalArgumentException failure = assertThrows(IllegalArgumentException.class, config::reload);
         assertTrue(failure.getMessage().contains("mobs.yml"));
@@ -225,7 +225,7 @@ class InsomniaConfigValidationTest {
         old.set("sleep.acceleration", null);
         old.save(folder.resolve("config.yml").toFile());
 
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(config.sleepDialogEnabled());
         assertTrue(config.sleepDialogDayNaps());
         assertTrue(config.sleepDialogCustomTime());

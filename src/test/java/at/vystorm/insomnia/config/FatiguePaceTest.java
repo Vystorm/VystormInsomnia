@@ -46,7 +46,7 @@ class FatiguePaceTest {
     }
 
     @Test void theBundledDefaultsMakePlayersTired2Point5TimesSlower() {
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(2.5, config.slowdown(), 1e-9);
         assertEquals(0.05, config.baseFatiguePerMinute(), 1e-9);
         assertEquals(0.035, config.debtPerMinute(), 1e-9);
@@ -76,7 +76,7 @@ class FatiguePaceTest {
     @Test void aReleasedConfigWithTheOldDefaultsGetsTheNewPaceOnceWithABackup() throws Exception {
         writeReleasedConfig(0.125, 0.0875);
         byte[] before = Files.readAllBytes(folder.resolve("config.yml"));
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(2.5, config.slowdown(), 1e-9);
         assertEquals(0.05, config.baseFatiguePerMinute(), 1e-9);
         assertArrayEquals(before, Files.readAllBytes(folder.resolve(InsomniaConfig.PACE_BACKUP)));
@@ -89,12 +89,12 @@ class FatiguePaceTest {
         saved.save(folder.resolve("config.yml").toFile());
         config.reload();
         assertEquals(1.0, config.slowdown(), 1e-9);
-        assertEquals(0.125, new InsomniaConfig(plugin).baseFatiguePerMinute(), 1e-9);
+        assertEquals(0.125, new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).baseFatiguePerMinute(), 1e-9);
     }
 
     @Test void aReleasedConfigWithOwnRatesKeepsItsPace() throws Exception {
         writeReleasedConfig(0.25, 0.0875);
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(1.0, config.slowdown(), 1e-9);
         assertEquals(0.25, config.baseFatiguePerMinute(), 1e-9);
         assertEquals(0.0875, config.debtPerMinute(), 1e-9);

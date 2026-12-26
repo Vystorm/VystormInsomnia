@@ -1,0 +1,40 @@
+title: 'Fatiga y sueño'
+permission: insomnia.use
+pages:
+  - title: 'Fatiga y deuda de sueño'
+    text: |
+      1. Mientras estás despierto, la fatiga y la deuda de sueño suben poco a poco; las actividades intensas lo aceleran.
+      2. En el menú de Vystorm (/vmenu), en "Personaje" → "Fatiga" (también /insomnia), ves tu estado, fatiga, deuda de sueño y bonificación de descanso.
+      3. Las fases: Descansado, Cansado, Agotado, Extenuado, Privación de sueño. Cada cambio de fase envía un mensaje con un botón al estado.
+
+  - title: 'Dormir bien'
+    text: |
+      1. Descansar reduce la fatiga y la deuda de forma continua. Completar el descanso entero borra ambas.
+      2. Una cama bajo techo y a oscuras es lo que mejor recupera; en ciudades y parcelas alquiladas duermes mejor.
+      3. Si te despiertas totalmente descansado, recibes la bonificación de descanso durante un rato.
+
+  - title: 'Estimulantes'
+    text: |
+      1. La cafeína y similares frenan la fatiga durante un rato.
+      2. Cada uso antes de tu próximo sueño sube tu tolerancia y debilita el efecto.
+      3. Cuando el efecto se pasa, llega un bajón de fatiga.
+
+  - title: 'Descansar junto a una hoguera'
+    text: |
+      1. ¿Fuera de casa y sin cama? Quédate quieto unos segundos junto a una hoguera o una hoguera de almas encendida.
+      2. Tu fatiga baja entonces poco a poco, pero solo hasta un límite (30 % por defecto). La barra de acción muestra el progreso.
+      3. Moverte o luchar termina el descanso. La deuda de sueño y la bonificación de descanso siguen necesitando una cama.
+
+  - title: 'Demasiado tiempo despierto'
+    text: |
+      1. A partir de "Agotado", sonidos y alteraciones visuales te engañan.
+      2. Con mucho cansancio te arriesgas a un microsueño: das una cabezada breve y tu cuerpo se queda atrás, vulnerable.
+      3. Los monstruos de pesadilla solo aparecen para ti y solo te atacan a ti. Duerme antes de llegar a eso.
+
+  - title: 'Administración'
+    permission: insomnia.admin
+    text: |
+      1. Ajustes del servidor: Ajustes → Servidor → Fatiga y sueño; al guardar se recarga al momento.
+      2. /insomnia admin overview (o el botón "Todos los jugadores" del menú de fatiga, o agacharse + clic derecho en un jugador) lista a todos los jugadores con acciones rápidas.
+      3. Comandos: /insomnia admin get|setfatigue|setdebt|sleep|effect|spawnmob <player> y /insomnia admin reload.
+      4. Los textos están en plugins/VystormInsomnia/lang/es.yml y en.yml.

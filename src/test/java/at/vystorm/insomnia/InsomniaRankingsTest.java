@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 /** The rankings sleep:nights and sleep:dreams (0.32.0, Core 0.67.0) in the plugin's namespace sleep. */
 class InsomniaRankingsTest {
-    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    private static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final UUID ALEX = UUID.fromString("00000000-0000-0000-0000-00000000000a");
     private static final UUID SAM = UUID.fromString("00000000-0000-0000-0000-00000000000b");
     private static final UUID KIM = UUID.fromString("00000000-0000-0000-0000-00000000000c");

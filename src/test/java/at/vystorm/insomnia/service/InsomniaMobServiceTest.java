@@ -32,6 +32,59 @@ class InsomniaMobServiceTest {
         org.mockito.Mockito.verify(owner, org.mockito.Mockito.never()).getWorld();
     }
 
+    @Test void pluginMobReferencesAreKeptPerTier() throws Exception {
+        YamlConfiguration tiers = new YamlConfiguration();
+        tiers.set("tiers.1.entities", List.of("ZOMBIE", "mythic:NightStalker", " MythicMobs:Dreadling ", "vystorm:SHADE"));
+        tiers.set("tiers.2.min_fatigue", 90.0);
+        tiers.set("tiers.2.entities", List.of("mythic:SleepWraith"));
+        tiers.set("tiers.2.mob_level", 7);
+        tiers.set("tiers.3.min_fatigue", 99.0);
+        tiers.set("tiers.3.entities", List.of("othermod:Thing", "mythic:"));
+        InsomniaConfig config = mock(InsomniaConfig.class);
+        when(config.mobTiers()).thenReturn(tiers.getConfigurationSection("tiers"));
+        InsomniaMobService service = new InsomniaMobService(null, config, at.vystorm.insomnia.testutil.TestCore.bridge(), null, null, null);
+
+        // tier 3 has only unknown entries and is skipped; a tier with only plugin mobs is kept
+        assertEquals(List.of(1, 2), service.tierIds());
+        InsomniaMobService.Tier first = tierFor(service, 75.0);
+        assertEquals(List.of(org.bukkit.entity.EntityType.ZOMBIE), first.types());
+        assertEquals(List.of("mythic:NightStalker", "MythicMobs:Dreadling", "vystorm:SHADE"), first.customMobs());
+        assertEquals(1, first.mobLevel());
+        InsomniaMobService.Tier second = tierFor(service, 95.0);
+        assertEquals(List.of(), second.types());
+        assertEquals(7, second.mobLevel());
+        org.junit.jupiter.api.Assertions.assertTrue(service.warnings().stream().anyMatch(w -> w.contains("othermod:Thing")));
+    }
+
+    @Test void pluginMobPrefixes() {
+        org.junit.jupiter.api.Assertions.assertTrue(InsomniaMobService.customMobRef("mythic:A"));
+        org.junit.jupiter.api.Assertions.assertTrue(InsomniaMobService.customMobRef("MYTHICMOBS:A"));
+        org.junit.jupiter.api.Assertions.assertTrue(InsomniaMobService.customMobRef("vystorm:a_b"));
+        org.junit.jupiter.api.Assertions.assertFalse(InsomniaMobService.customMobRef("ZOMBIE"));
+        org.junit.jupiter.api.Assertions.assertFalse(InsomniaMobService.customMobRef("minecraft:zombie"));
+        org.junit.jupiter.api.Assertions.assertFalse(InsomniaMobService.customMobRef("mythic:"));
+        org.junit.jupiter.api.Assertions.assertFalse(InsomniaMobService.customMobRef(null));
+    }
+
+    @Test void missingMythicMobsSkipsAPluginOnlyTier() {
+        var config = mock(InsomniaConfig.class);
+        var tiers = new YamlConfiguration();
+        tiers.set("tiers.1.entities", List.of("mythic:NightStalker"));
+        when(config.mobTiers()).thenReturn(tiers.getConfigurationSection("tiers"));
+        when(config.maxMobsGlobal()).thenReturn(5);
+        when(config.maxMobsPerPlayer()).thenReturn(1);
+        var service = org.mockito.Mockito.spy(new InsomniaMobService(null, config,
+                at.vystorm.insomnia.testutil.TestCore.bridge(), null, null, null));
+        var owner = mock(org.bukkit.entity.Player.class);
+        when(owner.getUniqueId()).thenReturn(java.util.UUID.randomUUID());
+        var spot = new org.bukkit.Location(null, 20, 64, 20);
+        org.mockito.Mockito.doReturn(spot).when(service).spawnLocation(owner);
+        // neither MythicMobs nor Vystorm Mobs is installed: nothing spawns, and no vanilla mob takes its place
+        org.junit.jupiter.api.Assertions.assertFalse(service.spawn(owner, 1, 0L));
+        org.mockito.Mockito.verify(owner, org.mockito.Mockito.never()).getWorld();
+        assertEquals(MobSpawning.Custom.NONE, service.spawning().spawnCustom("mythic:NightStalker", spot, 1));
+    }
+
     @Test
     void reloadSortsTiersAndNormalizesConfiguredDropBounds() throws Exception {
         YamlConfiguration tiers = new YamlConfiguration();

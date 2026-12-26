@@ -151,7 +151,10 @@ debt_reminder:
 setting:
   disabled_worlds:
     label: 'Worlds without Insomnia'
-    desc: 'Insomnia does nothing in these worlds; beds work as in vanilla'
+    desc: 'Insomnia does nothing in these worlds; beds work as in vanilla; * matches any text'
+  enabled_worlds:
+    label: 'Only these worlds'
+    desc: 'If not empty, Insomnia runs only in these worlds; * matches any text'
   debt_reminder:
     enabled:
       label: 'Sleep debt reminders'

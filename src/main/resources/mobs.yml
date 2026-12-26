@@ -2,6 +2,14 @@
 # vystorminsomnia:mobs/tier_<id> (same chances, rolled through category:mob_drop_common).
 # Mob loot rule: what drops is the tier list, how good only the tier level (loot_level, default 15 per tier id;
 # Core config loot.mob-level-luck: 0.05 luck per level). The player's luck does not count.
+#
+# entities: vanilla mob types (ZOMBIE, HUSK, ...) and/or mobs of other plugins, mixed freely; one is picked at random:
+#   mythic:<id>    a MythicMobs mob (MythicMobs installed), e.g. mythic:SkeletalKnight
+#   vystorm:<id>   a Vystorm Mobs mob (Vystorm Mobs installed)
+# Plugin mobs keep their own health, damage and drops (health_multiplier and damage_multiplier only change vanilla
+# mobs); the tier drops below come on top. They are hunted only by and visible only to the tired player, like the
+# vanilla ones. If a plugin mob cannot be spawned (plugin missing, unknown id), the console says so once and the tier
+# uses its vanilla types instead. mob_level: the level passed to MythicMobs / Vystorm Mobs (default: the tier number).
 tiers:
   '1':
     enabled: true

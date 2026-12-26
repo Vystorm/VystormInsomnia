@@ -23,7 +23,7 @@ class InsomniaMenuTest {
         YamlConfiguration config = defaults();
         Plugin plugin = mock(Plugin.class);
         when(plugin.getConfig()).thenReturn(config);
-        SettingsSection section = InsomniaMenu.settings(plugin, key -> key).section("server", "t", "", InsomniaMenu.ADMIN, p -> {});
+        SettingsSection section = InsomniaMenu.settings(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT, key -> key).section("server", "t", "", InsomniaMenu.ADMIN, p -> {});
         for (Setting setting : section.settings()) {
             assertTrue(config.isSet(setting.id()), "missing config key " + setting.id());
             if (setting.kind() != Setting.Kind.NUMBER) continue;

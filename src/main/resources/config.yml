@@ -7,7 +7,7 @@
 #   2. sleep.acceleration.*      how time runs faster while players sleep (multiplayer night skip)
 #   3. hallucinations.enabled    switch the scary effects on or off
 #   4. insomnia_mobs.enabled     switch the mobs that appear to very tired players on or off
-#   5. disabled_worlds           worlds where the plugin does nothing
+#   5. disabled_worlds           worlds where the plugin does nothing (enabled_worlds: only these worlds)
 #   6. dream.enabled             the Dream Realm and its quests
 #
 # Apply changes with /insomnia admin reload (or edit the same values in game with /vadmin config VystormInsomnia). Values
@@ -18,10 +18,16 @@
 # Do not change: used to migrate this file in later versions.
 config_version: 4
 
-# Worlds where Insomnia does nothing at all: no fatigue, no hallucinations, no insomnia mobs, no sleep stages or
-# dialog, no naps; beds work as in vanilla there. Example: [world_minigames, lobby]. Names are not case-sensitive.
+# Worlds where Insomnia does nothing at all (blacklist): no fatigue, no hallucinations, no insomnia mobs, no sleep
+# stages or dialog, no naps; beds work as in vanilla there. Example: [world_minigames, lobby]. Names are not
+# case-sensitive; * stands for any text, so [dungeon_*, tmp_*] also covers worlds other plugins create on the fly.
 # For parts of a world use the area flags (fatigue, hallucinations, ...) of Vystorm Protect or another Core region.
 disabled_worlds: []
+
+# The opposite (whitelist): when this list is not empty, Insomnia runs ONLY in the worlds listed here, e.g.
+# [world, world_nether, world_the_end] or [survival_*]. Empty = every world. A world on both lists counts as disabled.
+# The Dream Realm (dream.world.name) always works, even when it is not listed here.
+enabled_worlds: []
 
 # Chat reminders that coffee and campfires do not repay sleep debt. Off by default (chat messages annoy many players);
 # switch on here or in the config editor. Personal opt-out in /vsettings.

@@ -38,7 +38,7 @@ class SoundConfigTest {
         YamlConfiguration file = YamlConfiguration.loadConfiguration(folder.resolve("config.yml").toFile());
         for (int i = 0; i < pathValue.length; i += 2) file.set((String) pathValue[i], pathValue[i + 1]);
         file.save(folder.resolve("config.yml").toFile());
-        return new InsomniaConfig(plugin);
+        return new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
     }
 
     @Test void theShippedFileHoldsExactlyTheCodeDefaults() throws Exception {

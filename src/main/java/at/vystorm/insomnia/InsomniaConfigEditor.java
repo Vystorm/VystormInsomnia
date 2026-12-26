@@ -92,6 +92,8 @@ final class InsomniaConfigEditor {
             label("rewards.second_wind.enabled"),
             // 0.37.0
             label("disabled_worlds"),
+            // 0.40.0
+            label("enabled_worlds"),
             label("sleep.messages"),
             label("sleep.acceleration.ignore_afk"));
 

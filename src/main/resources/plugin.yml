@@ -10,6 +10,8 @@ softdepend:
   - VystormCityClaim
   - BloodMoon
   - floodgate
+  - MythicMobs
+  - VystormMobs
 permissions:
   insomnia.*:
     description: Alle Insomnia-Rechte

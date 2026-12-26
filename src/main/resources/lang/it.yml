@@ -147,7 +147,10 @@ debt_reminder:
 setting:
   disabled_worlds:
     label: 'Mondi senza Insonnia'
-    desc: 'In questi mondi Insonnia non fa nulla; i letti funzionano come in vanilla'
+    desc: 'In questi mondi Insonnia non fa nulla; i letti funzionano come in vanilla; * sostituisce qualsiasi testo'
+  enabled_worlds:
+    label: 'Solo questi mondi'
+    desc: 'Se la lista non è vuota, Insonnia funziona solo in questi mondi; * sostituisce qualsiasi testo'
   debt_reminder:
     enabled:
       label: Promemoria del debito del sonno

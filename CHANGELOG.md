@@ -1,3 +1,19 @@
+## 0.41.0-26.2 — 2026-12-26
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling now comes from Vystorm Core: a broken config.yml, stimulants.yml or mobs.yml is still refused with its line and column and left unchanged, the settings menu still never saves over a broken config.yml, and a broken weekly nightmare file is still copied aside before it is written again.
+
+## 0.40.1-26.2 — 2026-12-26
+
+- `/dream`, `/wake` and `/dreamloot` from the console now answer with the "only available to players" text from the language files (in the server's language) instead of a fixed English line.
+
+## 0.40.0-26.2 — 2026-12-22
+
+- New `enabled_worlds` list (whitelist): when it is not empty, Insomnia runs only in the worlds listed there. `disabled_worlds` stays as the blacklist; a world on both lists counts as disabled. The Dream Realm always works, even when it is not on the whitelist.
+- Both world lists accept `*` (any text) and `?` (one character), so `[dungeon_*, tmp_*]` also covers worlds that other plugins create on the fly.
+- Spanish: all texts, the tutorial and the setup questions are now available in Spanish. Players with a Spanish game language (Spain or Latin America) get them automatically.
+- mobs.yml: a tier's `entities` can now list MythicMobs mobs (`mythic:<id>`) and Vystorm Mobs mobs (`vystorm:<id>`) next to vanilla types. They keep their own health, damage and drops, are visible only to the tired player like the vanilla ones, and get the level `mob_level` (default: the tier number). If such a mob cannot be spawned, the console says so once and the tier uses its vanilla types.
+
 ## 0.39.1-26.2 — 2026-12-22
 
 - config.yml: every setting now has a short explanation in plain English, which the config editor (/vadmin config) shows as well. The file lists the common settings first and groups the technical ones under ADVANCED headings. No setting, default or behaviour changed, and an existing config.yml is kept as it is.

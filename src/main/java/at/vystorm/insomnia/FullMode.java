@@ -108,7 +108,7 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
             tickGuard = new TickGuard(core::high, 60_000L);
             plugin.saveDefaultConfig();
             messages = new Messages(api.lang().register(plugin));
-            config = new InsomniaConfig(plugin);
+            config = new InsomniaConfig(plugin, api.data().yaml());
             config.personalVolume(p -> api.settings().prefs().number(plugin, p, "hallucination_volume", 100));
             config.bindMessages(messages);
             config.bindFlags(InsomniaFlags.register(api, plugin, messages.lang()));
@@ -229,7 +229,7 @@ final class FullMode implements VystormInsomniaPlugin.Mode {
                 core.high("Player menu entry could not be registered: " + failure);
             }
 
-            registerCommands(command, new DreamCommand(dreams));
+            registerCommands(command, new DreamCommand(dreams, messages));
 
             plugin.getServer().getServicesManager().register(InsomniaApi.class, fatigue, plugin, ServicePriority.Normal);
             try {

@@ -64,4 +64,35 @@ class SleepCountTest {
         assertFalse(InsomniaConfig.worldListed(List.of(), "world"));
         assertFalse(InsomniaConfig.worldListed(null, "world"));
     }
+
+    @Test void worldPatternsUseStarAndQuestionMark() {
+        assertTrue(InsomniaConfig.worldListed(List.of("dungeon_*"), "Dungeon_4711"));
+        assertTrue(InsomniaConfig.worldListed(List.of("*_temp"), "arena_temp"));
+        assertTrue(InsomniaConfig.worldListed(List.of("run?"), "run7"));
+        assertTrue(InsomniaConfig.worldListed(List.of("*"), "anything"));
+        assertFalse(InsomniaConfig.worldListed(List.of("dungeon_*"), "world"));
+        assertFalse(InsomniaConfig.worldListed(List.of("run?"), "run12"));
+        assertFalse(InsomniaConfig.worldListed(List.of("   "), "world"));
+    }
+
+    @Test void whitelistLimitsWorldsAndBlacklistWins() {
+        List<String> none = List.of();
+        // no lists: on everywhere
+        assertFalse(InsomniaConfig.worldOff(none, none, "world", "InsomniaDream"));
+        // blacklist only
+        assertTrue(InsomniaConfig.worldOff(none, List.of("lobby"), "Lobby", "InsomniaDream"));
+        assertFalse(InsomniaConfig.worldOff(none, List.of("lobby"), "world", "InsomniaDream"));
+        // whitelist only: listed worlds on, every other world (temporary worlds of other plugins) off
+        List<String> survival = List.of("world", "world_nether");
+        assertFalse(InsomniaConfig.worldOff(survival, none, "world_nether", "InsomniaDream"));
+        assertTrue(InsomniaConfig.worldOff(survival, none, "bw_arena_12", "InsomniaDream"));
+        // the own Dream Realm is never shut out by the whitelist, but the blacklist still counts
+        assertFalse(InsomniaConfig.worldOff(survival, none, "insomniadream", "InsomniaDream"));
+        assertTrue(InsomniaConfig.worldOff(survival, List.of("InsomniaDream"), "InsomniaDream", "InsomniaDream"));
+        // on both lists: disabled
+        assertTrue(InsomniaConfig.worldOff(List.of("survival_*"), List.of("survival_old"), "survival_old", "InsomniaDream"));
+        assertFalse(InsomniaConfig.worldOff(List.of("survival_*"), List.of("survival_old"), "survival_new", "InsomniaDream"));
+        // a whitelist of blank entries is treated as empty
+        assertFalse(InsomniaConfig.worldOff(List.of(""), none, "world", "InsomniaDream"));
+    }
 }

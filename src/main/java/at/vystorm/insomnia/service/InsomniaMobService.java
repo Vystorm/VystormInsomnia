@@ -49,8 +49,36 @@ public final class InsomniaMobService {
         return h;
     }
     public record DropDefinition(Material material, double chance, int min, int max) {}
+    /**
+     * One mob tier. {@code customMobs} (0.40.0) are MythicMobs or Vystorm Mobs references from {@code entities}
+     * ({@code mythic:ID}, {@code vystorm:ID}), spawned through Core with level {@code mobLevel} and their own stats.
+     */
     public record Tier(int id, double minFatigue, List<EntityType> types, double healthMultiplier,
-                       double damageMultiplier, List<DropDefinition> drops) {}
+                       double damageMultiplier, List<DropDefinition> drops, List<String> customMobs, int mobLevel) {
+        public Tier(int id, double minFatigue, List<EntityType> types, double healthMultiplier,
+                    double damageMultiplier, List<DropDefinition> drops) {
+            this(id, minFatigue, types, healthMultiplier, damageMultiplier, drops, List.of(), Math.max(1, id));
+        }
+    }
+
+    /** Whether an {@code entities} entry names a mob of another plugin ({@code mythic:}, {@code mythicmobs:}, {@code vystorm:}). */
+    static boolean customMobRef(String raw) {
+        if (raw == null) return false;
+        int colon = raw.indexOf(':');
+        if (colon <= 0 || colon == raw.trim().length() - 1) return false;
+        String prefix = raw.substring(0, colon).trim().toLowerCase(java.util.Locale.ROOT);
+        return prefix.equals("mythic") || prefix.equals("mythicmobs") || prefix.equals("vystorm");
+    }
+
+    /** References that failed to spawn since the last reload; each is reported once. */
+    private final Set<String> reportedCustomMobs = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    void customMobFailed(String ref) {
+        if (!reportedCustomMobs.add(ref.toLowerCase(java.util.Locale.ROOT))) return;
+        String text = "mobs.yml: '" + ref + "' could not be spawned (is MythicMobs or Vystorm Mobs installed, and does it know"
+                + " this mob?); the tier uses its other entities instead";
+        try { core.high(text); } catch (RuntimeException ignored) { if (plugin != null) plugin.getLogger().warning(text); }
+    }
     record MobMeta(UUID owner, int tier, long expiresAt) {}
 
     private static final String TAG_MOB = "insomnia_mob";
@@ -112,7 +140,12 @@ public final class InsomniaMobService {
                 }
 
                 List<EntityType> types = new ArrayList<>();
+                List<String> custom = new ArrayList<>();
                 for (String raw : section.getStringList("entities")) {
+                    if (customMobRef(raw)) {
+                        custom.add(raw.trim());
+                        continue;
+                    }
                     try {
                         EntityType type = EntityType.valueOf(raw.toUpperCase());
                         if (type.isAlive()) types.add(type);
@@ -143,10 +176,11 @@ public final class InsomniaMobService {
                 String override = section.getString("loot_table", "");
                 if (override != null && !override.isBlank()) overrides.put(id, override.trim());
                 levels.put(id, Math.max(0, Math.min(1000, section.getInt("loot_level", MobLoot.defaultLootLevel(id)))));
-                if (types.isEmpty()) problems.add("mobs.yml: tier " + key + " has no valid entities and was skipped");
+                if (types.isEmpty() && custom.isEmpty()) problems.add("mobs.yml: tier " + key + " has no valid entities and was skipped");
                 else loaded.add(new Tier(id, section.getDouble("min_fatigue", 70.0), List.copyOf(types),
                         Math.max(0.1, section.getDouble("health_multiplier", 1.0)),
-                        Math.max(0.1, section.getDouble("damage_multiplier", 1.0)), List.copyOf(drops)));
+                        Math.max(0.1, section.getDouble("damage_multiplier", 1.0)), List.copyOf(drops),
+                        List.copyOf(custom), Math.max(1, section.getInt("mob_level", id))));
             }
         }
         loaded.sort(Comparator.comparingDouble(Tier::minFatigue));
@@ -162,6 +196,7 @@ public final class InsomniaMobService {
             }
         }
         warnings = List.copyOf(problems);
+        reportedCustomMobs.clear();
     }
 
     /** Entries skipped by the last reload, for the log. */

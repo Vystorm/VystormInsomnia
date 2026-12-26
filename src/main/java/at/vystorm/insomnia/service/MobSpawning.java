@@ -14,6 +14,9 @@ import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 
+import Vystorm.vystorm_core.mob.MobRefs;
+
+import java.util.Optional;
 import java.util.Set;
 
 /** Spawns an Insomnia mob near a tired player: a standable place, the tier's scale and attributes. Server thread (Folia: the player's region thread). */
@@ -28,14 +31,21 @@ final class MobSpawning {
         if (ms.byOwner.getOrDefault(owner.getUniqueId(), Set.of()).size() >= ms.config.maxMobsPerPlayer()) return false;
         Location location = ms.spawnLocation(owner);
         if (location == null || ms.config.deniedAt(Key.INSOMNIA_MOBS, location)) return false;
-        EntityType type = tier.types().get(ms.random.nextInt(tier.types().size()));
-        Class<? extends Entity> entityClass = type.getEntityClass();
-        if (entityClass == null || !LivingEntity.class.isAssignableFrom(entityClass)) return false;
-        // Apply default visibility before the world tracker can send any spawn packet.
-        // Hiding an already spawned entity briefly exposes it to other clients.
-        LivingEntity living = owner.getWorld().spawn(location, entityClass.asSubclass(LivingEntity.class),
-                spawned -> spawned.setVisibleByDefault(false));
-        scale(living, tier);
+        int vanilla = tier.types().size();
+        int pick = ms.random.nextInt(vanilla + tier.customMobs().size());
+        LivingEntity living = null;
+        if (pick >= vanilla) {
+            Custom result = spawnCustom(tier.customMobs().get(pick - vanilla), location, tier.mobLevel());
+            if (result.unknown()) return false; // a spawn may have happened: neither retry nor replace it
+            living = result.entity();
+            if (living == null && vanilla == 0) return false;
+            if (living == null) pick = ms.random.nextInt(vanilla);
+        }
+        if (living == null) {
+            living = spawnVanilla(owner, location, tier.types().get(pick));
+            if (living == null) return false;
+            scale(living, tier);
+        }
         if (living instanceof Mob mob) {
             mob.setTarget(owner);
             mob.setPersistent(false);
@@ -44,6 +54,48 @@ final class MobSpawning {
         }
         ms.track(living, owner, tier.id(), now);
         return true;
+    }
+
+    private static LivingEntity spawnVanilla(Player owner, Location location, EntityType type) {
+        Class<? extends Entity> entityClass = type.getEntityClass();
+        if (entityClass == null || !LivingEntity.class.isAssignableFrom(entityClass)) return null;
+        // Apply default visibility before the world tracker can send any spawn packet.
+        // Hiding an already spawned entity briefly exposes it to other clients.
+        return owner.getWorld().spawn(location, entityClass.asSubclass(LivingEntity.class),
+                spawned -> spawned.setVisibleByDefault(false));
+    }
+
+    /** A plugin mob spawn: the mob, nothing (a vanilla type may stand in) or an unknown outcome (do nothing more). */
+    record Custom(LivingEntity entity, boolean unknown) {
+        static final Custom NONE = new Custom(null, false);
+        static final Custom UNKNOWN = new Custom(null, true);
+    }
+
+    /**
+     * Spawns a MythicMobs or Vystorm Mobs mob through Core ({@code api.mobs().refs()}). Those plugins spawn the entity
+     * themselves, so default visibility is switched off right after, in the same tick, before the tracker sends it to
+     * other players. Health and damage multipliers are not applied: the mob keeps the stats its plugin gives it.
+     */
+    Custom spawnCustom(String ref, Location location, int level) {
+        Optional<Entity> spawned;
+        try {
+            spawned = ms.core.api().mobs().refs().spawn(ref, location, level, ms.plugin == null ? "VystormInsomnia" : ms.plugin.getName());
+        } catch (MobRefs.UnknownOutcomeException unknown) {
+            return Custom.UNKNOWN;
+        } catch (RuntimeException | LinkageError failure) {
+            spawned = Optional.empty();
+        }
+        if (spawned == null || spawned.isEmpty()) {
+            ms.customMobFailed(ref);
+            return Custom.NONE;
+        }
+        if (!(spawned.get() instanceof LivingEntity living)) {
+            spawned.get().remove();
+            ms.customMobFailed(ref);
+            return Custom.NONE;
+        }
+        living.setVisibleByDefault(false);
+        return new Custom(living, false);
     }
 
     /**

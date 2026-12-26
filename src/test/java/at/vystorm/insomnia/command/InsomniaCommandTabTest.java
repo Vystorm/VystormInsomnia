@@ -131,7 +131,7 @@ class InsomniaCommandTabTest {
 
     @Test
     void dreamCommandsSuggestNothing() {
-        DreamCommand dream = new DreamCommand(null);
+        DreamCommand dream = new DreamCommand(null, null);
         assertEquals(List.of(), dream.onTabComplete(sender(Set.of()), mock(Command.class), "dream", new String[]{""}));
         assertEquals(List.of(), dream.onTabComplete(sender(Set.of()), mock(Command.class), "wake", new String[]{"St"}));
     }

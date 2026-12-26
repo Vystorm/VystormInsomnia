@@ -1,5 +1,6 @@
 package at.vystorm.insomnia.config;
 
+import Vystorm.vystorm_core.config.YamlFilesInterface;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.InvalidConfigurationException;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -13,18 +14,16 @@ import java.util.List;
 final class ConfigMigration {
     private ConfigMigration() {}
 
-    static YamlConfiguration strictLoad(File file) {
-        YamlConfiguration yaml = new YamlConfiguration();
-        if (!file.isFile()) return yaml;
+    static YamlConfiguration strictLoad(YamlFilesInterface yamlFiles, File file) {
+        if (!file.isFile()) return new YamlConfiguration();
         try {
-            yaml.load(file);
+            return yamlFiles.loadStrict(file);
         } catch (InvalidConfigurationException failure) {
-            // line and column of the YAML error; the file itself is never changed (0.31.1)
-            throw new IllegalArgumentException(file.getName() + " has a YAML error at " + YamlCheck.describe(failure));
+            // Core names line and column of the YAML error; the file itself is never changed (0.31.1)
+            throw new IllegalArgumentException(file.getName() + " has a YAML error at " + failure.getMessage());
         } catch (IOException failure) {
             throw new IllegalArgumentException(file.getName() + " cannot be read: " + firstLine(failure.getMessage()));
         }
-        return yaml;
     }
 
     static String firstLine(String text) {

@@ -74,7 +74,7 @@ class CalmEffectsMigrationTest {
     @Test void aServerOnTheOldDefaultsGetsTheCalmSetOnceWithTheBackup() throws Exception {
         write(oldFile(3));
         byte[] before = Files.readAllBytes(folder.resolve("config.yml"));
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         for (Effect hard : Effect.HARD) assertFalse(config.hallucinationEffectEnabled(hard.id()), hard.id());
         for (Effect effect : Effect.values()) if (effect.defaultOn()) assertTrue(config.hallucinationEffectEnabled(effect.id()), effect.id());
         assertFalse(config.microsleepUnannounced());
@@ -95,12 +95,12 @@ class CalmEffectsMigrationTest {
         saved.save(folder.resolve("config.yml").toFile());
         config.reload();
         assertTrue(config.hallucinationEffectEnabled("creeper"));
-        assertTrue(new InsomniaConfig(plugin).hallucinationEffectEnabled("creeper"));
+        assertTrue(new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT).hallucinationEffectEnabled("creeper"));
     }
 
     @Test void aReleasedServerGetsThePaceAndTheCalmSetInOneStep() throws Exception {
         write(oldFile(2));
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertEquals(2.5, config.slowdown(), 1e-9);
         assertFalse(config.hallucinationEffectEnabled("blindness"));
         assertTrue(log.stream().anyMatch(l -> l.startsWith("Fatigue pace")));
@@ -114,7 +114,7 @@ class CalmEffectsMigrationTest {
         old.set("hallucinations.effects.door", false);      // a soft one turned off
         old.set("microsleep.duration_max_seconds", 6);      // own microsleep length
         write(old);
-        InsomniaConfig config = new InsomniaConfig(plugin);
+        InsomniaConfig config = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertTrue(config.hallucinationEffectEnabled("creeper"), "own weight: kept on");
         assertEquals(30, config.hallucinationWeight("creeper", 1));
         assertFalse(config.hallucinationEffectEnabled("footsteps"));
@@ -134,7 +134,7 @@ class CalmEffectsMigrationTest {
         assertFalse(yaml.getBoolean("hallucinations.effects.sight_loss", true));
         assertFalse(InsomniaConfig.migrate(yaml), "runs once");
 
-        InsomniaConfig fresh = new InsomniaConfig(plugin);
+        InsomniaConfig fresh = new InsomniaConfig(plugin, Vystorm.vystorm_core.config.YamlFilesInterface.DEFAULT);
         assertFalse(Files.exists(folder.resolve(InsomniaConfig.PACE_BACKUP)), "the shipped file is current");
         assertFalse(fresh.hallucinationEffectEnabled("creeper"));
         assertTrue(fresh.hallucinationEffectEnabled("heavy_eyelids"));

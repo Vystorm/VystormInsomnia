@@ -6,6 +6,7 @@ import Vystorm.vystorm_core.compat.dialog.DialogRequest;
 import Vystorm.vystorm_core.lang.Localization;
 import Vystorm.vystorm_core._uiMethods.menu.MenuCategory;
 import Vystorm.vystorm_core._uiMethods.settings.ConfigSettings;
+import Vystorm.vystorm_core.config.YamlFilesInterface;
 import at.vystorm.insomnia.api.InsomniaStage;
 import at.vystorm.insomnia.model.PlayerFatigueState;
 import at.vystorm.insomnia.service.FatigueService;
@@ -76,7 +77,7 @@ public final class InsomniaMenu {
         else api.gui().registerMenu(plugin, FatiguePanel.NAME, texts.ref("menu.title"), Material.RED_BED,
                 p -> enabled.getAsBoolean() && p.hasPermission("insomnia.use"), this::open, MenuCategory.CHARACTER.group(),
                 texts.ref("menu.description"));
-        api.settings().register(plugin, settings(plugin, texts::ref).section("server", texts.ref("settings.title"),
+        api.settings().register(plugin, settings(plugin, api.data().yaml(), texts::ref).section("server", texts.ref("settings.title"),
                 texts.ref("settings.description"), ADMIN, this::applySettings));
     }
 
@@ -107,9 +108,9 @@ public final class InsomniaMenu {
      * Editable config keys; slider bounds keep the validated ranges of InsomniaConfig. Labels and descriptions are
      * {@code Lang.ref}s ({@code setting.<path>.label|desc}) so Core shows them in each admin's language.
      */
-    public static ConfigSettings settings(Plugin plugin, java.util.function.Function<String, String> ref) {
+    public static ConfigSettings settings(Plugin plugin, YamlFilesInterface yaml, java.util.function.Function<String, String> ref) {
         // never saved over a config.yml with a YAML error (Core's ConfigSettings.of(plugin) would write getConfig() over it)
-        return ConfigSettings.of(plugin::getConfig, () -> at.vystorm.insomnia.config.YamlCheck.saveConfig(plugin))
+        return ConfigSettings.of(plugin::getConfig, () -> yaml.safeSave(plugin))
                 .toggle("fatigue.enabled", ref.apply("setting.fatigue.enabled.label"), ref.apply("setting.fatigue.enabled.desc"))
                 .decimal("fatigue.slowdown", ref.apply("setting.fatigue.slowdown.label"), ref.apply("setting.fatigue.slowdown.desc"), 0.5D, 10.0D, 0.5D)
                 .decimal("fatigue.base_per_minute",ref.apply("setting.fatigue.base_per_minute.label"), ref.apply("setting.fatigue.base_per_minute.desc"), 0.0D, 1.0D, 0.005D)
