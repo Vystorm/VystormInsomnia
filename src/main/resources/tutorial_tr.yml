@@ -1,0 +1,40 @@
+title: 'Yorgunluk ve uyku'
+permission: insomnia.use
+pages:
+  - title: 'Yorgunluk ve uyku borcu'
+    text: |
+      1. Uyanıkken yorgunluk ve uyku borcu yavaşça artar; yorucu etkinlikler bunu hızlandırır.
+      2. Vystorm menüsünde (/vmenu) "Karakter" → "Yorgunluk" altında (ayrıca /insomnia) aşamanı, yorgunluğunu, uyku borcunu ve dinlenmişlik bonusunu görürsün.
+      3. Aşamalar: Dinlenmiş, Yorgun, Bitkin, Aşırı yorgun, Uykusuzluk. Her aşama değişimi duruma giden bir düğmeli ileti gönderir.
+
+  - title: 'İyi uyumak'
+    text: |
+      1. Dinlenmek yorgunluğu ve borcu sürekli azaltır. Tam dinlenmeyi tamamlamak ikisini de siler.
+      2. Çatı altında ve karanlıkta bir yatak en iyi iyileştirir; şehirlerde ve kiralık parsellerde daha iyi uyursun.
+      3. Tamamen dinlenmiş uyanırsan bir süre dinlenmişlik bonusu alırsın.
+
+  - title: 'Uyarıcılar'
+    text: |
+      1. Kafein ve benzerleri yorgunluğu bir süre bastırır.
+      2. Bir sonraki uykundan önceki her kullanım toleransını artırır ve etkiyi zayıflatır.
+      3. Etki geçince yorgunluk çöküşü gelir.
+
+  - title: 'Kamp ateşi başında dinlenme'
+    text: |
+      1. Yatağın yokken dışarıdasın? Yanan bir kamp ateşinin veya ruh kamp ateşinin yanında birkaç saniye hareketsiz dur.
+      2. Yorgunluğun yavaşça düşer, ama yalnızca bir sınıra kadar (varsayılan 30 %). Eylem çubuğu ilerlemeyi gösterir.
+      3. Hareket etmek veya savaşmak dinlenmeyi bitirir. Uyku borcu ve dinlenmişlik bonusu hâlâ yatak ister.
+
+  - title: 'Çok uzun süre uyanık kalmak'
+    text: |
+      1. "Bitkin" aşamasından itibaren sesler ve görsel bozulmalar seni yanıltır.
+      2. Çok yorgunken mikro uyku riski vardır: kısa süre uyuklarsın ve bedenin savunmasız kalır.
+      3. Kâbus canavarları yalnızca senin için belirir ve yalnızca sana saldırır. Bu noktaya gelmeden uyu.
+
+  - title: 'Yönetim'
+    permission: insomnia.admin
+    text: |
+      1. Sunucu ayarları: Ayarlar → Sunucu → Yorgunluk ve uyku; kaydetmek hemen yeniden yükler.
+      2. /insomnia admin overview (veya yorgunluk menüsündeki "Tüm oyuncular" düğmesi ya da bir oyuncuya eğilip sağ tıklama) her oyuncuyu hızlı eylemlerle listeler.
+      3. Komutlar: /insomnia admin get|setfatigue|setdebt|sleep|effect|spawnmob <player> ve /insomnia admin reload.
+      4. Metinler plugins/VystormInsomnia/lang/de.yml ve en.yml dosyalarındadır.

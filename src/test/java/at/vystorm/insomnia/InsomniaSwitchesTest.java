@@ -49,7 +49,7 @@ class InsomniaSwitchesTest {
             "hallucinations.effects.yawn", "hallucinations.effects.footsteps", "hallucinations.effects.creeper",
             "hallucinations.effects.door", "hallucinations.effects.darkness", "hallucinations.effects.blindness",
             "hallucinations.effects.shadow", "hallucinations.effects.sight_loss");
-    static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
+    static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn", "nl", "pl", "id", "ja", "ko", "tr", "vi", "el");
 
     @TempDir Path folder;
     private JavaPlugin plugin;

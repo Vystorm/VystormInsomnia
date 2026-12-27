@@ -8,7 +8,15 @@
     "it": "Alcune scelte rapide per Insomnia. Il resto resta predefinito.",
     "pt_br": "Algumas escolhas rápidas para Insomnia. O resto fica no padrão.",
     "ru": "Несколько быстрых решений для Insomnia. Остальное останется по умолчанию.",
-    "zh_cn": "Insomnia 的几个快速选项，其余保持默认。"
+    "zh_cn": "Insomnia 的几个快速选项，其余保持默认。",
+    "nl": "Een paar snelle keuzes voor Insomnia. Al het andere blijft op de standaardwaarden.",
+    "pl": "Kilka szybkich wyborów dla Insomnii. Reszta zostaje domyślna.",
+    "id": "Beberapa pilihan cepat untuk Insomnia. Selebihnya tetap default.",
+    "ja": "Insomniaのいくつかの簡単な選択です。それ以外は標準のままです。",
+    "ko": "Insomnia의 간단한 선택 몇 가지입니다. 나머지는 기본값을 유지합니다.",
+    "tr": "Insomnia için birkaç hızlı seçim. Geri kalan her şey varsayılan kalır.",
+    "vi": "Vài lựa chọn nhanh cho Insomnia. Mọi thứ còn lại giữ mặc định.",
+    "el": "Μερικές γρήγορες επιλογές για το Insomnia. Όλα τα υπόλοιπα μένουν στις προεπιλογές."
   },
   "questions": [
     {
@@ -21,7 +29,15 @@
         "it": "Quanto velocemente si stancano i giocatori?",
         "pt_br": "Com que rapidez os jogadores se cansam?",
         "ru": "Как быстро игроки устают?",
-        "zh_cn": "玩家疲劳的速度？"
+        "zh_cn": "玩家疲劳的速度？",
+        "nl": "Hoe snel moeten spelers moe worden?",
+        "pl": "Jak szybko gracze mają się męczyć?",
+        "id": "Seberapa cepat pemain harus lelah?",
+        "ja": "プレイヤーはどのくらい速く疲れますか？",
+        "ko": "플레이어가 얼마나 빨리 피곤해질까요?",
+        "tr": "Oyuncular ne kadar hızlı yorulsun?",
+        "vi": "Người chơi nên mệt nhanh đến mức nào?",
+        "el": "Πόσο γρήγορα να κουράζονται οι παίκτες;"
       },
       "type": "choice",
       "recommended": "normal",
@@ -36,7 +52,15 @@
             "it": "Lentamente (≈ 13 h 20 min)",
             "pt_br": "Devagar (≈ 13 h 20 min)",
             "ru": "Медленно (≈ 13 h 20 min)",
-            "zh_cn": "慢 (≈ 13 h 20 min)"
+            "zh_cn": "慢 (≈ 13 h 20 min)",
+            "nl": "Langzaam (≈ 13 u 20 min)",
+            "pl": "Powoli (≈ 13 godz. 20 min)",
+            "id": "Pelan (≈ 13 j 20 mnt)",
+            "ja": "ゆっくり（≈ 13時間20分）",
+            "ko": "느리게(≈ 13시간 20분)",
+            "tr": "Yavaş (≈ 13 sa 20 dk)",
+            "vi": "Chậm (≈ 13 giờ 20 phút)",
+            "el": "Αργά (≈ 13 ώ 20 λ)"
           },
           "set": {
             "config.yml:fatigue.base_per_minute": 0.125,
@@ -53,7 +77,15 @@
             "it": "Normalmente (≈ 6 h 40 min)",
             "pt_br": "Normal (≈ 6 h 40 min)",
             "ru": "Обычно (≈ 6 h 40 min)",
-            "zh_cn": "普通 (≈ 6 h 40 min)"
+            "zh_cn": "普通 (≈ 6 h 40 min)",
+            "nl": "Normaal (≈ 6 u 40 min)",
+            "pl": "Normalnie (≈ 6 godz. 40 min)",
+            "id": "Normal (≈ 6 j 40 mnt)",
+            "ja": "標準（≈ 6時間40分）",
+            "ko": "보통(≈ 6시간 40분)",
+            "tr": "Normal (≈ 6 sa 40 dk)",
+            "vi": "Bình thường (≈ 6 giờ 40 phút)",
+            "el": "Κανονικά (≈ 6 ώ 40 λ)"
           },
           "set": {
             "config.yml:fatigue.base_per_minute": 0.125,
@@ -70,7 +102,15 @@
             "it": "Velocemente (≈ 2 h 40 min)",
             "pt_br": "Rápido (≈ 2 h 40 min)",
             "ru": "Быстро (≈ 2 h 40 min)",
-            "zh_cn": "快 (≈ 2 h 40 min)"
+            "zh_cn": "快 (≈ 2 h 40 min)",
+            "nl": "Snel (≈ 2 u 40 min)",
+            "pl": "Szybko (≈ 2 godz. 40 min)",
+            "id": "Cepat (≈ 2 j 40 mnt)",
+            "ja": "速く（≈ 2時間40分）",
+            "ko": "빠르게(≈ 2시간 40분)",
+            "tr": "Hızlı (≈ 2 sa 40 dk)",
+            "vi": "Nhanh (≈ 2 giờ 40 phút)",
+            "el": "Γρήγορα (≈ 2 ώ 40 λ)"
           },
           "set": {
             "config.yml:fatigue.base_per_minute": 0.125,
@@ -89,7 +129,15 @@
         "it": "Attivare le avventure nei sogni?",
         "pt_br": "Ativar aventuras nos sonhos?",
         "ru": "Включить приключения во сне?",
-        "zh_cn": "启用梦境冒险？"
+        "zh_cn": "启用梦境冒险？",
+        "nl": "Droomavonturen inschakelen?",
+        "pl": "Włączyć przygody w snach?",
+        "id": "Aktifkan petualangan mimpi?",
+        "ja": "夢の冒険を有効にしますか？",
+        "ko": "꿈 모험을 켤까요?",
+        "tr": "Rüya maceraları etkinleştirilsin mi?",
+        "vi": "Bật cuộc phiêu lưu trong mơ?",
+        "el": "Να ενεργοποιηθούν οι περιπέτειες ονείρων;"
       },
       "type": "choice",
       "recommended": "on",
@@ -104,7 +152,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:dream.enabled": true
@@ -120,7 +176,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:dream.enabled": false
@@ -138,7 +202,15 @@
         "it": "Consentire di dormire di giorno?",
         "pt_br": "Permitir dormir de dia?",
         "ru": "Разрешить сон днём?",
-        "zh_cn": "允许白天睡觉？"
+        "zh_cn": "允许白天睡觉？",
+        "nl": "Overdag slapen toestaan?",
+        "pl": "Zezwolić na spanie w dzień?",
+        "id": "Izinkan tidur di siang hari?",
+        "ja": "昼間に眠ることを許可しますか？",
+        "ko": "낮에 자는 것을 허용할까요?",
+        "tr": "Gündüz uyumaya izin verilsin mi?",
+        "vi": "Cho phép ngủ vào ban ngày?",
+        "el": "Να επιτρέπεται ο ύπνος μέρα;"
       },
       "type": "choice",
       "recommended": "on",
@@ -153,7 +225,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:sleep.daytime.enabled": true
@@ -169,7 +249,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:sleep.daytime.enabled": false
@@ -187,7 +275,15 @@
         "it": "Ricordare ai giocatori stanchi di dormire?",
         "pt_br": "Lembrar jogadores cansados de dormir?",
         "ru": "Напоминать уставшим игрокам о сне?",
-        "zh_cn": "提醒疲劳的玩家睡觉？"
+        "zh_cn": "提醒疲劳的玩家睡觉？",
+        "nl": "Vermoeide spelers eraan herinneren te slapen?",
+        "pl": "Przypominać zmęczonym graczom o spaniu?",
+        "id": "Ingatkan pemain yang lelah untuk tidur?",
+        "ja": "疲れたプレイヤーに眠るよう知らせますか？",
+        "ko": "피곤한 플레이어에게 자라고 알릴까요?",
+        "tr": "Yorgun oyunculara uyumaları hatırlatılsın mı?",
+        "vi": "Nhắc người chơi mệt đi ngủ?",
+        "el": "Να υπενθυμίζεται στους κουρασμένους παίκτες να κοιμηθούν;"
       },
       "type": "choice",
       "recommended": "on",
@@ -202,7 +298,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:debt_reminder.enabled": true
@@ -218,7 +322,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:debt_reminder.enabled": false
@@ -236,7 +348,15 @@
         "it": "Attivare la sfida incubo settimanale (modificatori, classifica, ricompensa)?",
         "pt_br": "Ativar o desafio semanal de pesadelo (modificadores, ranking, recompensa)?",
         "ru": "Включить еженедельный кошмар (модификаторы, рейтинг, награда)?",
-        "zh_cn": "启用每周梦魇挑战（修饰、排行榜、每周奖励）？"
+        "zh_cn": "启用每周梦魇挑战（修饰、排行榜、每周奖励）？",
+        "nl": "De wekelijkse nachtmerrie-uitdaging laten draaien (modificatoren, bord, weekbeloning)?",
+        "pl": "Uruchomić cotygodniowe wyzwanie koszmaru (modyfikatory, tablica, nagroda tygodniowa)?",
+        "id": "Jalankan tantangan mimpi buruk mingguan (modifikator, papan, hadiah mingguan)?",
+        "ja": "週間悪夢チャレンジを実施しますか？（修飾効果、掲示板、週間報酬）",
+        "ko": "주간 악몽 도전을 진행할까요? (수정자, 게시판, 주간 보상)",
+        "tr": "Haftalık kâbus meydan okuması çalıştırılsın mı (değiştiriciler, pano, haftalık ödül)?",
+        "vi": "Chạy thử thách ác mộng hàng tuần (hiệu chỉnh, bảng xếp hạng, thưởng tuần)?",
+        "el": "Να τρέχει η εβδομαδιαία πρόκληση εφιάλτη (τροποποιητές, πίνακας, εβδομαδιαία ανταμοιβή);"
       },
       "type": "choice",
       "recommended": "on",
@@ -251,7 +371,15 @@
             "it": "Attivo",
             "pt_br": "Ligado",
             "ru": "Вкл.",
-            "zh_cn": "开启"
+            "zh_cn": "开启",
+            "nl": "Aan",
+            "pl": "Wł.",
+            "id": "Aktif",
+            "ja": "オン",
+            "ko": "켜기",
+            "tr": "Açık",
+            "vi": "Bật",
+            "el": "Ενεργό"
           },
           "set": {
             "config.yml:dream.weekly.enabled": true
@@ -267,7 +395,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:dream.weekly.enabled": false
@@ -285,7 +421,15 @@
         "it": "Dopo quanta inattività sospendere la fatica?",
         "pt_br": "Após quanto tempo de inatividade pausar a fadiga?",
         "ru": "Через сколько минут бездействия приостановить усталость?",
-        "zh_cn": "停止活动多久后暂停增加疲劳？"
+        "zh_cn": "停止活动多久后暂停增加疲劳？",
+        "nl": "Vermoeidheid pauzeren na hoeveel inactiviteit?",
+        "pl": "Po jakim czasie bezczynności wstrzymać zmęczenie?",
+        "id": "Jeda kelelahan setelah berapa lama tidak aktif?",
+        "ja": "どのくらい操作がないと疲労を止めますか？",
+        "ko": "얼마나 활동이 없으면 피로를 멈출까요?",
+        "tr": "Hareketsizlik ne kadar sürünce yorgunluk duraklatılsın?",
+        "vi": "Tạm dừng mệt mỏi sau bao lâu không hoạt động?",
+        "el": "Μετά από πόση αδράνεια να σταματά η κούραση;"
       },
       "type": "choice",
       "recommended": "five",
@@ -300,7 +444,15 @@
             "it": "5 min",
             "pt_br": "5 min",
             "ru": "5 min",
-            "zh_cn": "5 分钟"
+            "zh_cn": "5 分钟",
+            "nl": "5 min",
+            "pl": "5 min",
+            "id": "5 mnt",
+            "ja": "5分",
+            "ko": "5분",
+            "tr": "5 dk",
+            "vi": "5 phút",
+            "el": "5 λεπτά"
           },
           "set": {
             "config.yml:fatigue.pause-afk.enabled": true,
@@ -317,7 +469,15 @@
             "it": "10 min",
             "pt_br": "10 min",
             "ru": "10 min",
-            "zh_cn": "10 分钟"
+            "zh_cn": "10 分钟",
+            "nl": "10 min",
+            "pl": "10 min",
+            "id": "10 mnt",
+            "ja": "10分",
+            "ko": "10분",
+            "tr": "10 dk",
+            "vi": "10 phút",
+            "el": "10 λεπτά"
           },
           "set": {
             "config.yml:fatigue.pause-afk.enabled": true,
@@ -334,7 +494,15 @@
             "it": "15 min",
             "pt_br": "15 min",
             "ru": "15 min",
-            "zh_cn": "15 分钟"
+            "zh_cn": "15 分钟",
+            "nl": "15 min",
+            "pl": "15 min",
+            "id": "15 mnt",
+            "ja": "15分",
+            "ko": "15분",
+            "tr": "15 dk",
+            "vi": "15 phút",
+            "el": "15 λεπτά"
           },
           "set": {
             "config.yml:fatigue.pause-afk.enabled": true,
@@ -351,7 +519,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:fatigue.pause-afk.enabled": false
@@ -369,7 +545,15 @@
         "it": "Accelerare il tempo quando dormono abbastanza giocatori?",
         "pt_br": "Acelerar o tempo quando jogadores suficientes dormem?",
         "ru": "Ускорять время, когда спит достаточно игроков?",
-        "zh_cn": "达到睡眠人数要求时是否加快时间？"
+        "zh_cn": "达到睡眠人数要求时是否加快时间？",
+        "nl": "De gedeelde klok versnellen als genoeg spelers slapen?",
+        "pl": "Przyspieszać wspólny zegar, gdy śpi dość graczy?",
+        "id": "Percepat jam bersama saat cukup banyak pemain tidur?",
+        "ja": "十分な数のプレイヤーが眠ったら、共通の時計を加速しますか？",
+        "ko": "충분한 플레이어가 자면 공용 시계를 빠르게 할까요?",
+        "tr": "Yeterince oyuncu uyuyunca ortak saat hızlandırılsın mı?",
+        "vi": "Tăng tốc đồng hồ chung khi đủ người chơi ngủ?",
+        "el": "Να επιταχύνεται το κοινό ρολόι όταν κοιμούνται αρκετοί παίκτες;"
       },
       "type": "choice",
       "recommended": "night",
@@ -384,7 +568,15 @@
             "it": "Solo di notte",
             "pt_br": "Só à noite",
             "ru": "Только ночью",
-            "zh_cn": "仅夜间"
+            "zh_cn": "仅夜间",
+            "nl": "Alleen 's nachts",
+            "pl": "Tylko w nocy",
+            "id": "Hanya malam",
+            "ja": "夜のみ",
+            "ko": "밤에만",
+            "tr": "Yalnızca gece",
+            "vi": "Chỉ ban đêm",
+            "el": "Μόνο τη νύχτα"
           },
           "set": {
             "config.yml:sleep.acceleration.enabled": true,
@@ -401,7 +593,15 @@
             "it": "Giorno e notte",
             "pt_br": "Dia e noite",
             "ru": "Днём и ночью",
-            "zh_cn": "白天和夜间"
+            "zh_cn": "白天和夜间",
+            "nl": "Dag en nacht",
+            "pl": "Dzień i noc",
+            "id": "Siang dan malam",
+            "ja": "昼と夜",
+            "ko": "낮과 밤",
+            "tr": "Gündüz ve gece",
+            "vi": "Ban ngày và ban đêm",
+            "el": "Ημέρα και νύχτα"
           },
           "set": {
             "config.yml:sleep.acceleration.enabled": true,
@@ -418,7 +618,15 @@
             "it": "Disattivo",
             "pt_br": "Desligado",
             "ru": "Выкл.",
-            "zh_cn": "关闭"
+            "zh_cn": "关闭",
+            "nl": "Uit",
+            "pl": "Wył.",
+            "id": "Nonaktif",
+            "ja": "オフ",
+            "ko": "끄기",
+            "tr": "Kapalı",
+            "vi": "Tắt",
+            "el": "Ανενεργό"
           },
           "set": {
             "config.yml:sleep.acceleration.enabled": false
@@ -439,7 +647,15 @@
           "it": "Stanchezza",
           "pt_br": "Cansaço",
           "ru": "Усталость",
-          "zh_cn": "疲劳"
+          "zh_cn": "疲劳",
+          "nl": "Vermoeidheid",
+          "pl": "Zmęczenie",
+          "id": "Kelelahan",
+          "ja": "疲労",
+          "ko": "피로",
+          "tr": "Yorgunluk",
+          "vi": "Mệt mỏi",
+          "el": "Κούραση"
         },
         "description": {
           "en": "Players get tired while awake (faster when sprinting, mining or fighting) and become slower; coffee and other stimulants, resting at a campfire and a one-time second wind help.",
@@ -449,7 +665,15 @@
           "it": "I giocatori si stancano restando svegli (più in fretta correndo, scavando o combattendo) e rallentano; caffè e altri stimolanti, il riposo al falò e un secondo fiato una tantum aiutano.",
           "pt_br": "Jogadores se cansam acordados (mais rápido correndo, minerando ou lutando) e ficam mais lentos; café e outros estimulantes, descansar numa fogueira e um fôlego extra único ajudam.",
           "ru": "Игроки устают, пока бодрствуют (быстрее при беге, добыче и бою), и становятся медленнее; помогают кофе и другие стимуляторы, отдых у костра и разовое второе дыхание.",
-          "zh_cn": "玩家清醒时会逐渐疲劳（冲刺、挖掘或战斗时更快）并变慢；咖啡等提神物、在营火旁休息和一次性的“第二口气”会有帮助。"
+          "zh_cn": "玩家清醒时会逐渐疲劳（冲刺、挖掘或战斗时更快）并变慢；咖啡等提神物、在营火旁休息和一次性的“第二口气”会有帮助。",
+          "nl": "Spelers worden moe terwijl ze wakker zijn (sneller bij sprinten, delven of vechten) en worden trager; koffie en andere stimulerende middelen, rusten bij een kampvuur en een eenmalige tweede adem helpen.",
+          "pl": "Gracze męczą się, gdy nie śpią (szybciej podczas sprintu, kopania lub walki) i stają się wolniejsi; pomagają kawa i inne środki pobudzające, odpoczynek przy ognisku i jednorazowy drugi oddech.",
+          "id": "Pemain menjadi lelah saat terjaga (lebih cepat saat berlari, menambang, atau bertarung) dan bergerak lebih lambat; kopi dan stimulan lain, istirahat di api unggun, serta napas kedua sekali pakai membantu.",
+          "ja": "起きている間にプレイヤーは疲れ（ダッシュ、採掘、戦闘では速く）、動きが遅くなります。コーヒーなどの刺激物、焚き火での休憩、一度きりのセカンドウィンドが役立ちます。",
+          "ko": "플레이어는 깨어 있는 동안 피곤해지고(달리기, 채굴, 전투 시 더 빠르게) 느려집니다. 커피 등 각성제, 모닥불 휴식, 1회용 두 번째 숨이 도움이 됩니다.",
+          "tr": "Oyuncular uyanıkken yorulur (koşarken, madencilikte veya savaşta daha hızlı) ve yavaşlar; kahve ve diğer uyarıcılar, kamp ateşi başında dinlenme ve tek seferlik ikinci nefes yardımcı olur.",
+          "vi": "Người chơi mệt khi còn thức (nhanh hơn khi chạy nhanh, đào hoặc chiến đấu) và trở nên chậm chạp; cà phê và các chất kích thích khác, nghỉ bên lửa trại và hơi thở thứ hai dùng một lần sẽ giúp ích.",
+          "el": "Οι παίκτες κουράζονται όσο είναι ξύπνιοι (πιο γρήγορα σε τρέξιμο, εξόρυξη ή μάχη) και γίνονται πιο αργοί· βοηθούν ο καφές και άλλα διεγερτικά, η ξεκούραση σε φωτιά κατασκήνωσης και μια εφάπαξ δεύτερη ανάσα."
         },
         "recommended": true,
         "switches": [
@@ -470,7 +694,15 @@
           "it": "Sonno e bonus di riposo",
           "pt_br": "Sono e bônus de descanso",
           "ru": "Сон и бонус отдыха",
-          "zh_cn": "睡眠与休息加成"
+          "zh_cn": "睡眠与休息加成",
+          "nl": "Slaap en uitgerust-bonus",
+          "pl": "Sen i bonus wypoczęcia",
+          "id": "Tidur dan bonus segar",
+          "ja": "睡眠と休息ボーナス",
+          "ko": "수면과 휴식 보너스",
+          "tr": "Uyku ve dinlenmişlik bonusu",
+          "vi": "Giấc ngủ và thưởng nghỉ ngơi",
+          "el": "Ύπνος και μπόνους ξεκούρασης"
         },
         "description": {
           "en": "Sleep in stages that take away fatigue and sleep debt, naps in the daytime, faster nights while players sleep, sleep quality from the bedroom, and a rested bonus afterwards. Off: beds work as in vanilla.",
@@ -480,7 +712,15 @@
           "it": "Sonno a fasi che toglie stanchezza e debito di sonno, pisolini di giorno, notti più veloci mentre i giocatori dormono, qualità del sonno dalla camera e poi un bonus di riposo. Spento: i letti funzionano come in vanilla.",
           "pt_br": "Sono em fases que tira cansaço e dívida de sono, cochilos de dia, noites mais rápidas enquanto jogadores dormem, qualidade do sono pelo quarto e depois um bônus de descanso. Desligado: camas como no vanilla.",
           "ru": "Сон по фазам снимает усталость и недосып, дневной сон, ускоренные ночи во время сна, качество сна зависит от спальни, а после — бонус отдыха. Выключено: кровати работают как в ванилле.",
-          "zh_cn": "分阶段的睡眠会消除疲劳和睡眠债，白天可以小睡，玩家睡觉时夜晚过得更快，睡眠质量取决于卧室，醒来后获得休息加成。关闭时床与原版相同。"
+          "zh_cn": "分阶段的睡眠会消除疲劳和睡眠债，白天可以小睡，玩家睡觉时夜晚过得更快，睡眠质量取决于卧室，醒来后获得休息加成。关闭时床与原版相同。",
+          "nl": "Slaap in fasen die vermoeidheid en slaapschuld wegnemen, dutjes overdag, snellere nachten terwijl spelers slapen, slaapkwaliteit door de slaapkamer en daarna een uitgerust-bonus. Uit: bedden werken zoals in vanilla.",
+          "pl": "Sen w etapach, który usuwa zmęczenie i dług snu, drzemki w dzień, szybsze noce, gdy gracze śpią, jakość snu zależna od sypialni, a potem bonus wypoczęcia. Wył.: łóżka działają jak w vanilla.",
+          "id": "Tidur bertahap yang menghilangkan kelelahan dan utang tidur, tidur siang, malam yang lebih cepat saat pemain tidur, kualitas tidur dari kamar tidur, dan bonus segar sesudahnya. Mati: tempat tidur berfungsi seperti vanilla.",
+          "ja": "疲労と睡眠負債を取り除く段階的な睡眠、昼寝、眠るプレイヤーがいる間の夜の短縮、寝室による睡眠の質、そして後の休息ボーナス。オフ: ベッドはバニラ通りに動きます。",
+          "ko": "피로와 수면 부채를 덜어 주는 단계별 수면, 낮잠, 플레이어가 잘 때 빨라지는 밤, 침실에 따른 수면 품질, 그리고 이후의 휴식 보너스. 끔: 침대는 바닐라처럼 동작합니다.",
+          "tr": "Yorgunluğu ve uyku borcunu alan aşamalı uyku, gündüz şekerlemeleri, oyuncular uyurken hızlanan geceler, yatak odasından gelen uyku kalitesi ve sonrasında dinlenmişlik bonusu. Kapalı: yataklar vanilla gibi çalışır.",
+          "vi": "Giấc ngủ theo giai đoạn làm giảm mệt mỏi và nợ ngủ, ngủ trưa ban ngày, đêm nhanh hơn khi người chơi ngủ, chất lượng giấc ngủ theo phòng ngủ, và thưởng nghỉ ngơi sau đó. Tắt: giường hoạt động như vanilla.",
+          "el": "Ύπνος σε στάδια που αφαιρεί κούραση και χρέος ύπνου, υπνάκοι ημέρας, πιο γρήγορες νύχτες όσο κοιμούνται οι παίκτες, ποιότητα ύπνου από το υπνοδωμάτιο και μετά μπόνους ξεκούρασης. Ανενεργό: τα κρεβάτια δουλεύουν όπως στο vanilla."
         },
         "recommended": true,
         "switches": [
@@ -504,7 +744,15 @@
           "it": "Allucinazioni",
           "pt_br": "Alucinações",
           "ru": "Галлюцинации",
-          "zh_cn": "幻觉"
+          "zh_cn": "幻觉",
+          "nl": "Hallucinaties",
+          "pl": "Halucynacje",
+          "id": "Halusinasi",
+          "ja": "幻覚",
+          "ko": "환각",
+          "tr": "Halüsinasyonlar",
+          "vi": "Ảo giác",
+          "el": "Ψευδαισθήσεις"
         },
         "description": {
           "en": "Very tired players hear whispers, see ghost blocks, a dark figure or heavy eyelids. Only the player concerned notices them.",
@@ -514,7 +762,15 @@
           "it": "I giocatori molto stanchi sentono sussurri, vedono blocchi fantasma, una figura scura o palpebre pesanti. Solo il giocatore interessato li nota.",
           "pt_br": "Jogadores muito cansados ouvem sussurros, veem blocos fantasmas, uma figura escura ou pálpebras pesadas. Só o próprio jogador percebe.",
           "ru": "Очень уставшие игроки слышат шёпот, видят призрачные блоки, тёмную фигуру или тяжелеющие веки. Замечает это только сам игрок.",
-          "zh_cn": "非常疲劳的玩家会听到低语、看到幻影方块、黑色身影或眼皮沉重。只有当事玩家能察觉。"
+          "zh_cn": "非常疲劳的玩家会听到低语、看到幻影方块、黑色身影或眼皮沉重。只有当事玩家能察觉。",
+          "nl": "Zeer vermoeide spelers horen gefluister, zien spookblokken, een donkere gestalte of zware oogleden. Alleen de betrokken speler merkt ze op.",
+          "pl": "Bardzo zmęczeni gracze słyszą szepty, widzą duchy bloków, ciemną postać lub ciężkie powieki. Zauważa je tylko dany gracz.",
+          "id": "Pemain yang sangat lelah mendengar bisikan, melihat blok hantu, sosok gelap, atau kelopak mata berat. Hanya pemain yang bersangkutan yang menyadarinya.",
+          "ja": "とても疲れたプレイヤーには、ささやき、幽霊ブロック、黒い人影、重いまぶたが現れます。気づくのは本人だけです。",
+          "ko": "아주 피곤한 플레이어는 속삭임을 듣고, 유령 블록, 어두운 형체, 무거운 눈꺼풀을 봅니다. 당사자만 알아챕니다.",
+          "tr": "Çok yorgun oyuncular fısıltılar duyar, hayalet bloklar, karanlık bir figür veya ağır göz kapakları görür. Bunları yalnızca ilgili oyuncu fark eder.",
+          "vi": "Người chơi rất mệt nghe thấy tiếng thì thầm, thấy khối ma, một bóng đen hoặc mí mắt nặng. Chỉ người chơi đó nhận ra.",
+          "el": "Οι πολύ κουρασμένοι παίκτες ακούν ψίθυρους, βλέπουν μπλοκ φαντάσματα, μια σκοτεινή φιγούρα ή βαριά βλέφαρα. Τα αντιλαμβάνεται μόνο ο ίδιος ο παίκτης."
         },
         "recommended": true,
         "switches": [
@@ -544,7 +800,15 @@
           "it": "Microsonno",
           "pt_br": "Microssono",
           "ru": "Микросон",
-          "zh_cn": "微睡眠"
+          "zh_cn": "微睡眠",
+          "nl": "Microslaap",
+          "pl": "Mikrosen",
+          "id": "Tidur mikro",
+          "ja": "微睡",
+          "ko": "미세 수면",
+          "tr": "Mikro uyku",
+          "vi": "Ngủ chớp",
+          "el": "Μικροϋπνία"
         },
         "description": {
           "en": "Overtired players who stand idle get a warning and then nod off for a moment. Never while busy or in combat.",
@@ -554,7 +818,15 @@
           "it": "I giocatori sfiniti che restano fermi ricevono un avviso e poi si appisolano per un attimo. Mai se occupati o in combattimento.",
           "pt_br": "Jogadores exaustos parados recebem um aviso e depois cochilam por um instante. Nunca ocupados ou em combate.",
           "ru": "Переутомлённые игроки, стоящие без дела, получают предупреждение и ненадолго задрёмывают. Никогда во время дела или боя.",
-          "zh_cn": "过度疲劳且站着不动的玩家会先收到警告，然后短暂打盹。忙碌或战斗时不会发生。"
+          "zh_cn": "过度疲劳且站着不动的玩家会先收到警告，然后短暂打盹。忙碌或战斗时不会发生。",
+          "nl": "Oververmoeide spelers die stilstaan krijgen een waarschuwing en dommelen dan even in. Nooit tijdens bezigheden of gevechten.",
+          "pl": "Przemęczeni gracze stojący bezczynnie dostają ostrzeżenie, a potem na chwilę przysypiają. Nigdy podczas zajęć ani walki.",
+          "id": "Pemain yang kelelahan berat dan diam mendapat peringatan lalu terkantuk sesaat. Tidak pernah saat sibuk atau bertarung.",
+          "ja": "過労のプレイヤーがじっと立っていると、警告のあと一瞬うとうとします。作業中や戦闘中には起きません。",
+          "ko": "과로한 플레이어가 가만히 서 있으면 경고 후 잠깐 졸게 됩니다. 활동 중이나 전투 중에는 절대 그렇지 않습니다.",
+          "tr": "Aşırı yorgun oyuncular boş dururken uyarı alır, sonra bir an uyuklar. Meşgulken veya savaştayken asla.",
+          "vi": "Người chơi quá mệt đứng yên sẽ nhận cảnh báo rồi gà gật trong chốc lát. Không bao giờ khi đang bận hay giao tranh.",
+          "el": "Οι υπερκουρασμένοι παίκτες που στέκονται αδρανείς παίρνουν προειδοποίηση και μετά αποκοιμιούνται για λίγο. Ποτέ όταν είναι απασχολημένοι ή σε μάχη."
         },
         "recommended": true,
         "switches": [
@@ -572,7 +844,15 @@
           "it": "Mostri dell’insonnia",
           "pt_br": "Criaturas da insônia",
           "ru": "Мобы бессонницы",
-          "zh_cn": "失眠怪物"
+          "zh_cn": "失眠怪物",
+          "nl": "Insomnia-wezens",
+          "pl": "Stwory Insomnii",
+          "id": "Makhluk Insomnia",
+          "ja": "不眠のモブ",
+          "ko": "불면 몹",
+          "tr": "Insomnia yaratıkları",
+          "vi": "Sinh vật Insomnia",
+          "el": "Πλάσματα Insomnia"
         },
         "description": {
           "en": "Players who stay awake for too long are hunted by special mobs that drop dream shards.",
@@ -582,7 +862,15 @@
           "it": "I giocatori che restano svegli troppo a lungo vengono cacciati da mostri speciali che lasciano frammenti di sogno.",
           "pt_br": "Jogadores acordados por tempo demais são caçados por criaturas especiais que deixam fragmentos de sonho.",
           "ru": "Игроков, которые слишком долго не спят, преследуют особые мобы, из которых выпадают осколки сна.",
-          "zh_cn": "长时间不睡觉的玩家会被特殊怪物追猎，它们会掉落梦境碎片。"
+          "zh_cn": "长时间不睡觉的玩家会被特殊怪物追猎，它们会掉落梦境碎片。",
+          "nl": "Spelers die te lang wakker blijven worden opgejaagd door speciale wezens die droomscherven laten vallen.",
+          "pl": "Gracze, którzy zbyt długo nie śpią, są ścigani przez specjalne stwory, które upuszczają odłamki snów.",
+          "id": "Pemain yang terjaga terlalu lama diburu makhluk khusus yang menjatuhkan serpihan mimpi.",
+          "ja": "起きすぎたプレイヤーは、夢の欠片を落とす特別なモブに狙われます。",
+          "ko": "너무 오래 깨어 있는 플레이어는 꿈 조각을 떨구는 특수 몹에게 쫓깁니다.",
+          "tr": "Çok uzun süre uyanık kalan oyuncular, rüya parçaları düşüren özel yaratıklar tarafından avlanır.",
+          "vi": "Người chơi thức quá lâu bị các sinh vật đặc biệt săn đuổi, chúng rơi ra mảnh giấc mơ.",
+          "el": "Οι παίκτες που μένουν ξύπνιοι για πάρα πολύ κυνηγιούνται από ειδικά πλάσματα που ρίχνουν θραύσματα ονείρων."
         },
         "recommended": true,
         "switches": [
@@ -599,7 +887,15 @@
           "it": "Regno dei sogni",
           "pt_br": "Reino dos Sonhos",
           "ru": "Мир снов",
-          "zh_cn": "梦境领域"
+          "zh_cn": "梦境领域",
+          "nl": "Droomrijk",
+          "pl": "Kraina Snów",
+          "id": "Alam Mimpi",
+          "ja": "夢の世界",
+          "ko": "꿈의 세계",
+          "tr": "Rüya Diyarı",
+          "vi": "Cõi Mộng",
+          "el": "Βασίλειο των Ονείρων"
         },
         "description": {
           "en": "Sleeping players can enter a dream world with quests, companions, dungeons, weekly dreams and loot. The dream world is generated only once this is on.",
@@ -609,7 +905,15 @@
           "it": "I giocatori addormentati possono entrare in un mondo dei sogni con missioni, compagni, dungeon, sogni settimanali e bottino. Il mondo dei sogni viene generato solo quando è attivo.",
           "pt_br": "Jogadores dormindo podem entrar num mundo dos sonhos com missões, companheiros, masmorras, sonhos semanais e saque. O mundo dos sonhos só é gerado quando isto estiver ligado.",
           "ru": "Спящие игроки могут попасть в мир снов с заданиями, спутниками, подземельями, еженедельными снами и добычей. Мир снов создаётся только после включения.",
-          "zh_cn": "睡觉的玩家可以进入梦境世界，其中有任务、同伴、地牢、每周梦境和战利品。只有开启后才会生成梦境世界。"
+          "zh_cn": "睡觉的玩家可以进入梦境世界，其中有任务、同伴、地牢、每周梦境和战利品。只有开启后才会生成梦境世界。",
+          "nl": "Slapende spelers kunnen een droomwereld betreden met quests, metgezellen, dungeons, wekelijkse dromen en buit. De droomwereld wordt pas gegenereerd als dit aan staat.",
+          "pl": "Śpiący gracze mogą wejść do świata snów z zadaniami, towarzyszami, lochami, cotygodniowymi snami i łupami. Świat snów jest generowany dopiero po włączeniu tej opcji.",
+          "id": "Pemain yang tidur bisa memasuki dunia mimpi dengan quest, pendamping, dungeon, mimpi mingguan, dan jarahan. Dunia mimpi baru dibuat setelah ini dinyalakan.",
+          "ja": "眠っているプレイヤーは、クエスト、仲間、ダンジョン、週間の夢、戦利品のある夢の世界に入れます。夢の世界はこれをオンにして初めて生成されます。",
+          "ko": "잠든 플레이어는 퀘스트, 동료, 던전, 주간 꿈, 전리품이 있는 꿈의 세계에 들어갈 수 있습니다. 꿈의 세계는 이 옵션을 켜야 생성됩니다.",
+          "tr": "Uyuyan oyuncular görevler, yoldaşlar, zindanlar, haftalık rüyalar ve ganimetle dolu bir rüya dünyasına girebilir. Rüya dünyası ancak bu açıldığında oluşturulur.",
+          "vi": "Người chơi đang ngủ có thể vào thế giới giấc mơ với nhiệm vụ, bạn đồng hành, hầm ngục, giấc mơ hàng tuần và chiến lợi phẩm. Thế giới giấc mơ chỉ được tạo khi bật mục này.",
+          "el": "Οι παίκτες που κοιμούνται μπορούν να μπουν σε έναν κόσμο ονείρων με αποστολές, συντρόφους, μπουντρούμια, εβδομαδιαία όνειρα και λάφυρα. Ο κόσμος ονείρων δημιουργείται μόνο όταν αυτό είναι ενεργό."
         },
         "recommended": true,
         "switches": [
@@ -638,7 +942,15 @@
           "it": "Solo stanchezza e sonno migliore",
           "pt_br": "Só cansaço e sono melhor",
           "ru": "Только усталость и улучшенный сон",
-          "zh_cn": "仅疲劳与更好的睡眠"
+          "zh_cn": "仅疲劳与更好的睡眠",
+          "nl": "Alleen vermoeidheid en beter slapen",
+          "pl": "Tylko zmęczenie i lepszy sen",
+          "id": "Hanya kelelahan dan tidur lebih baik",
+          "ja": "疲労とよりよい睡眠のみ",
+          "ko": "피로와 더 나은 수면만",
+          "tr": "Yalnızca yorgunluk ve daha iyi uyku",
+          "vi": "Chỉ mệt mỏi và giấc ngủ tốt hơn",
+          "el": "Μόνο κούραση και καλύτερος ύπνος"
         },
         "groups": [
           "fatigue",
@@ -655,7 +967,15 @@
           "it": "Solo sonno migliore (nessuno si stanca)",
           "pt_br": "Só sono melhor (ninguém se cansa)",
           "ru": "Только улучшенный сон (никто не устаёт)",
-          "zh_cn": "仅更好的睡眠（不会疲劳）"
+          "zh_cn": "仅更好的睡眠（不会疲劳）",
+          "nl": "Alleen beter slapen (niemand wordt moe)",
+          "pl": "Tylko lepszy sen (nikt się nie męczy)",
+          "id": "Hanya tidur lebih baik (tidak ada yang lelah)",
+          "ja": "よりよい睡眠のみ（誰も疲れない）",
+          "ko": "더 나은 수면만(아무도 피곤해지지 않음)",
+          "tr": "Yalnızca daha iyi uyku (kimse yorulmaz)",
+          "vi": "Chỉ giấc ngủ tốt hơn (không ai mệt)",
+          "el": "Μόνο καλύτερος ύπνος (κανείς δεν κουράζεται)"
         },
         "groups": [
           "sleep"

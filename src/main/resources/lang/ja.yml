@@ -1,0 +1,911 @@
+# VystormInsomnia – 日本語テキスト（Vystorm Coreローカライズ、最終フォールバック）。旧式の色コード（&7）とMiniMessageの
+# どちらも使えます。チャットメッセージの先頭には"prefix"が付きます。プレースホルダーは{波括弧}で囲みます。
+prefix: '&8[&5Insomnia&8] '
+
+status: '&7疲労: &f{fatigue}% &8| &7睡眠負債: &f{debt}% &8| &7段階: &f{stage} &8| &7休息: &f{rested}'
+stage_tired: '&e疲れを感じ始めました。ベッド、仮眠、焚き火での休憩が効果的です。'
+stage_exhausted: '&6集中力がはっきり落ちています。コーヒーで時間は稼げますが、本当に効くのはベッドだけです。'
+stage_overmuedet: '&cひどく疲れ果て、感覚が惑わされています。仮眠や焚き火で和らぎます。早めに眠りましょう。'
+stage_sleep_deprivation: '&4深刻な睡眠不足: 立ったまま眠ってしまいます。動き続けて、今すぐベッドを探しましょう。'
+sleep_start: '&7眠りにつこうとしています...'
+dream:
+  name_cloud_ruins: '雲の遺跡'
+  name_crystal_vault: '水晶の宝物庫'
+  name_nightmare_keep: '悪夢の砦'
+  dungeon_direction: '&b{name} &7– 入口は &f{x}, {y}, {z}&7。到着地点から土の道が続いています。&f/dream &7でこの場所を再表示できます。'
+  hint_cloud_ruins: '&a雲の遺跡: 入口から順に床の印を探索します。最後にある金の報酬石に触れてください。'
+  hint_crystal_vault: '&b水晶の宝物庫: 入口から最後の部屋まで、4つの水晶の床石を順に右クリックします。間違えると順番がリセットされます。'
+  hint_nightmare_keep: "&5アリーナに入ります。パーティの討伐数は、ウェーブとポーチの報酬に数えられます。"
+  tower_departing: '&d塔があなたの夢を反転させています。少し動かずにいてください。'
+  tower_arrived: '&b鏡の面{side}に着きました。夢のタイマーは進み続けます。'
+  tower_failed: '&e移動に失敗しました。こちら側にとどまります。'
+  tower_unavailable: '&e塔の準備ができていません。戦闘を終えて少し待ってください。'
+  napping: '&7昼間でも眠れます。ベッドから離れるか/wakeで起き、/dreamで夢の世界に入れます。'
+  choice: '&7ここで休むか、/dreamで夢の世界に入ります。/wakeで戻れます。'
+  exit_tool: '&5夢の糸 · /wake'
+  mob_name: '&5夢の番人'
+  disabled: '&c夢の世界は現在利用できません。'
+  survival_only: '&c夢の旅はサバイバルモードでのみ利用できます。'
+  in_combat: '&c戦闘が終わってから夢に入ってください。'
+  recovery_pending: '&c以前の管理ワールド訪問の復旧がまだ続いています。'
+  not_tired: '&7夢を見るにはまだ疲れが足りません（{fatigue}%）。'
+  world_denied: '&cこのワールドからは夢の旅を始められません。'
+  clear_cursor: '&c先にカーソル上のアイテムを置いてください。'
+  clear_crafting: '&c先に開いているクラフト欄のアイテムを取り出してください。'
+  bed_required: '&7安全なベッドの近くに立ってから、もう一度&f/dream &7を試してください。'
+  storage_unavailable: '&c夢の報酬を安全に読み込めませんでした。旅は始まっていません。'
+  pouch_recovery: '&e以前の報酬の受け渡しを復旧する必要があります。先に&f/dreamloot &eを使ってください。'
+  entry_failed: '&c夢の旅を安全に始められませんでした。'
+  entry_refused: '&cCoreが夢の旅を拒否しました（{reason}）。'
+  entered: '&b夢の世界に入りました。時間は約{minutes}分です。&f/wake &bで安全に戻れます。'
+  not_visiting: '&7今は夢の世界にいません。'
+  waking: '&b目を覚まして、安全に戻ります...'
+  time_warning: '&e夢の残り時間は{seconds}秒です。'
+  time_bar: '&f夢の時間: {time}'
+  time_left: '&7夢の残り時間: 約{minutes}分'
+  cloud_waypoint: '&a中継点{step}/{total}を探索しました。'
+  cloud_ready: '&a雲の遺跡を探索しました。金の報酬マーカーを探しましょう。'
+  cloud_need_waypoints: '&7先に印の付いた中継点を順に探索してください。'
+  reward_marker: '&7金の報酬マーカーに触れてください。'
+  crystal_progress: '&b水晶の順番 {step}/{total}。'
+  crystal_reset: '&c水晶が静まり返りました。順番は最初からやり直しです。'
+  nightmare_wave: '&5悪夢のウェーブ {wave}/{total}！'
+  reward_unconfigured: '&cこの夢の場所には有効な報酬が設定されていません。'
+  dungeon_complete: '&a夢の場所を攻略: {dungeon}。'
+  loot_pouched: '&d{dungeon}の戦利品を夢のポーチに確実に追加しました。'
+  loot_delivered: '&a夢の報酬を1つ、安全にインベントリへ届けました。'
+  loot_empty: '&7夢のポーチは空です。'
+  loot_full: '&eインベントリがいっぱいです。報酬は夢のポーチに残ります。'
+  loot_busy: '&c訪問中や復旧中は報酬を受け取れません。'
+  loot_recovery: '&c報酬の受け渡しを復旧する必要があります。再接続してからもう一度お試しください。'
+sleep_preview: '&7現在の睡眠の質: &f{quality}倍&7。休息を完了すると、休息{rested_minutes}分と経験値{xp_multiplier}倍を得ます。'
+fatigue:
+  paused_creative: '&eクリエイティブモードでは疲労の増加が止まっています。'
+  paused_spectator: '&eスペクテイターモードでは疲労の増加が止まっています。'
+  paused_local_afk: '&eプレイヤーの操作が{seconds}秒ない間、疲労の増加を止めています。'
+history:
+  page: '&7ページ {page}/{pages}'
+  invalid_page: '&c1～{pages}のページを選んでください。'
+  title: '&7最近の疲労と睡眠負債の履歴:'
+  triggers_title: '&7最近の幻覚と、観測された原因:'
+  entry: '&8{at} &7疲労 {fatigue}% / 負債 {debt}% — {event}'
+  sample: '記録'
+  sleep_started: '睡眠開始'
+  sleep_completed: '睡眠完了'
+  rest_started: '焚き火で休憩'
+  stimulant: '刺激物を使用: {detail}'
+  hallucination: '幻覚: {effect}、段階 {stage}、疲労 {fatigue}%、睡眠負債 {debt}%'
+  empty: '&7最近の履歴はありません。'
+  no_triggers: '&7このセッションで記録された幻覚はありません。'
+  memory_only: "&8最近の出来事はセッションをまたいで保存されます。"
+sleep_deep: '&b深い眠りに落ちました。'
+sleep_rested: "&aすっかり休息できました。"
+sleep_summary: '&7{seconds}秒眠りました: 疲労 &f{fatigue_before}% → {fatigue_after}%&7、睡眠負債 &f{debt_before}% → {debt_after}%&7。十分な効果を得るには、すっかり休息するまで眠ってください。'
+status_stimulant: '&eカフェイン: 残り{minutes}分{seconds}秒、最後の完全な休息から{uses}回服用。効果が切れた後の疲労（現在値から予測）: &f{fatigue}%&e（行動や睡眠で変わります）。'
+stimulant: '&eカフェインが、しばらく疲労を抑えます。'
+stimulant_weak: '&6耐性のため、効果はかなり弱くなっています。'
+stimulant_crash: '&c効果が切れました – 疲労の反動が来ます。'
+microsleep: '&4一瞬、目が閉じます...'
+no_permission: '&cその操作の権限がありません。'
+player_only: '&cこのコマンドはプレイヤーのみ使えます。'
+data_loading: '&7疲労データを読み込み中です。少ししてからもう一度お試しください。'
+player_not_found: '&cプレイヤーが見つからないか、オンラインではありません。'
+invalid_number: '&c数値が正しくありません。'
+reloaded: '&a設定を再読み込みしました。'
+config_invalid: '&c設定が無効です。以前の値を維持します: {errors}。数値は有限である必要があります（NaNや無限大は不可）。'
+
+admin:
+  set_fatigue: '&7{player}の疲労 = {value}'
+  set_debt: '&7{player}の睡眠負債 = {value}'
+  rested: '&a{player}はすっかり休息しました。'
+  effect_unknown: '&c不明な効果: {effects}'
+  effect_done: '&a効果を発動しました。'
+  effect_refused: '&cこの効果は今ここでは表示できません（近くか視界内に空きが必要です）。'
+  mob_spawned: '&a不眠のモブを出現させました。'
+  mob_refused: '&c出現が拒否されました。'
+
+stage_name:
+  rested: '休息済み'
+  tired: '疲れ'
+  exhausted: '消耗'
+  overmuedet: '過労'
+  sleep_deprivation: '睡眠不足'
+
+hint:
+  rested: '屋根の下の暗い場所でベッドで眠ると、もっともよく回復します。'
+  exhausted: '集中力が落ちています – 早めに安全なベッドを探しましょう。'
+  overmuedet: '感覚が惑わされています。できるだけ早く眠りましょう！'
+  sleep_deprivation: '深刻な睡眠不足: 微睡と悪夢が近づいています。'
+
+rested_left:
+  none: 'なし'
+  minutes: '{minutes}分'
+
+menu:
+  title: '疲労'
+  description: '疲労、睡眠負債、休息ボーナス'
+  chat_button: '疲労'
+
+dialog:
+  title: '疲労'
+  state: '<gray>段階: </gray>{stage}'
+  fatigue: '疲労: {bar} {value} %'
+  debt: '睡眠負債: {bar} {value} %'
+  rested: '休息ボーナス: {rested}'
+  stimulant: '<yellow>刺激物の効果はあと{minutes}分 – その後に疲労の反動が来ます。</yellow>'
+  sleeping: '<aqua>眠っています。</aqua>'
+  refresh: '↻ 更新'
+  close: '閉じる'
+  web: 'Webページ'
+
+settings:
+  title: '疲労と睡眠'
+  description: '疲労、睡眠、幻覚、微睡。変更はすぐ反映されます。'
+
+# サーバー設定（設定 → サーバー → 疲労と睡眠）: setting.<設定パス>.label|desc
+debt_reminder:
+  message: '&6睡眠負債は{debt}%です。コーヒーや焚き火では減りません。ベッドで眠って回復しましょう。通知は/vsettings → 睡眠でオフにできます。'
+  preference: '睡眠負債の通知'
+  preference_desc: '睡眠負債が高いとき、眠るよう知らせる'
+
+setting:
+  disabled_worlds:
+    label: 'Insomniaを使わないワールド'
+    desc: 'これらのワールドではInsomniaは何もしません。ベッドはバニラ通りに動きます。*は任意の文字列に一致します'
+  enabled_worlds:
+    label: 'このワールドのみ'
+    desc: '空でない場合、Insomniaはこれらのワールドでのみ動作します。*は任意の文字列に一致します'
+  debt_reminder:
+    enabled:
+      label: '睡眠負債の通知'
+      desc: '睡眠負債が高い起きているプレイヤーへのチャット通知（標準はオフ）'
+    threshold:
+      label: '睡眠負債のしきい値'
+      desc: '通知を出す最小の睡眠負債の割合'
+    interval_minutes:
+      label: '通知の間隔（分）'
+      desc: 'このセッションでプレイヤーごとの通知の最小間隔'
+  fatigue:
+    enabled:
+      label: '疲労が増える'
+      desc: 'オフ＝疲労と睡眠負債が増えなくなる'
+    slowdown:
+      label: '疲労のペース（減速）'
+      desc: '疲れるまでが何倍遅くなるか: 1＝従来、2.5＝標準、3＝3倍の長さ'
+    base_per_minute:
+      label: '1分あたりの疲労'
+      desc: '減速前の通常活動での増加量（0.125 / 2.5 ≈ 1段階あたり6時間40分）'
+    debt_per_minute:
+      label: '1分あたりの睡眠負債'
+      desc: '睡眠負債の増加量'
+    pause-afk:
+      enabled:
+        label: "放置中は停止"
+        desc: "操作のないプレイヤーの疲労は増えません"
+    exclude_creative:
+      label: "クリエイティブで停止"
+      desc: "クリエイティブモードでは疲労が増えません"
+    exclude_spectator:
+      label: "スペクテイターで停止"
+      desc: "スペクテイターモードでは疲労が増えません"
+  sleep:
+    fatigue_recovery_per_second:
+      label: '睡眠中の回復/秒'
+      desc: '睡眠1秒あたりの疲労の減少量'
+    debt_recovery_per_second:
+      label: '睡眠中の負債減少/秒'
+      desc: '睡眠1秒あたりの睡眠負債の減少量'
+    cancel_vanilla_night_skip:
+      label: 'バニラの夜スキップを防ぐ'
+      desc: '眠っても夜をスキップしません'
+    dialog:
+      enabled:
+        label: '睡眠ダイアログ'
+        desc: '眠った人に確認: 指定時刻まで眠る、夢の世界、起きる'
+      day_naps:
+        label: '昼寝のダイアログ'
+        desc: '昼間の仮眠でも確認する（夢の世界が開いているときのみ）'
+      custom_time:
+        label: '自分の起床時刻'
+        desc: '睡眠ダイアログに時刻の選択を表示する'
+    wake_summary:
+      label: '起床時のまとめ'
+      desc: '早く起きると、眠った時間と減ったものを表示します'
+    acceleration:
+      enabled:
+        label: '時間の加速'
+        desc: '夜をスキップせず、眠る人が多いほど時間が速く進む'
+      min_speed:
+        label: '眠る人が少ないときの速度'
+        desc: '複数人のうち最初の1人が眠ったときの倍率（1～100）'
+      max_speed:
+        label: '全員が眠ったときの速度'
+        desc: '全員が眠ったときの倍率（1～100）。10 ≈ 1夜が1分'
+      curve:
+        label: '速度カーブ'
+        desc: '1＝直線、2＝大半が眠るまでゆっくり、0.5＝序盤が速い'
+      action_bar:
+        label: 'アクションバー'
+        desc: '眠っている人数と速度をワールドの全員に表示する'
+      ignore_afk:
+        label: 'AFKプレイヤーを除外'
+        desc: 'AFK時間のあいだ操作のない起きているプレイヤーは夜を止めません'
+    messages:
+      label: '睡眠メッセージ'
+      desc: '短い睡眠の表示先: アクションバー、チャット、オフ'
+    enabled:
+      label: "睡眠"
+      desc: "ベッドでのリアルタイムの睡眠。オフ＝ベッドはバニラ通りに動く"
+    quality:
+      enabled:
+        label: "睡眠の質"
+        desc: "屋根、明るさ、モンスター、天候で眠りの良さが変わります"
+      cozy:
+        enabled:
+          label: "居心地のよい寝室"
+          desc: "ベッド周りの家具で睡眠が良くなります"
+    daytime:
+      enabled:
+        label: "昼寝"
+        desc: "昼間にベッドで仮眠できます"
+  stimulants:
+    enabled:
+      label: '刺激物'
+      desc: 'カフェインなどが疲労を抑えます'
+  hallucinations:
+    enabled:
+      label: '幻覚'
+      desc: 'とても疲れているときの音と視覚の乱れ'
+    chance_tired:
+      label: '幻覚: 疲れ'
+      desc: '判定ごとの確率'
+    chance_exhausted:
+      label: '幻覚: 消耗'
+      desc: '判定ごとの確率'
+    chance_overmuedet:
+      label: '幻覚: 過労'
+      desc: '判定ごとの確率'
+    chance_sleep_deprivation:
+      label: '幻覚: 睡眠不足'
+      desc: '判定ごとの確率'
+    effects:
+      yawn:
+        label: "幻覚: あくび"
+        desc: "疲れたプレイヤーにだけ聞こえるあくび"
+      footsteps:
+        label: "幻覚: 足音"
+        desc: "プレイヤーの背後の足音"
+      creeper:
+        label: "幻覚: クリーパー"
+        desc: "クリーパーがいないのにシューッという音"
+      door:
+        label: "幻覚: ドア"
+        desc: "ない場所でドアが閉まる音"
+      darkness:
+        label: "幻覚: 暗闇"
+        desc: "一瞬、視界が暗くなる"
+      blindness:
+        label: "幻覚: 盲目"
+        desc: "短い盲目"
+      shadow:
+        label: "幻覚: 影"
+        desc: "プレイヤーの横に影のもや"
+      sight_loss:
+        label: "幻覚: 視界の喪失"
+        desc: "他のプレイヤーが一瞬見えなくなる"
+      heavy_eyelids:
+        label: '幻覚: 重いまぶた'
+        desc: '立ち止まると視界がやわらかく暗くなり、動くと戻る'
+      whispers:
+        label: '幻覚: ささやき'
+        desc: '片側から小さなささやき。そちらを向くと止まる'
+      afterimage:
+        label: '幻覚: 残像'
+        desc: '視界の端にある幽霊ブロック。見ると消える'
+      watcher:
+        label: '幻覚: 監視者'
+        desc: '遠くにまれに現れる黒い人影。見ると消える'
+      nodding_off:
+        label: 'うとうと'
+        desc: 'まず警告。動けば払いのけられ、じっとしていると短く瞬く'
+  microsleep_grace: "微睡の回復猶予: 残り{seconds}秒。"
+  microsleep_recovered: "微睡が中断されました: 回復を確認しました。猶予は{seconds}秒。疲労と睡眠負債は保持されます。"
+  microsleep:
+    enabled:
+      label: '微睡'
+      desc: '疲労が高いと一瞬うとうとする'
+    min_fatigue:
+      label: '微睡の開始疲労'
+      desc: '疲労（%）'
+    chance_per_check:
+      label: '微睡の確率'
+      desc: '判定ごとの確率'
+    cooldown_seconds:
+      label: '微睡の間隔（秒）'
+      desc: '2回の微睡の最小間隔'
+    unannounced:
+      label: '予告なしの微睡'
+      desc: '0.32.0の微睡: 予告なしに来て、避けられません'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'セカンドウィンド'
+        desc: '起きている間で最初の過労時: 3分間の移動速度上昇と採掘速度上昇、その後疲労+5'
+  insomnia_mobs:
+    enabled:
+      label: '不眠のモブ'
+      desc: '疲労が高いと悪夢のモンスターが現れる'
+    min_fatigue:
+      label: '不眠のモブの開始疲労'
+      desc: '疲労（%）'
+    base_spawn_chance:
+      label: '不眠のモブの確率'
+      desc: '判定ごとの確率'
+  rested:
+    enabled:
+      label: '休息ボーナス'
+      desc: 'ぐっすり眠った後のボーナス'
+    duration_minutes:
+      label: '休息の持続時間（分）'
+      desc: 'ボーナスの持続時間'
+    xp_multiplier:
+      label: '休息の経験値'
+      desc: 'ボーナスの経験値倍率'
+  integrations:
+    cityclaim:
+      label: '都市連携'
+      desc: "都市での睡眠の質。再読み込みで反映されます。"
+    bloodmoon:
+      label: 'ブラッドムーン連携'
+      desc: "ブラッドムーンの睡眠ペナルティ。再読み込みで反映されます。"
+  rest:
+    campfire:
+      enabled:
+        label: '焚き火での休憩'
+        desc: '火の付いた焚き火のそばで立ち止まると、疲労がゆっくり下がります'
+      fatigue_per_second:
+        label: '焚き火の休憩/秒'
+        desc: '休憩1秒で減る疲労（ベッドは1.0回復）'
+      min_fatigue:
+        label: '焚き火で下がる下限'
+        desc: '焚き火ではこの値より疲労が下がりません'
+  player_menu:
+    enabled:
+      label: 'プレイヤーメニューの項目'
+      desc: 'プレイヤーをスニーク右クリックしたときの疲労項目（Core 0.43以降）'
+    show_stage_to_players:
+      label: '他人に段階を見せる'
+      desc: '他のプレイヤーがどれだけ疲れて見えるか分かります（数値なし）'
+  activity:
+    enabled:
+      label: "行動の影響"
+      desc: "ダッシュ、水泳、採掘、戦闘で疲れやすくなります"
+  dream:
+    enabled:
+      label: "夢の世界"
+      desc: "/dreamで行く夢の訪問、時間制限、夢の戦利品"
+    quests:
+      enabled:
+        label: "夢のキャンペーン"
+        desc: "4つの結末がある「砕かれた夢」キャンペーン"
+    companions:
+      enabled:
+        label: "共有の夢"
+        desc: "夢を見る人は最大3人の仲間を招待できます"
+    weekly:
+      enabled:
+        label: "週間悪夢"
+        desc: "掲示板と報酬のある週間チャレンジ"
+    world:
+      dungeons_enabled:
+        label: "夢のダンジョン"
+        desc: "夢の世界の3つのダンジョン。再起動が必要"
+      ambient_light:
+        label: "夢の環境光"
+        desc: "夢の植物のやわらかな光。再起動が必要"
+      sky_islands:
+        enabled:
+          label: "空島"
+          desc: "夢の世界の浮島。再起動が必要"
+      natural_accents:
+        enabled:
+          label: "夢の植物"
+          desc: "夢の世界の植物とバイオームの飾り。再起動が必要"
+      natural_objects:
+        enabled:
+          label: "夢のオブジェ"
+          desc: "夢の世界の丸太、岩、キノコ、水晶。再起動が必要"
+      decorations:
+        enabled:
+          label: "夢の装飾"
+          desc: "夢の世界の装飾。再起動が必要"
+  menu:
+    enabled:
+      label: "疲労メニュー"
+      desc: "メニュー、/insomnia status、履歴、きっかけ"
+  admin_tools:
+    enabled:
+      label: "管理ツール"
+      desc: "/insomniaの管理ツール。reloadは常に使えます"
+  client_hud:
+    enabled:
+      label: "クライアントModのバー"
+      desc: "Vystormクライアントmod用の疲労バーと通知"
+  web_page:
+    enabled:
+      label: "Webページ"
+      desc: "Core Web UIの疲労ページ。再起動が必要"
+  tutorial:
+    enabled:
+      label: "チュートリアル"
+      desc: "Coreメインメニューのチュートリアル。再起動が必要"
+  rankings:
+    enabled:
+      label: "ランキング"
+      desc: "Vystorm Boards用の眠った夜数と夢のランキング（Core 0.67.0以降）"
+
+# クライアントmod（HUDバーとネイティブパネル）
+hud:
+  rested: '休息済み'
+  fatigue: '疲労 {value} % · {stage}'
+  debt: '睡眠負債 {value} %'
+panel:
+  tab-hub: "ハブ"
+  tab-dreams: "夢"
+  tab-visions: "幻視"
+  loading: '疲労データを読み込み中です。'
+  state: '段階'
+  rested: "休息済み"
+  fatigue: '疲労 {value} %'
+  debt: '睡眠負債 {value} %'
+  stimulant: '刺激物の効果はあと{minutes}分 – その後に疲労の反動が来ます。'
+  sleeping: '眠っています。'
+  settings: 'サーバー設定'
+  settings-unavailable: '設定を利用できません。'
+  tab-status: "状態"
+  tab-history: "履歴"
+  tab-triggers: "幻覚"
+  history-entry: "{minutes}分前 · 疲労 {fatigue}% · 睡眠負債 {debt}% · {event}"
+
+# CoreのWeb UI上のWebページ（/app/insomnia）。web.ui.*はMiniMessageなし（そのまま送信）
+web:
+  module:
+    title: '疲労'
+    description: '疲労、睡眠負債、履歴'
+  ui:
+    loading: '読み込み中…'
+    offline: 'ゲームに入っていません。オンラインになると値が表示されます。'
+    not-loaded: '疲労データを読み込み中です。'
+    stage: '段階'
+    fatigue: '疲労'
+    debt: '睡眠負債'
+    rested: '休息ボーナス'
+    rested-none: 'なし'
+    rested-minutes: '残り{minutes}分'
+    stimulant: '刺激物の効果はあと{minutes}分 – その後に疲労の反動が来ます。'
+    sleeping: '眠っています。'
+    history: '履歴'
+    history-empty: '履歴はまだありません – オンライン中は1分ごとに1件記録されます。'
+    history-hint: "最近の出来事はセッションをまたいで保存されます。（{count}）"
+    thresholds: '疲労{values} %からの段階'
+    legend-fatigue: '疲労'
+    legend-debt: '睡眠負債'
+admin_usage: '&7/insomnia admin <get|setfatigue|setdebt|sleep|effect|spawnmob|overview|reload>'
+sleep_cozy: '&7居心地: &f{count}/{max} &7（睡眠の質+{bonus}%）: &f{found}&7。まだ可能: {missing}。'
+status_cozy: '&7ベッド周りの居心地: &f{count}/{max} &7（睡眠の質+{bonus}%）: &f{found}&7。まだ可能: {missing}。'
+status_next:
+  minutes: '&7次の段階: &f{stage} &7まで、通常のプレイで約&f{minutes}分&7。'
+  hours: '&7次の段階: &f{stage} &7まで、通常のプレイで約&f{hours}時間{minutes}分&7。'
+cozy:
+  soft: カーペットか羊毛
+  plant: 植木鉢
+  books: 本棚
+  light: ランタンかろうそく
+  art: 絵画か額縁
+  storage: チェストかたる
+  none: なし
+rest:
+  started: '&6焚き火のそばに腰を下ろしました。疲労がゆっくり下がり、{floor}%まで減ります。動くか戦うと休憩は終わります。'
+  bar: '&6火のそばで休憩中 &8· &7疲労 &f{fatigue}% &8→ &7{floor}%'
+  floor: '&7焚き火で休める限界まで休みました（{floor}%）。それ以上はベッドで眠ってください。'
+  stopped: '&7休憩をやめました。'
+  status: '&6焚き火のそばで休んでいます。'
+overview:
+  button: '全プレイヤー'
+  title: '全プレイヤーの疲労'
+  intro: 'オンライン{count}人、疲れている順。プレイヤーをクリックすると値とクイック操作が出ます。'
+  empty: '疲労データが読み込まれたプレイヤーはオンラインにいません。'
+  more: '…ほか{count}人（疲れている上位40人のみ表示）。'
+  row: '{player} · {stage} · {fatigue} % {state}'
+  row_hover: '睡眠負債 {debt} %'
+  sleeping: '（睡眠中）'
+  resting: '（焚き火のそば）'
+  activity: '現在: {state}'
+  player_title: '疲労: {player}'
+  back: '← 全プレイヤー'
+  back_menu: '← 疲労'
+  chat_title: '&7全プレイヤーの疲労（{count}人）、疲れている順:'
+  chat_line: '&f{player} &8· &7{stage} &8· &7疲労 &f{fatigue}% &8· &7負債 &f{debt}% {state}'
+  action:
+    rest: '完全に休息'
+    clear_debt: '睡眠負債を消す'
+    less: '疲労 −20'
+    more: '疲労 +20'
+player_menu:
+  admin_name: '&d疲労: {player}'
+  admin_lore: "&7段階: &f{stage}\n&7疲労: &f{fatigue} %\n&7睡眠負債: &f{debt} %\n&eクリック: 値とクイック操作"
+  name: '&d{player} &8· &f{stage}'
+  lore:
+    rested: '&7すっきり目覚めて、よく休めています。'
+    tired: '&7ときどきあくびをします。'
+    exhausted: '&7目の下にクマがあります。'
+    overmuedet: '&7目を開けているのがやっとです。'
+    sleep_deprivation: '&7ベッドが切実に必要です – 貸してあげては？'
+
+# 睡眠ダイアログと時間の加速（0.18.0）
+sleep_choice:
+  title: '睡眠'
+  nap_title: '仮眠'
+  now: '今は<white>{time}</white>です。どのくらい眠りますか？'
+  nap_now: '今は<white>{time}</white>です。昼間の仮眠では時計は加速しません。起きるまで休みます。'
+  faster: '<gray>眠るプレイヤーが多いほど、時間が速く進みます。</gray>'
+  no_acceleration: '<gray>夜は朝に終わります。</gray>'
+  dream_ready: '<light_purple>夢の世界: 入れます（疲労 {fatigue} %）。</light_purple>'
+  dream_not_tired: '<gray>夢の世界: 疲労{min} %から（あなた: {fatigue} %）。</gray>'
+  hour_label: '自分の起床時刻'
+  remember: "今後は確認しない（/vsettingsで変更）"
+  keep_sleeping: '眠り続ける'
+  keep_napping: '仮眠を続ける'
+  button:
+    morning: '朝まで（{time}）'
+    noon: '昼まで（{time}）'
+    evening: '夕方まで（{time}）'
+    night: '次の夜まで（{time}）'
+    custom: '自分の時刻まで'
+    sleep: '眠る'
+    dream: '夢の世界に入る'
+    get_up: '起きる'
+  sleeping_until: '&7&f{time}&7まで眠ります。眠るプレイヤーが多いほど時間が速く進みます。'
+  sleeping: '&7朝まで眠ります。'
+  auto: '&7&f{time}&7まで眠ります（保存した選択です。/vsettingsで変更できます）。'
+  remembered: '&7保存しました。今後は確認しません。/vsettings → 睡眠で変更できます。'
+  woke: '&7目を覚ましました。今は&f{time}&7です。'
+  chat_night: '&7今は&f{time}&7です。睡眠:'
+  chat_nap: '&7仮眠中。夢の世界に入る？ それとも起きる？'
+  chat_button: '&b[{label}]'
+  chat_hover: 'クリックで選択'
+  chat_settings: '&8[設定]'
+  action_bar: '&7{sleeping}/{players}人が睡眠中 &8– &f時間が{speed}倍速'
+  settings:
+    title: '睡眠'
+    description: 'ベッドに横になったときの動作'
+    mode: '横になったとき'
+    mode_desc: '毎回確認、保存した選択を使う、またはチャットで確認'
+    mode_ask: 'ダイアログで確認'
+    mode_auto: "保存した選択を使い、確認しない"
+    mode_chat: 'チャットで確認'
+    choice: '保存した選択'
+    choice_desc: '確認されないときに使われます。ダイアログでの選択がここに保存されます'
+    choice_morning: '朝まで'
+    choice_noon: '昼まで'
+    choice_evening: '夕方まで'
+    choice_night: '次の夜まで'
+    choice_custom: '自分の時刻まで'
+    choice_dream: '夢の世界'
+    hour: '自分の起床時'
+    hour_desc: '「自分の時刻まで」用の時（0～23）'
+
+# Vystorm Core 0.45.0以降による/insomnia、/dream、/wake、/dreamloot: プレイヤーごとの説明、ヘルプ、Tab補完。
+# commands.<コマンド>の"aliases"は追加のルートコマンドです（サーバー全体で、言語は管理者がCore設定
+# commands.localized-aliasesで選びます）。サブコマンドの"name"と"aliases"はどの言語でも受け付けられ、英語は常に使えます。
+commands:
+  insomnia:
+    description: "疲労と睡眠: メニュー、状態、履歴、きっかけ、管理（/insomnia、/vinsomnia）"
+    aliases: []
+    sub:
+      menu:
+        name: menu
+        aliases: []
+        description: "疲労メニューを開く"
+      status:
+        name: status
+        aliases: []
+        description: "自分の疲労、睡眠負債、段階、休息ボーナス"
+      history:
+        name: history
+        aliases: []
+        description: "自分の最近の疲労記録と睡眠の出来事"
+      triggers:
+        name: triggers
+        aliases: []
+        description: "自分の最近の幻覚と、そのきっかけ"
+      admin:
+        name: admin
+        aliases: []
+        description: "管理: 値、睡眠、効果、モブ、概要、再読み込み"
+        sub:
+          get:
+            name: get
+            aliases: []
+            description: "プレイヤーの疲労状態を表示"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          setfatigue:
+            name: setfatigue
+            aliases: []
+            description: "プレイヤーの疲労を設定（+n/-nで増減）"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          setdebt:
+            name: setdebt
+            aliases: []
+            description: "プレイヤーの睡眠負債を設定（+n/-nで増減）"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          sleep:
+            name: sleep
+            aliases: []
+            description: "プレイヤーをすぐ休息させる"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          effect:
+            name: effect
+            aliases: []
+            description: "プレイヤーに幻覚を起こす（名前なしで効果一覧）"
+            usage: "PLAYER [EFFECT]"
+            args:
+              player: PLAYER
+              value: EFFECT
+          spawnmob:
+            name: spawnmob
+            aliases: []
+            description: "プレイヤーの近くに段階別の不眠モブを出現させる"
+            usage: "PLAYER TIER"
+            args:
+              player: PLAYER
+              value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "ローカルの疲労記録と共有データベースを比較"
+          reload:
+            name: reload
+            aliases: []
+            description: "設定を確認して再読み込み"
+          overview:
+            usage: "[PAGE] [NAME]"
+            name: overview
+            aliases: []
+            description: "オンライン全プレイヤーの疲労概要"
+  dream:
+    description: "近くの安全なベッドから夢の世界に入る"
+    aliases: []
+    sub:
+      quest:
+        name: "quest"
+        aliases: []
+        description: "保存される分岐型の夢の物語を進める"
+        args:
+          action: "CHOICE"
+      invite:
+        name: "invite"
+        aliases: []
+        description: "別のドリーマーを自分の夢に招待する"
+        args:
+          player: "PLAYER"
+      join:
+        name: "join"
+        aliases: []
+        description: "招待された夢に参加する"
+        args:
+          player: "PLAYER"
+      leave:
+        name: "leave"
+        aliases: []
+        description: "共有の夢から離れる"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "進めなくなった悪夢の砦のウェーブをやり直す"
+      weekly:
+        name: "weekly"
+        aliases: []
+        description: "今週の悪夢チャレンジと最速クリア"
+
+    values:
+      status: "状態"
+      start: "開始"
+      pause: "一時停止"
+      mercy: "慈悲"
+      courage: "勇気"
+      restore: "修復"
+      master: "支配"
+
+  wake:
+    description: "夢の世界から安全に離れる"
+    aliases: []
+  dreamloot:
+    description: "保管された夢の報酬を受け取る"
+    aliases: []
+
+# 無料機能リリース: クエスト
+quest:
+  unavailable: "夢のクエストが無効か、権限がありません。"
+  usage: "使い方: /dream quest status|start|pause|mercy|courage|restore|master"
+  paused: "砕かれた夢が待っています。/dream quest startで保存した物語を開始・再開し、pauseでクエストの進行を止めます。"
+  chapter_0: "第1章 — 水晶に閉じ込められた声が、記憶を取り戻してほしいと頼みます。水晶の宝物庫を攻略しましょう。"
+  chapter_1: "記憶は失われた守護者を明らかにします。民を守るならmercy、捕らえた者に立ち向かうならcourageを選びます: /dream quest mercy|courage。"
+  chapter_2: "第2章 — 最初の選択が道を決めます。印の付いたダンジョンを攻略して、夢の心臓を取り戻しましょう。"
+  chapter_3: "心臓は夢を癒やすことも、あなたの羅針盤になることもできます。restoreかmasterを選びます: /dream quest restore|master。"
+  chapter_4: "第3章 — 最後の試練が残っています。最後のダンジョンを攻略して、選んだ結末を封じましょう。"
+  objective: "次の目標: {dungeon}。進行状況は、目覚めても、切断しても、再起動しても保たれます。"
+  ending_guardian: "結末 — 夜明けの守護者。迷える者たちを守り、彼らの家を取り戻しました。夢はあなたの優しさを覚えています。"
+  ending_wanderer: "結末 — 星の放浪者。迷える者たちを救い、心臓を見慣れた空の向こうへ運びました。新しい地平が待っています。"
+  ending_liberator: "結末 — 夢の解放者。悪夢に立ち向かい、盗まれた心臓を取り戻しました。もう恐怖がこの世界を支配することはありません。"
+  ending_sovereign: "結末 — 黄昏の君主。悪夢を打ち倒し、その心臓を意志で縛りました。強大で孤独な王冠はあなたのものです。"
+  reward: "この結末は永続です。1回限りの報酬は、夢の外で/dreamlootで受け取ってください。"
+weekly:
+  disabled: '週間悪夢チャレンジはオフです。'
+  started: '&5週間悪夢: &d{modifiers}&5。時計が動き出しました！'
+  cleared: '&d悪夢を&f{time}&dでクリア（今週{count}人中{rank}位）。'
+  record: '&6今週の新記録: &f{time}&6 – {count}人中{rank}位！'
+  reward: '&a今週の初クリア: 週間報酬が夢のポーチで待っています（/dreamloot）。'
+  header: '&5週間悪夢: &d{modifiers} &7（あと{days}日{hours}時間で終了）'
+  empty: '&7今週はまだ誰もクリアしていません。'
+  row: '&7{rank}位 &f{player} &7– {time}'
+  own: '&7自己ベスト: &f{time} &7（{rank}位）'
+  own-none: '&7今週の悪夢はまだクリアしていません。'
+  modifier:
+    swift: '素早い番人'
+    armored: '重装の番人'
+    ferocious: '凶暴な番人'
+    horde: '群れ'
+    darkness: '暗闇'
+companion:
+  disabled: 'このサーバーでは共有の夢がオフです。'
+  not-dreaming: '誰かを招待するには夢の中にいる必要があります。'
+  target-not-dreaming: '{player}は今、夢の中にいません。'
+  invited: '{player}を自分の夢に招待しました（60秒間有効）。'
+  invitation: '&d{player}があなたを夢に招待しています – 一緒に悪夢と戦いましょう。&f[クリックで参加]'
+  joined: '{player}の夢を共有しています。相手の番人が見え、あなたの討伐は相手に数えられます。'
+  joined-host: '{player}があなたの夢に参加しました。'
+  ended: '{player}との共有の夢が終わりました。'
+  none: '共有している夢はありません。'
+  error-self: '自分自身は招待できません。'
+  error-already: '{player}はすでにあなたの夢を共有しています。'
+  error-host-busy: '別の夢の仲間になっています。先に/dream leaveを使ってください。'
+  error-target-busy: '{player}はすでに別の夢を共有しています。'
+  error-full: '1つの夢を共有できる仲間は最大{max}人です。'
+  error-no-invite: '受け取っている招待はありません。'
+feature_off: "&eこの機能はこのサーバーでオフです。"
+feature_needs: "&eこれには「{switch}」（{path}）が必要ですが、このサーバーでオフです。"
+placeholder:
+  fatigue: "プレイヤーの疲労。0～100で小数1桁。疲労がオフのときは空"
+  fatigue_int: "整数に丸めた疲労"
+  debt: "睡眠負債。0～100で小数1桁"
+  stage: "段階: RESTED、TIRED、EXHAUSTED、OVERMUEDET、SLEEP_DEPRIVATIONのいずれか"
+  stage_name: "プレイヤーの言語での段階"
+  sleeping: "trueかfalse: プレイヤーが眠っているか。睡眠がオフのときは空"
+  rested_minutes: "休息ボーナスの残り分数。ボーナスがオフのときは空"
+  rested: "trueかfalse: 休息ボーナスが有効か"
+  caffeine_seconds: "刺激物の効果の残り秒数。刺激物がオフのときは空"
+  caffeine_doses: "最後の完全な休息からの刺激物の服用回数"
+rankings:
+  nights:
+    label: "完了したベッド休息"
+    description: "完了したベッド休息"
+  dreams:
+    label: "夢"
+    description: "夢の世界への訪問回数"
+
+# 0.33.0: おだやかな効果
+nodding_off:
+  warning: '&7まぶたが重い... &f動かないと&7眠ってしまいます。'
+  averted: '&7眠気を振り払いました。'
+second_wind:
+  start: '&aセカンドウィンド！{minutes}分間、移動と採掘が速くなります。その後、疲労が{fatigue}上がります。'
+  end: '&7セカンドウィンドが切れました。疲労+{fatigue}。'
+calm_visuals:
+  preference: 'おだやかな視覚'
+  preference_desc: '見え方が変わる幻覚（暗転、幽霊ブロック、人影）を出さない。音とテキストは残る'
+effect:
+  yawn: 'あくび'
+  heavy_eyelids: '重いまぶた'
+  whispers: 'ささやき'
+  afterimage: '残像'
+  watcher: '監視者'
+  nodding_off: 'うとうと'
+  nodding_off_averted: 'うとうと（振り払った）'
+  door: 'ドアの閉まる音'
+  shadow: '影'
+  footsteps: '足音'
+  creeper: 'クリーパーのシューッという音'
+  darkness: '暗闇'
+  blindness: '盲目'
+  sight_loss: '他の人が消えた'
+  second_wind: 'セカンドウィンド'
+
+area-flag:
+  fatigue: "疲労の増加"
+  fatigue-desc: "ここでは、プレイヤーに受動的な疲労や睡眠負債は付きません。"
+  hallucinations: "幻覚"
+  hallucinations-desc: "ここでは、プレイヤーは幻覚や残像を体験しません。"
+  insomnia-mobs: "不眠のモブ"
+  insomnia-mobs-desc: "ここでは、不眠のモブと監視者は出現できません。"
+  microsleep: "微睡"
+  microsleep-desc: "ここでは、プレイヤーはうとうとできません。"
+  day-naps: "昼寝"
+  day-naps-desc: "ここでは、プレイヤーはベッドで昼寝できません。"
+  dream-world: "夢への入場"
+  dream-world-desc: "ここでは、プレイヤーはベッドから夢の世界に入れません。"
+  rest-bonus: "休息ボーナス"
+  rest-bonus-desc: "ここでは、焚き火の休憩、寝室の快適さ、休息ボーナスが効きません。"
+
+qol:
+  realm: "夢の世界"
+  quest: "クエスト"
+  pouch: "夢のポーチ"
+  weekly: "週間悪夢"
+  companions: "仲間"
+  claim: "報酬を1つ受け取る"
+  pending: "未受取の報酬: {count}"
+  outside: "報酬を受け取るには目を覚ましてください。"
+  invite: "{player}を招待"
+  join: "{player}に参加"
+  home: "Coreホーム"
+  confirm: "確認"
+  previous: "前のページ"
+  next: "次のページ"
+  search: "名前で検索"
+  rest_confirm: "{player}を完全に休息させますか？ 疲労 {fatigue} → 0、負債 {debt} → 0。刺激物はリセットされ、休息ボーナスが始まります。"
+  debt_confirm: "{player}の負債を消しますか？ {debt} → 0。"
+  quest_confirm: "{branch}を永久に選びますか？"
+  quest_invalid: "その操作は利用できません。現在の操作: {actions}。"
+
+wind_preview: "プレビュー: 移動速度上昇Iと採掘速度上昇Iを{minutes}分、その後疲労+{fatigue}。"
+dream_navigation: "ダンジョンの座標は/dreamで確認できます。"
+bed_rest: "{seconds}秒で完全回復。"
+dose_exhausted: "耐性が尽きています。次の服用の前に完全に休息してください。"
+site_absent: "この夢の世界には、このチャレンジ用の場所がありません。"
+banked: "ポーチの項目を{count}件届けました。残り: {left}。"
+resumed: "疲労の追跡を再開しました。"
+rest_until_full: "完全に休息したら起きる（{seconds}秒）"
+dream_void: "夢から落ちました。"
+dream_hit: "致命的な一撃で目が覚めました。"
+dream_return: "ポーチの項目{count}件を保存しました。未完成のパズルとウェーブはリセットされます。"
+personal_volume: "幻覚の音量（%）"
+personal_volume_desc: "0にすると、自分の疲労の音を消せます。"
+entry_enabled: "この項目を有効にする"
+entry_desc: "設定の読み込み時にこの項目を使います。"
+day_clock: "睡眠中に昼の光を加速"
+day_clock_desc: "眠る人が夜だけでなく昼も早送りできるようにします。"
+invite_pref: "夢の招待"
+invite_desc: "別のドリーマーを助ける招待を受け取ります。/dream leaveで届いている招待を断れます。"
+invite_muted: "このプレイヤーは夢の招待を受け付けていません。"
+declined: "保留中の招待を断りました。"
+wave_progress: "{player}: ウェーブ{wave}、カウントされた討伐 {kills}/{total}。"
+wake_bar: "睡眠速度の更新"
+wake_bar_desc: "眠っている間、時計の更新を表示します。"
+dream_wait: "夢のクールダウンがまだ続いています。もう少し休んでください。"
+wave_stalled: "このウェーブの安全な出現場所がありません。夢のタイマーは一時停止中です。/dream retryでウェーブをやり直せます。"
+coffee_name: "コーヒー"
+tired_night: "疲れを感じます。今夜は安全なベッドで眠りましょう。"
+tired_fire: "疲れを感じます。近くの火の付いた焚き火で休みましょう。"
+tired_nap: "昼寝をしたくなるほど疲れています。"
+bed_support: "ベッドの両半分を、固体ブロックで支える必要があります。"
+bed_space: "ベッドの両半分の上2ブロックを空けてください。"
+import_plan: "不足: {missing}。すでにあるもの: {existing}。共有データが優先されます。"
+bed_bonus: "品質{quality}倍で完全回復まで{seconds}秒。休息: {minutes}分、経験値{xp}倍。"
+wave_replacement: "番人がパーティの討伐なしに倒れました。代わりの番人が出現します。"
+frozen_clock: "ワールドの時計が止まっています。リアルタイムで休めます。"
+# 0.37.0: 設定sleep.messagesの選択肢
+sleep_messages_choice:
+  bar: 'アクションバー'
+  chat: 'チャット'
+  silent: 'オフ'

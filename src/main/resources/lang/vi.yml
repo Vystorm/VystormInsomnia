@@ -1,0 +1,911 @@
+# VystormInsomnia – văn bản tiếng Việt (bản địa hóa Vystorm Core, dự phòng cuối). Mã màu cũ (&7) và
+# MiniMessage đều dùng được. Tin nhắn trò chuyện được thêm "prefix" ở đầu. Chỗ giữ chỗ nằm trong {ngoặc nhọn}.
+prefix: '&8[&5Insomnia&8] '
+
+status: '&7Mệt mỏi: &f{fatigue}% &8| &7Nợ ngủ: &f{debt}% &8| &7Giai đoạn: &f{stage} &8| &7Nghỉ ngơi: &f{rested}'
+stage_tired: '&eBạn bắt đầu thấy mệt. Giường, một giấc ngủ ngắn hoặc nghỉ bên lửa trại sẽ giúp ích.'
+stage_exhausted: '&6Sự tập trung của bạn giảm rõ rệt. Cà phê giúp bạn kéo dài thời gian; chỉ có giường mới thật sự giúp.'
+stage_overmuedet: '&cBạn kiệt sức nặng và các giác quan đánh lừa bạn. Ngủ ngắn hoặc lửa trại làm dịu bớt; hãy ngủ sớm.'
+stage_sleep_deprivation: '&4Thiếu ngủ nghiêm trọng: bạn sẽ ngủ gục ngay tại chỗ. Hãy tiếp tục di chuyển và tìm giường ngay.'
+sleep_start: '&7Bạn cố gắng chìm vào giấc ngủ...'
+dream:
+  name_cloud_ruins: 'Tàn Tích Mây'
+  name_crystal_vault: 'Hầm Pha Lê'
+  name_nightmare_keep: 'Pháo Đài Ác Mộng'
+  dungeon_direction: '&b{name} &7– lối vào tại &f{x}, {y}, {z}&7. Đường đất dẫn tới đó từ nơi bạn đến. Dùng &f/dream &7để liệt kê lại các địa điểm này.'
+  hint_cloud_ruins: '&aTàn Tích Mây: Khám phá các dấu trên sàn theo thứ tự từ lối vào. Tương tác với đá phần thưởng vàng ở cuối.'
+  hint_crystal_vault: '&bHầm Pha Lê: Nhấp chuột phải bốn viên đá sàn pha lê theo thứ tự từ lối vào đến phòng cuối. Sai đá sẽ đặt lại chuỗi.'
+  hint_nightmare_keep: "&5Vào đấu trường. Số lần hạ gục của nhóm bạn được tính vào các đợt và phần thưởng trong túi của bạn."
+  tower_departing: '&dTòa tháp đang đảo ngược giấc mơ của bạn. Hãy đứng yên một lát.'
+  tower_arrived: '&bBạn đã tới mặt gương {side}. Đồng hồ giấc mơ vẫn chạy.'
+  tower_failed: '&eChuyển thất bại. Bạn vẫn ở mặt này.'
+  tower_unavailable: '&eTòa tháp chưa sẵn sàng. Hãy kết thúc giao tranh và chờ một lát.'
+  napping: '&7Giờ bạn có thể ngủ ban ngày. Rời giường hoặc /wake sẽ đánh thức bạn; /dream đưa bạn vào cõi mộng.'
+  choice: '&7Hãy nghỉ ở đây, hoặc chọn /dream để vào cõi mộng. Dùng /wake để quay lại.'
+  exit_tool: '&5Sợi Giấc Mơ · /wake'
+  mob_name: '&5Người Gác Giấc Mơ'
+  disabled: '&cCõi Mộng hiện không khả dụng.'
+  survival_only: '&cHành trình giấc mơ chỉ có ở chế độ Sinh tồn.'
+  in_combat: '&cHãy chờ đến khi hết giao tranh rồi mới vào giấc mơ.'
+  recovery_pending: '&cLần ghé thế giới được quản lý trước của bạn vẫn đang được khôi phục.'
+  not_tired: '&7Bạn chưa đủ mệt để mơ ({fatigue}%).'
+  world_denied: '&cBạn không thể bắt đầu hành trình giấc mơ từ thế giới này.'
+  clear_cursor: '&cHãy bỏ vật phẩm trên con trỏ xuống trước.'
+  clear_crafting: '&cHãy lấy các vật phẩm khỏi lưới chế tạo đang mở trước.'
+  bed_required: '&7Hãy đứng gần một chiếc giường an toàn, rồi thử &f/dream &7lần nữa.'
+  storage_unavailable: '&cKhông thể đọc an toàn phần thưởng giấc mơ của bạn. Chưa có hành trình nào bắt đầu.'
+  pouch_recovery: '&eLần giao thưởng trước cần được khôi phục. Hãy dùng &f/dreamloot &etrước.'
+  entry_failed: '&cKhông thể bắt đầu hành trình giấc mơ một cách an toàn.'
+  entry_refused: '&cCore từ chối hành trình giấc mơ ({reason}).'
+  entered: '&bBạn bước vào Cõi Mộng. Bạn có khoảng {minutes} phút; dùng &f/wake &bđể quay về an toàn.'
+  not_visiting: '&7Hiện bạn không ở Cõi Mộng.'
+  waking: '&bBạn tỉnh dậy và quay về an toàn...'
+  time_warning: '&eBạn còn {seconds} giây thời gian giấc mơ.'
+  time_bar: '&fThời gian giấc mơ: {time}'
+  time_left: '&7Thời gian giấc mơ còn lại: khoảng {minutes} phút.'
+  cloud_waypoint: '&aĐã khám phá điểm dừng {step}/{total}.'
+  cloud_ready: '&aĐã khám phá Tàn Tích Mây. Hãy tìm dấu phần thưởng vàng.'
+  cloud_need_waypoints: '&7Hãy khám phá các điểm dừng được đánh dấu theo thứ tự trước.'
+  reward_marker: '&7Tương tác với dấu phần thưởng vàng.'
+  crystal_progress: '&bChuỗi pha lê {step}/{total}.'
+  crystal_reset: '&cCác viên pha lê lặng đi. Chuỗi bắt đầu lại.'
+  nightmare_wave: '&5Đợt ác mộng {wave}/{total}!'
+  reward_unconfigured: '&cChưa cấu hình phần thưởng hợp lệ cho địa điểm giấc mơ này.'
+  dungeon_complete: '&aĐã hoàn thành địa điểm giấc mơ: {dungeon}.'
+  loot_pouched: '&dChiến lợi phẩm từ {dungeon} đã được thêm vĩnh viễn vào Túi Giấc Mơ của bạn.'
+  loot_delivered: '&aMột phần thưởng giấc mơ đã được giao an toàn vào túi đồ của bạn.'
+  loot_empty: '&7Túi Giấc Mơ của bạn trống.'
+  loot_full: '&eTúi đồ của bạn đã đầy; phần thưởng vẫn nằm trong Túi Giấc Mơ.'
+  loot_busy: '&cKhông thể nhận thưởng khi đang ghé thăm hoặc khôi phục.'
+  loot_recovery: '&cLần giao thưởng cần được khôi phục. Hãy thử lại sau khi kết nối lại.'
+sleep_preview: '&7Chất lượng giấc ngủ hiện tại: &f{quality}x&7. Một lần nghỉ hoàn tất cho {rested_minutes} phút nghỉ ngơi và {xp_multiplier}x XP.'
+fatigue:
+  paused_creative: '&eMệt mỏi ngừng tăng ở chế độ Sáng tạo.'
+  paused_spectator: '&eMệt mỏi ngừng tăng ở chế độ Quan sát.'
+  paused_local_afk: '&eMệt mỏi ngừng tăng sau {seconds}s không có thao tác của người chơi.'
+history:
+  page: '&7Trang {page}/{pages}'
+  invalid_page: '&cHãy chọn trang từ 1 đến {pages}.'
+  title: '&7Lịch sử mệt mỏi và nợ ngủ gần đây:'
+  triggers_title: '&7Ảo giác gần đây và nguyên nhân quan sát được:'
+  entry: '&8{at} &7Mệt mỏi {fatigue}% / nợ {debt}% — {event}'
+  sample: 'mẫu'
+  sleep_started: 'bắt đầu ngủ'
+  sleep_completed: 'ngủ xong'
+  rest_started: 'nghỉ bên lửa trại'
+  stimulant: 'đã dùng chất kích thích: {detail}'
+  hallucination: 'Ảo giác: {effect}; giai đoạn {stage}, mệt mỏi {fatigue}%, nợ ngủ {debt}%'
+  empty: '&7Không có lịch sử gần đây.'
+  no_triggers: '&7Phiên này chưa ghi nhận ảo giác nào.'
+  memory_only: "&8Sự kiện gần đây được lưu giữa các phiên."
+sleep_deep: '&bBạn đã chìm vào giấc ngủ sâu.'
+sleep_rested: "&aBạn đã nghỉ ngơi đầy đủ."
+sleep_summary: '&7Bạn đã ngủ {seconds} giây: mệt mỏi &f{fatigue_before}% → {fatigue_after}%&7, nợ ngủ &f{debt_before}% → {debt_after}%&7. Hãy ngủ cho đến khi nghỉ ngơi đầy đủ để có hiệu quả trọn vẹn.'
+status_stimulant: '&eCaffeine: còn {minutes} phút {seconds} giây; {uses} liều kể từ lần nghỉ đầy đủ gần nhất. Mệt mỏi sau khi hết tác dụng theo giá trị hiện tại: &f{fatigue}%&e (hoạt động và giấc ngủ có thể thay đổi điều này).'
+stimulant: '&eCaffeine kìm nén mệt mỏi của bạn một lúc.'
+stimulant_weak: '&6Vì đã quen thuốc, tác dụng yếu đi nhiều.'
+stimulant_crash: '&cTác dụng hết – cơn sụp mệt mỏi ập đến.'
+microsleep: '&4Mắt bạn nhắm lại trong chốc lát...'
+no_permission: '&cBạn không có quyền làm việc đó.'
+player_only: '&cLệnh này chỉ dành cho người chơi.'
+data_loading: '&7Dữ liệu mệt mỏi của bạn vẫn đang tải, hãy thử lại sau giây lát.'
+player_not_found: '&cKhông tìm thấy người chơi hoặc họ không trực tuyến.'
+invalid_number: '&cSố không hợp lệ.'
+reloaded: '&aĐã tải lại cấu hình.'
+config_invalid: '&cCấu hình không hợp lệ, giá trị trước đó vẫn được giữ: {errors}. Giá trị số phải hữu hạn (không dùng NaN hay vô cực).'
+
+admin:
+  set_fatigue: '&7Mệt mỏi của {player} = {value}'
+  set_debt: '&7Nợ ngủ của {player} = {value}'
+  rested: '&a{player} giờ đã nghỉ ngơi đầy đủ.'
+  effect_unknown: '&cHiệu ứng không xác định: {effects}'
+  effect_done: '&aĐã kích hoạt hiệu ứng.'
+  effect_refused: '&cHiện không thể hiển thị hiệu ứng này ở đây (cần chỗ trống gần đó hoặc trong tầm nhìn).'
+  mob_spawned: '&aĐã sinh sinh vật Insomnia.'
+  mob_refused: '&cViệc sinh bị từ chối.'
+
+stage_name:
+  rested: 'Đã nghỉ ngơi'
+  tired: 'Mệt'
+  exhausted: 'Kiệt sức'
+  overmuedet: 'Quá mệt'
+  sleep_deprivation: 'Thiếu ngủ'
+
+hint:
+  rested: 'Ngủ trên giường dưới mái che và trong bóng tối phục hồi tốt nhất.'
+  exhausted: 'Sự tập trung của bạn giảm dần – hãy sớm tìm một chiếc giường an toàn.'
+  overmuedet: 'Các giác quan đang đánh lừa bạn. Hãy ngủ ngay khi có thể!'
+  sleep_deprivation: 'Thiếu ngủ nghiêm trọng: ngủ chớp và ác mộng sắp đến.'
+
+rested_left:
+  none: 'không'
+  minutes: '{minutes} phút'
+
+menu:
+  title: 'Mệt mỏi'
+  description: 'Mệt mỏi, nợ ngủ và thưởng nghỉ ngơi của bạn'
+  chat_button: 'Mệt mỏi'
+
+dialog:
+  title: 'Mệt mỏi'
+  state: '<gray>Giai đoạn: </gray>{stage}'
+  fatigue: 'Mệt mỏi: {bar} {value} %'
+  debt: 'Nợ ngủ: {bar} {value} %'
+  rested: 'Thưởng nghỉ ngơi: {rested}'
+  stimulant: '<yellow>Chất kích thích còn tác dụng {minutes} phút nữa – sau đó cơn sụp mệt mỏi sẽ đến.</yellow>'
+  sleeping: '<aqua>Bạn đang ngủ.</aqua>'
+  refresh: '↻ Làm mới'
+  close: 'Đóng'
+  web: 'Trang web'
+
+settings:
+  title: 'Mệt mỏi & giấc ngủ'
+  description: 'Mệt mỏi, giấc ngủ, ảo giác và ngủ chớp. Thay đổi có hiệu lực ngay.'
+
+# Cài đặt máy chủ (Cài đặt → Máy chủ → Mệt mỏi & giấc ngủ): setting.<đường dẫn cấu hình>.label|desc
+debt_reminder:
+  message: '&6Nợ ngủ của bạn là {debt}%. Cà phê và lửa trại không giảm được nó. Hãy ngủ trên giường để phục hồi. Có thể tắt nhắc nhở trong /vsettings → Giấc ngủ.'
+  preference: 'Nhắc nhở nợ ngủ'
+  preference_desc: 'Nhắc tôi đi ngủ khi nợ ngủ của tôi cao'
+
+setting:
+  disabled_worlds:
+    label: 'Thế giới không có Insomnia'
+    desc: 'Insomnia không làm gì trong các thế giới này; giường hoạt động như vanilla; * khớp với mọi văn bản'
+  enabled_worlds:
+    label: 'Chỉ các thế giới này'
+    desc: 'Nếu không rỗng, Insomnia chỉ chạy trong các thế giới này; * khớp với mọi văn bản'
+  debt_reminder:
+    enabled:
+      label: 'Nhắc nhở nợ ngủ'
+      desc: 'Nhắc nhở trong trò chuyện cho người chơi còn thức có nợ ngủ cao (mặc định tắt)'
+    threshold:
+      label: 'Ngưỡng nợ ngủ'
+      desc: 'Phần trăm nợ ngủ tối thiểu để nhắc nhở'
+    interval_minutes:
+      label: 'Khoảng cách nhắc nhở (phút)'
+      desc: 'Thời gian tối thiểu giữa các lần nhắc cho mỗi người chơi trong phiên này'
+  fatigue:
+    enabled:
+      label: 'Mệt mỏi tăng lên'
+      desc: 'Tắt = mệt mỏi và nợ ngủ không còn tăng'
+    slowdown:
+      label: 'Tốc độ mệt mỏi (làm chậm)'
+      desc: 'Người chơi mệt chậm hơn bao nhiêu lần: 1 = tốc độ cũ, 2,5 = mặc định, 3 = lâu gấp ba'
+    base_per_minute:
+      label: 'Mệt mỏi mỗi phút'
+      desc: 'Mức tăng khi hoạt động bình thường trước khi làm chậm (0,125 / 2,5 ≈ 6 giờ 40 phút mỗi giai đoạn)'
+    debt_per_minute:
+      label: 'Nợ ngủ mỗi phút'
+      desc: 'Mức tăng của nợ ngủ'
+    pause-afk:
+      enabled:
+        label: "Tạm dừng khi đứng yên"
+        desc: "Mệt mỏi ngừng tăng với người chơi không có thao tác"
+    exclude_creative:
+      label: "Tạm dừng ở Sáng tạo"
+      desc: "Mệt mỏi không tăng ở chế độ Sáng tạo"
+    exclude_spectator:
+      label: "Tạm dừng ở Quan sát"
+      desc: "Mệt mỏi không tăng ở chế độ Quan sát"
+  sleep:
+    fatigue_recovery_per_second:
+      label: 'Hồi phục khi ngủ /giây'
+      desc: 'Mệt mỏi giảm mỗi giây ngủ'
+    debt_recovery_per_second:
+      label: 'Giảm nợ khi ngủ /giây'
+      desc: 'Nợ ngủ giảm mỗi giây ngủ'
+    cancel_vanilla_night_skip:
+      label: 'Chặn bỏ qua đêm của vanilla'
+      desc: 'Ngủ không bỏ qua đêm'
+    dialog:
+      enabled:
+        label: 'Hộp thoại ngủ'
+        desc: 'Hỏi người ngủ: ngủ đến một giờ, cõi mộng hoặc thức dậy'
+      day_naps:
+        label: 'Hộp thoại cho giấc ngủ trưa'
+        desc: 'Cũng hỏi khi ngủ trưa (chỉ khi cõi mộng đang mở)'
+      custom_time:
+        label: 'Giờ thức dậy riêng'
+        desc: 'Cung cấp bộ chọn giờ trong hộp thoại ngủ'
+    wake_summary:
+      label: 'Tóm tắt khi thức dậy'
+      desc: 'Dậy sớm sẽ cho biết bạn ngủ bao lâu và nó đã lấy đi những gì'
+    acceleration:
+      enabled:
+        label: 'Tăng tốc thời gian'
+        desc: 'Thời gian chạy nhanh hơn khi càng nhiều người ngủ, thay vì bỏ qua đêm'
+      min_speed:
+        label: 'Tốc độ khi ít người ngủ'
+        desc: 'Nhanh hơn bao nhiêu lần với người ngủ đầu tiên trong nhiều người (1-100)'
+      max_speed:
+        label: 'Tốc độ khi mọi người ngủ'
+        desc: 'Nhanh hơn bao nhiêu lần khi mọi người ngủ (1-100); 10 ≈ một phút mỗi đêm'
+      curve:
+        label: 'Đường cong tốc độ'
+        desc: '1 = tuyến tính, 2 = chậm đến khi đa số ngủ, 0,5 = nhanh lúc đầu'
+      action_bar:
+        label: 'Thanh hành động'
+        desc: 'Hiện người đang ngủ và tốc độ cho mọi người trong thế giới'
+      ignore_afk:
+        label: 'Bỏ qua người chơi AFK'
+        desc: 'Người chơi còn thức không có thao tác trong thời gian AFK không giữ chân đêm'
+    messages:
+      label: 'Thông báo giấc ngủ'
+      desc: 'Nơi các dòng ngủ ngắn xuất hiện: thanh hành động, trò chuyện hoặc tắt'
+    enabled:
+      label: "Giấc ngủ"
+      desc: "Ngủ theo thời gian thực trên giường; tắt = giường hoạt động như vanilla"
+    quality:
+      enabled:
+        label: "Chất lượng giấc ngủ"
+        desc: "Mái che, ánh sáng, quái vật và thời tiết thay đổi mức độ ngủ ngon"
+      cozy:
+        enabled:
+          label: "Phòng ngủ ấm cúng"
+          desc: "Đồ đạc quanh giường cải thiện giấc ngủ"
+    daytime:
+      enabled:
+        label: "Ngủ trưa"
+        desc: "Người chơi có thể ngủ trưa trên giường vào ban ngày"
+  stimulants:
+    enabled:
+      label: 'Chất kích thích'
+      desc: 'Caffeine và các chất tương tự kìm nén mệt mỏi'
+  hallucinations:
+    enabled:
+      label: 'Ảo giác'
+      desc: 'Âm thanh và nhiễu thị giác khi rất mệt'
+    chance_tired:
+      label: 'Ảo giác: mệt'
+      desc: 'Tỉ lệ mỗi lần kiểm tra'
+    chance_exhausted:
+      label: 'Ảo giác: kiệt sức'
+      desc: 'Tỉ lệ mỗi lần kiểm tra'
+    chance_overmuedet:
+      label: 'Ảo giác: quá mệt'
+      desc: 'Tỉ lệ mỗi lần kiểm tra'
+    chance_sleep_deprivation:
+      label: 'Ảo giác: thiếu ngủ'
+      desc: 'Tỉ lệ mỗi lần kiểm tra'
+    effects:
+      yawn:
+        label: "Ảo giác: ngáp"
+        desc: "Một tiếng ngáp chỉ người chơi mệt nghe thấy"
+      footsteps:
+        label: "Ảo giác: tiếng bước chân"
+        desc: "Tiếng bước chân phía sau người chơi"
+      creeper:
+        label: "Ảo giác: creeper"
+        desc: "Tiếng creeper xì mà không có creeper"
+      door:
+        label: "Ảo giác: cửa"
+        desc: "Tiếng cửa đóng ở nơi không có cửa"
+      darkness:
+        label: "Ảo giác: bóng tối"
+        desc: "Tầm nhìn tối đi trong chốc lát"
+      blindness:
+        label: "Ảo giác: mù"
+        desc: "Mù ngắn"
+      shadow:
+        label: "Ảo giác: bóng"
+        desc: "Một làn khói bóng bên cạnh người chơi"
+      sight_loss:
+        label: "Ảo giác: mất thị lực"
+        desc: "Người chơi khác biến mất khỏi tầm nhìn trong chốc lát"
+      heavy_eyelids:
+        label: 'Ảo giác: mí mắt nặng'
+        desc: 'Khi đứng yên, tầm nhìn mờ dần nhẹ nhàng; di chuyển sẽ sáng lại'
+      whispers:
+        label: 'Ảo giác: tiếng thì thầm'
+        desc: 'Tiếng thì thầm nhỏ từ một phía; quay về phía đó sẽ dừng'
+      afterimage:
+        label: 'Ảo giác: hình ảnh lưu lại'
+        desc: 'Khối ma ở rìa tầm nhìn biến mất khi nhìn vào'
+      watcher:
+        label: 'Ảo giác: Kẻ Quan Sát'
+        desc: 'Một bóng đen hiếm ở xa biến mất khi nhìn vào'
+      nodding_off:
+        label: 'Gà gật'
+        desc: 'Cảnh báo trước; di chuyển sẽ rũ bỏ được, đứng yên thì kết thúc bằng một cái chớp ngắn'
+  microsleep_grace: "Thời gian ân hạn hồi phục sau ngủ chớp: còn {seconds} giây."
+  microsleep_recovered: "Giấc ngủ chớp bị gián đoạn: đã kiểm tra hồi phục. Ân hạn {seconds} giây; mệt mỏi và nợ ngủ được giữ nguyên."
+  microsleep:
+    enabled:
+      label: 'Ngủ chớp'
+      desc: 'Chợp mắt ngắn khi mệt mỏi cao'
+    min_fatigue:
+      label: 'Ngủ chớp từ mức mệt mỏi'
+      desc: 'Mệt mỏi tính bằng %'
+    chance_per_check:
+      label: 'Tỉ lệ ngủ chớp'
+      desc: 'Tỉ lệ mỗi lần kiểm tra'
+    cooldown_seconds:
+      label: 'Nghỉ giữa các lần ngủ chớp (giây)'
+      desc: 'Thời gian tối thiểu giữa hai lần ngủ chớp'
+    unannounced:
+      label: 'Ngủ chớp không báo trước'
+      desc: 'Ngủ chớp của 0.32.0: đến không báo trước và không thể tránh'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Hơi thở thứ hai'
+        desc: 'Lần Quá mệt đầu tiên trong một chu kỳ thức: 3 phút Tốc độ và Đào nhanh, rồi +5 mệt mỏi'
+  insomnia_mobs:
+    enabled:
+      label: 'Sinh vật Insomnia'
+      desc: 'Quái vật ác mộng khi mệt mỏi cao'
+    min_fatigue:
+      label: 'Sinh vật Insomnia từ mức mệt mỏi'
+      desc: 'Mệt mỏi tính bằng %'
+    base_spawn_chance:
+      label: 'Tỉ lệ sinh vật Insomnia'
+      desc: 'Tỉ lệ mỗi lần kiểm tra'
+  rested:
+    enabled:
+      label: 'Thưởng nghỉ ngơi'
+      desc: 'Thưởng sau một giấc ngủ trọn vẹn'
+    duration_minutes:
+      label: 'Thời gian nghỉ ngơi (phút)'
+      desc: 'Thời lượng của phần thưởng'
+    xp_multiplier:
+      label: 'XP nghỉ ngơi'
+      desc: 'Hệ số XP của phần thưởng'
+  integrations:
+    cityclaim:
+      label: 'Tích hợp thành phố'
+      desc: "Chất lượng giấc ngủ trong thành phố. Áp dụng khi tải lại."
+    bloodmoon:
+      label: 'Tích hợp trăng máu'
+      desc: "Phạt giấc ngủ của trăng máu. Áp dụng khi tải lại."
+  rest:
+    campfire:
+      enabled:
+        label: 'Nghỉ bên lửa trại'
+        desc: 'Đứng yên cạnh lửa trại đang cháy sẽ giảm dần mệt mỏi'
+      fatigue_per_second:
+        label: 'Nghỉ bên lửa trại mỗi giây'
+        desc: 'Mệt mỏi mất đi mỗi giây nghỉ (giường hồi phục 1,0)'
+      min_fatigue:
+        label: 'Nghỉ bên lửa trại xuống tới'
+        desc: 'Lửa trại không bao giờ giảm mệt mỏi xuống dưới giá trị này'
+  player_menu:
+    enabled:
+      label: 'Mục trong menu người chơi'
+      desc: 'Mục mệt mỏi khi ngồi xuống và nhấp chuột phải vào người chơi (Core 0.43+)'
+    show_stage_to_players:
+      label: 'Người khác thấy giai đoạn'
+      desc: 'Người chơi thấy một người chơi khác trông mệt thế nào (không có con số)'
+  activity:
+    enabled:
+      label: "Yếu tố hoạt động"
+      desc: "Chạy nhanh, bơi, đào và chiến đấu làm người chơi mệt nhanh hơn"
+  dream:
+    enabled:
+      label: "Cõi Mộng"
+      desc: "Ghé giấc mơ bằng /dream, giới hạn thời gian và chiến lợi phẩm giấc mơ"
+    quests:
+      enabled:
+        label: "Chiến dịch giấc mơ"
+        desc: "Chiến dịch Giấc Mơ Vỡ Vụn với bốn kết thúc"
+    companions:
+      enabled:
+        label: "Giấc mơ chung"
+        desc: "Người mơ có thể mời tối đa ba bạn đồng hành"
+    weekly:
+      enabled:
+        label: "Ác mộng hàng tuần"
+        desc: "Thử thách hàng tuần với bảng xếp hạng và phần thưởng"
+    world:
+      dungeons_enabled:
+        label: "Hầm ngục giấc mơ"
+        desc: "Ba hầm ngục trong thế giới giấc mơ; cần khởi động lại"
+      ambient_light:
+        label: "Ánh sáng môi trường giấc mơ"
+        desc: "Ánh sáng dịu cho cây cỏ giấc mơ; cần khởi động lại"
+      sky_islands:
+        enabled:
+          label: "Đảo trên trời"
+          desc: "Các đảo nổi trong thế giới giấc mơ; cần khởi động lại"
+      natural_accents:
+        enabled:
+          label: "Cây cỏ giấc mơ"
+          desc: "Cây cỏ và điểm nhấn quần xã trong thế giới giấc mơ; cần khởi động lại"
+      natural_objects:
+        enabled:
+          label: "Vật thể giấc mơ"
+          desc: "Khúc gỗ, tảng đá, nấm và pha lê trong thế giới giấc mơ; cần khởi động lại"
+      decorations:
+        enabled:
+          label: "Đồ trang trí giấc mơ"
+          desc: "Đồ trang trí của thế giới giấc mơ; cần khởi động lại"
+  menu:
+    enabled:
+      label: "Menu mệt mỏi"
+      desc: "Menu, /insomnia status, lịch sử và tác nhân"
+  admin_tools:
+    enabled:
+      label: "Công cụ quản trị"
+      desc: "Công cụ quản trị /insomnia; reload luôn dùng được"
+  client_hud:
+    enabled:
+      label: "Thanh của mod máy khách"
+      desc: "Thanh mệt mỏi và thông báo cho mod máy khách Vystorm"
+  web_page:
+    enabled:
+      label: "Trang web"
+      desc: "Trang mệt mỏi trong giao diện web của Core; cần khởi động lại"
+  tutorial:
+    enabled:
+      label: "Hướng dẫn"
+      desc: "Hướng dẫn trong menu chính của Core; cần khởi động lại"
+  rankings:
+    enabled:
+      label: "Bảng xếp hạng"
+      desc: "Bảng xếp hạng số đêm đã ngủ và giấc mơ cho Vystorm Boards (Core 0.67.0 trở lên)"
+
+# Mod máy khách (thanh HUD và bảng gốc)
+hud:
+  rested: 'Đã nghỉ ngơi'
+  fatigue: 'Mệt mỏi {value} % · {stage}'
+  debt: 'Nợ ngủ {value} %'
+panel:
+  tab-hub: "Trung tâm"
+  tab-dreams: "Giấc mơ"
+  tab-visions: "Linh ảnh"
+  loading: 'Dữ liệu mệt mỏi của bạn vẫn đang tải.'
+  state: 'Giai đoạn'
+  rested: "Đã nghỉ"
+  fatigue: 'Mệt mỏi {value} %'
+  debt: 'Nợ ngủ {value} %'
+  stimulant: 'Chất kích thích còn tác dụng {minutes} phút nữa – sau đó cơn sụp mệt mỏi sẽ đến.'
+  sleeping: 'Bạn đang ngủ.'
+  settings: 'Cài đặt máy chủ'
+  settings-unavailable: 'Không có cài đặt.'
+  tab-status: "Trạng thái"
+  tab-history: "Lịch sử"
+  tab-triggers: "Ảo giác"
+  history-entry: "{minutes} phút trước · mệt mỏi {fatigue}% · nợ ngủ {debt}% · {event}"
+
+# Trang web trong giao diện web của Core (/app/insomnia); web.ui.* không dùng MiniMessage (gửi nguyên văn)
+web:
+  module:
+    title: 'Mệt mỏi'
+    description: 'Mệt mỏi, nợ ngủ và lịch sử'
+  ui:
+    loading: 'Đang tải…'
+    offline: 'Bạn không ở trong game. Giá trị của bạn sẽ hiện khi bạn trực tuyến.'
+    not-loaded: 'Dữ liệu mệt mỏi của bạn vẫn đang tải.'
+    stage: 'Giai đoạn'
+    fatigue: 'Mệt mỏi'
+    debt: 'Nợ ngủ'
+    rested: 'Thưởng nghỉ ngơi'
+    rested-none: 'không có'
+    rested-minutes: 'còn {minutes} phút'
+    stimulant: 'Chất kích thích còn tác dụng {minutes} phút nữa – sau đó cơn sụp mệt mỏi sẽ đến.'
+    sleeping: 'Bạn đang ngủ.'
+    history: 'Lịch sử'
+    history-empty: 'Chưa có lịch sử – một mẫu mỗi phút khi bạn trực tuyến.'
+    history-hint: "Sự kiện gần đây được lưu giữa các phiên. ({count})"
+    thresholds: 'Các giai đoạn từ {values} % mệt mỏi'
+    legend-fatigue: 'Mệt mỏi'
+    legend-debt: 'Nợ ngủ'
+admin_usage: '&7/insomnia admin <get|setfatigue|setdebt|sleep|effect|spawnmob|overview|reload>'
+sleep_cozy: '&7Độ ấm cúng: &f{count}/{max} &7(+{bonus}% chất lượng giấc ngủ): &f{found}&7. Còn có thể: {missing}.'
+status_cozy: '&7Độ ấm cúng quanh giường: &f{count}/{max} &7(+{bonus}% chất lượng giấc ngủ): &f{found}&7. Còn có thể: {missing}.'
+status_next:
+  minutes: '&7Giai đoạn tiếp theo: &f{stage} &7sau khoảng &f{minutes} phút &7chơi bình thường.'
+  hours: '&7Giai đoạn tiếp theo: &f{stage} &7sau khoảng &f{hours} giờ {minutes} phút &7chơi bình thường.'
+cozy:
+  soft: thảm hoặc len
+  plant: chậu cây
+  books: kệ sách
+  light: đèn lồng hoặc nến
+  art: tranh hoặc khung
+  storage: rương hoặc thùng
+  none: không có gì
+rest:
+  started: '&6Bạn ngồi xuống bên lửa trại. Mệt mỏi giảm dần, xuống tới {floor}%. Di chuyển hoặc chiến đấu sẽ kết thúc việc nghỉ.'
+  bar: '&6Nghỉ bên lửa &8· &7Mệt mỏi &f{fatigue}% &8→ &7{floor}%'
+  floor: '&7Bạn đã nghỉ hết mức lửa trại cho phép ({floor}%). Muốn nghỉ thêm, hãy ngủ trên giường.'
+  stopped: '&7Bạn ngừng nghỉ.'
+  status: '&6Bạn đang nghỉ bên lửa trại.'
+overview:
+  button: 'Tất cả người chơi'
+  title: 'Mệt mỏi của tất cả người chơi'
+  intro: '{count} người chơi trực tuyến, người mệt nhất trước. Bấm vào một người chơi để xem giá trị và thao tác nhanh.'
+  empty: 'Không có người chơi trực tuyến nào có dữ liệu mệt mỏi đã tải.'
+  more: '…và {count} người nữa (chỉ hiện 40 người mệt nhất).'
+  row: '{player} · {stage} · {fatigue} % {state}'
+  row_hover: 'Nợ ngủ {debt} %'
+  sleeping: '(đang ngủ)'
+  resting: '(ở lửa trại)'
+  activity: 'Ngay lúc này: {state}'
+  player_title: 'Mệt mỏi: {player}'
+  back: '← Tất cả người chơi'
+  back_menu: '← Mệt mỏi'
+  chat_title: '&7Mệt mỏi của tất cả người chơi ({count}), người mệt nhất trước:'
+  chat_line: '&f{player} &8· &7{stage} &8· &7mệt mỏi &f{fatigue}% &8· &7nợ &f{debt}% {state}'
+  action:
+    rest: 'Nghỉ ngơi đầy đủ'
+    clear_debt: 'Xóa nợ ngủ'
+    less: 'Mệt mỏi −20'
+    more: 'Mệt mỏi +20'
+player_menu:
+  admin_name: '&dMệt mỏi: {player}'
+  admin_lore: "&7Giai đoạn: &f{stage}\n&7Mệt mỏi: &f{fatigue} %\n&7Nợ ngủ: &f{debt} %\n&eBấm: giá trị và thao tác nhanh"
+  name: '&d{player} &8· &f{stage}'
+  lore:
+    rested: '&7Tỉnh táo và nghỉ ngơi đầy đủ.'
+    tired: '&7Thỉnh thoảng lại ngáp.'
+    exhausted: '&7Có quầng thâm dưới mắt.'
+    overmuedet: '&7Khó mà mở nổi mắt.'
+    sleep_deprivation: '&7Rất cần một chiếc giường – hay bạn tặng họ một chiếc?'
+
+# Hộp thoại ngủ và tăng tốc thời gian (0.18.0)
+sleep_choice:
+  title: 'Giấc ngủ'
+  nap_title: 'Ngủ trưa'
+  now: 'Bây giờ là <white>{time}</white>. Bạn muốn ngủ bao lâu?'
+  nap_now: 'Bây giờ là <white>{time}</white>. Đồng hồ không chạy nhanh hơn khi ngủ trưa; bạn nghỉ cho đến khi dậy.'
+  faster: '<gray>Càng nhiều người chơi ngủ, thời gian chạy càng nhanh.</gray>'
+  no_acceleration: '<gray>Đêm kết thúc vào buổi sáng.</gray>'
+  dream_ready: '<light_purple>Cõi mộng: đã mở cho bạn (mệt mỏi {fatigue} %).</light_purple>'
+  dream_not_tired: '<gray>Cõi mộng: từ {min} % mệt mỏi (bạn: {fatigue} %).</gray>'
+  hour_label: 'Giờ thức dậy riêng'
+  remember: "Đừng hỏi lại (đổi trong /vsettings)"
+  keep_sleeping: 'Ngủ tiếp'
+  keep_napping: 'Ngủ trưa tiếp'
+  button:
+    morning: 'Đến sáng ({time})'
+    noon: 'Đến trưa ({time})'
+    evening: 'Đến chiều tối ({time})'
+    night: 'Đến đêm kế tiếp ({time})'
+    custom: 'Đến giờ của tôi'
+    sleep: 'Ngủ'
+    dream: 'Vào cõi mộng'
+    get_up: 'Thức dậy'
+  sleeping_until: '&7Bạn ngủ đến &f{time}&7. Càng nhiều người chơi ngủ, thời gian chạy càng nhanh.'
+  sleeping: '&7Bạn ngủ đến sáng.'
+  auto: '&7Bạn ngủ đến &f{time}&7 (lựa chọn đã lưu của bạn, đổi trong /vsettings).'
+  remembered: '&7Đã lưu. Bạn sẽ không bị hỏi lại; đổi trong /vsettings → Giấc ngủ.'
+  woke: '&7Bạn thức dậy. Bây giờ là &f{time}&7.'
+  chat_night: '&7Bây giờ là &f{time}&7. Giấc ngủ:'
+  chat_nap: '&7Đang ngủ trưa. Vào cõi mộng hay thức dậy?'
+  chat_button: '&b[{label}]'
+  chat_hover: 'Bấm để chọn'
+  chat_settings: '&8[Cài đặt]'
+  action_bar: '&7{sleeping}/{players} đang ngủ &8– &fthời gian chạy nhanh gấp {speed}×'
+  settings:
+    title: 'Giấc ngủ'
+    description: 'Điều gì xảy ra khi bạn nằm xuống giường'
+    mode: 'Khi tôi nằm xuống'
+    mode_desc: 'Hỏi mỗi lần, dùng lựa chọn đã lưu của tôi, hoặc hỏi trong trò chuyện'
+    mode_ask: 'Hỏi bằng hộp thoại'
+    mode_auto: "Dùng lựa chọn đã lưu, không hỏi"
+    mode_chat: 'Hỏi trong trò chuyện'
+    choice: 'Lựa chọn đã lưu'
+    choice_desc: 'Dùng khi bạn không bị hỏi; lựa chọn của bạn trong hộp thoại được lưu ở đây'
+    choice_morning: 'Đến sáng'
+    choice_noon: 'Đến trưa'
+    choice_evening: 'Đến chiều tối'
+    choice_night: 'Đến đêm kế tiếp'
+    choice_custom: 'Đến giờ của tôi'
+    choice_dream: 'Cõi mộng'
+    hour: 'Giờ thức dậy riêng'
+    hour_desc: 'Giờ (0-23) cho "đến giờ của tôi"'
+
+# /insomnia, /dream, /wake và /dreamloot qua Vystorm Core 0.45.0+: mô tả, trợ giúp và tự hoàn thành bằng Tab cho từng người chơi.
+# "aliases" dưới commands.<lệnh> là các lệnh gốc bổ sung (toàn máy chủ, quản trị viên chọn ngôn ngữ nào: cấu hình Core
+# commands.localized-aliases); "name" và "aliases" của lệnh con được chấp nhận ở mọi ngôn ngữ, tiếng Anh luôn dùng được.
+commands:
+  insomnia:
+    description: "Mệt mỏi và giấc ngủ: menu, trạng thái, lịch sử, tác nhân và quản trị (/insomnia, /vinsomnia)"
+    aliases: []
+    sub:
+      menu:
+        name: menu
+        aliases: []
+        description: "Mở menu mệt mỏi"
+      status:
+        name: status
+        aliases: []
+        description: "Mệt mỏi, nợ ngủ, giai đoạn và thưởng nghỉ ngơi của bạn"
+      history:
+        name: history
+        aliases: []
+        description: "Các mẫu mệt mỏi và sự kiện giấc ngủ gần nhất của bạn"
+      triggers:
+        name: triggers
+        aliases: []
+        description: "Các ảo giác gần nhất của bạn và nguyên nhân gây ra"
+      admin:
+        name: admin
+        aliases: []
+        description: "Quản trị: giá trị, giấc ngủ, hiệu ứng, sinh vật, tổng quan và tải lại"
+        sub:
+          get:
+            name: get
+            aliases: []
+            description: "Hiện trạng thái mệt mỏi của một người chơi"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          setfatigue:
+            name: setfatigue
+            aliases: []
+            description: "Đặt mệt mỏi của một người chơi (+n/-n để thay đổi)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          setdebt:
+            name: setdebt
+            aliases: []
+            description: "Đặt nợ ngủ của một người chơi (+n/-n để thay đổi)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          sleep:
+            name: sleep
+            aliases: []
+            description: "Cho một người chơi nghỉ ngơi ngay"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          effect:
+            name: effect
+            aliases: []
+            description: "Kích hoạt ảo giác cho một người chơi (không có tên: liệt kê hiệu ứng)"
+            usage: "PLAYER [EFFECT]"
+            args:
+              player: PLAYER
+              value: EFFECT
+          spawnmob:
+            name: spawnmob
+            aliases: []
+            description: "Sinh một sinh vật insomnia theo bậc gần một người chơi"
+            usage: "PLAYER TIER"
+            args:
+              player: PLAYER
+              value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "So sánh bản ghi mệt mỏi cục bộ với cơ sở dữ liệu dùng chung"
+          reload:
+            name: reload
+            aliases: []
+            description: "Kiểm tra và tải lại cấu hình"
+          overview:
+            usage: "[PAGE] [NAME]"
+            name: overview
+            aliases: []
+            description: "Tổng quan mệt mỏi của mọi người chơi trực tuyến"
+  dream:
+    description: "Vào cõi mộng từ một chiếc giường an toàn gần đó"
+    aliases: []
+    sub:
+      quest:
+        name: "quest"
+        aliases: []
+        description: "Đi theo câu chuyện giấc mơ phân nhánh được lưu của bạn"
+        args:
+          action: "CHOICE"
+      invite:
+        name: "invite"
+        aliases: []
+        description: "Mời một người mơ khác vào giấc mơ của bạn"
+        args:
+          player: "PLAYER"
+      join:
+        name: "join"
+        aliases: []
+        description: "Tham gia giấc mơ bạn được mời"
+        args:
+          player: "PLAYER"
+      leave:
+        name: "leave"
+        aliases: []
+        description: "Rời giấc mơ chung"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Thử lại đợt Pháo Đài Ác Mộng bị kẹt"
+      weekly:
+        name: "weekly"
+        aliases: []
+        description: "Thử thách ác mộng tuần này và những lượt hoàn thành nhanh nhất"
+
+    values:
+      status: "trạng_thái"
+      start: "bắt_đầu"
+      pause: "tạm_dừng"
+      mercy: "lòng_thương"
+      courage: "lòng_dũng_cảm"
+      restore: "khôi_phục"
+      master: "làm_chủ"
+
+  wake:
+    description: "Rời cõi mộng một cách an toàn"
+    aliases: []
+  dreamloot:
+    description: "Nhận phần thưởng giấc mơ đã lưu"
+    aliases: []
+
+# Bản phát hành tính năng miễn phí: nhiệm vụ
+quest:
+  unavailable: "Nhiệm vụ giấc mơ bị tắt hoặc bạn không có quyền."
+  usage: "Cách dùng: /dream quest status|start|pause|mercy|courage|restore|master"
+  paused: "Giấc Mơ Vỡ Vụn đang chờ. /dream quest start bắt đầu hoặc tiếp tục câu chuyện đã lưu của bạn; pause dừng tiến độ nhiệm vụ."
+  chapter_0: "Chương I — Một giọng nói bị giam trong pha lê nhờ bạn lấy lại ký ức của nó. Hoàn thành Hầm Pha Lê."
+  chapter_1: "Ký ức hé lộ một người bảo hộ đã mất. Chọn mercy để che chở dân của ông, hoặc courage để đối mặt kẻ bắt giữ: /dream quest mercy|courage."
+  chapter_2: "Chương II — Lựa chọn đầu tiên định ra con đường. Hoàn thành hầm ngục được đánh dấu để lấy lại trái tim giấc mơ."
+  chapter_3: "Trái tim có thể chữa lành giấc mơ hoặc trở thành la bàn của bạn. Chọn restore hoặc master: /dream quest restore|master."
+  chapter_4: "Chương III — Còn một thử thách cuối. Hoàn thành hầm ngục cuối cùng để niêm phong kết thúc bạn đã chọn."
+  objective: "Mục tiêu tiếp theo: {dungeon}. Tiến độ của bạn được giữ khi tỉnh dậy, mất kết nối và khởi động lại."
+  ending_guardian: "Kết thúc — Người Bảo Hộ Bình Minh. Bạn che chở những kẻ lạc lối và khôi phục mái nhà của họ. Giấc mơ nhớ lòng tốt của bạn."
+  ending_wanderer: "Kết thúc — Lữ Khách Sao. Bạn cứu những kẻ lạc lối, rồi mang trái tim vượt qua bầu trời quen thuộc. Chân trời mới đang chờ."
+  ending_liberator: "Kết thúc — Người Giải Phóng Giấc Mơ. Bạn đối mặt ác mộng và trả lại trái tim bị đánh cắp. Nỗi sợ không còn thống trị cõi này."
+  ending_sovereign: "Kết thúc — Chúa Tể Hoàng Hôn. Bạn chinh phục ác mộng và ràng buộc trái tim nó theo ý mình. Một chiếc vương miện quyền năng và cô độc là của bạn."
+  reward: "Kết thúc này là vĩnh viễn. Hãy nhận phần thưởng một lần ngoài giấc mơ bằng /dreamloot."
+weekly:
+  disabled: 'Thử thách ác mộng hàng tuần đang tắt.'
+  started: '&5Ác mộng hàng tuần: &d{modifiers}&5. Đồng hồ đang chạy!'
+  cleared: '&dĐã vượt ác mộng trong &f{time}&d (hạng {rank}/{count} tuần này).'
+  record: '&6Kỷ lục tuần mới: &f{time}&6 – hạng {rank}/{count}!'
+  reward: '&aLần vượt đầu tiên trong tuần: phần thưởng tuần đang chờ trong túi giấc mơ của bạn (/dreamloot).'
+  header: '&5Ác mộng hàng tuần: &d{modifiers} &7(kết thúc sau {days} ngày {hours} giờ)'
+  empty: '&7Tuần này chưa ai vượt qua.'
+  row: '&7{rank}. &f{player} &7– {time}'
+  own: '&7Tốt nhất của bạn: &f{time} &7(hạng {rank})'
+  own-none: '&7Bạn chưa vượt qua ác mộng của tuần này.'
+  modifier:
+    swift: 'Người canh nhanh nhẹn'
+    armored: 'Người canh giáp nặng'
+    ferocious: 'Người canh hung tợn'
+    horde: 'Bầy đàn'
+    darkness: 'Bóng tối'
+companion:
+  disabled: 'Giấc mơ chung đang tắt trên máy chủ này.'
+  not-dreaming: 'Bạn phải ở trong giấc mơ để mời ai đó.'
+  target-not-dreaming: '{player} hiện không ở trong giấc mơ.'
+  invited: 'Bạn đã mời {player} vào giấc mơ của mình (có hiệu lực 60 giây).'
+  invitation: '&d{player} mời bạn vào giấc mơ của họ – cùng chiến đấu với ác mộng. &f[Bấm để tham gia]'
+  joined: 'Giờ bạn chung giấc mơ của {player}. Bạn thấy người canh của họ; các lần hạ gục của bạn được tính cho họ.'
+  joined-host: '{player} đã tham gia giấc mơ của bạn.'
+  ended: 'Giấc mơ chung với {player} đã kết thúc.'
+  none: 'Bạn không chung giấc mơ nào.'
+  error-self: 'Bạn không thể tự mời mình.'
+  error-already: '{player} đã chung giấc mơ của bạn rồi.'
+  error-host-busy: 'Bạn là bạn đồng hành trong một giấc mơ khác; hãy dùng /dream leave trước.'
+  error-target-busy: '{player} đã chung một giấc mơ khác.'
+  error-full: 'Một giấc mơ chỉ có tối đa {max} bạn đồng hành.'
+  error-no-invite: 'Không có lời mời nào đang mở dành cho bạn.'
+feature_off: "&eTính năng này đang tắt trên máy chủ này."
+feature_needs: "&eViệc này cần “{switch}” ({path}), mà nó đang tắt trên máy chủ này."
+placeholder:
+  fatigue: "Mệt mỏi của người chơi, 0 đến 100 với một chữ số thập phân; trống khi mệt mỏi tắt"
+  fatigue_int: "Mệt mỏi làm tròn thành số nguyên"
+  debt: "Nợ ngủ, 0 đến 100 với một chữ số thập phân"
+  stage: "Giai đoạn: RESTED, TIRED, EXHAUSTED, OVERMUEDET hoặc SLEEP_DEPRIVATION"
+  stage_name: "Giai đoạn theo ngôn ngữ của người chơi"
+  sleeping: "true hoặc false: người chơi đang ngủ; trống khi giấc ngủ tắt"
+  rested_minutes: "Số phút thưởng nghỉ ngơi còn lại; trống khi thưởng tắt"
+  rested: "true hoặc false: thưởng nghỉ ngơi đang hoạt động"
+  caffeine_seconds: "Số giây tác dụng chất kích thích còn lại; trống khi chất kích thích tắt"
+  caffeine_doses: "Số liều chất kích thích kể từ lần nghỉ đầy đủ gần nhất"
+rankings:
+  nights:
+    label: "Lần nghỉ trên giường đã hoàn thành"
+    description: "Lần nghỉ trên giường đã hoàn thành"
+  dreams:
+    label: "Giấc mơ"
+    description: "Số lần ghé Cõi Mộng"
+
+# 0.33.0: hiệu ứng dịu
+nodding_off:
+  warning: '&7Mắt bạn nặng trĩu... &fhãy di chuyển&7 nếu không bạn sẽ ngủ gục.'
+  averted: '&7Bạn rũ bỏ cơn buồn ngủ.'
+second_wind:
+  start: '&aHơi thở thứ hai! Trong {minutes} phút bạn nhanh hơn và đào nhanh hơn. Sau đó mệt mỏi của bạn tăng {fatigue}.'
+  end: '&7Hơi thở thứ hai của bạn đã hết. Mệt mỏi +{fatigue}.'
+calm_visuals:
+  preference: 'Hình ảnh êm dịu'
+  preference_desc: 'Không có ảo giác thay đổi thứ tôi nhìn thấy (mờ tối, khối ma, bóng người); âm thanh và chữ vẫn giữ'
+effect:
+  yawn: 'ngáp'
+  heavy_eyelids: 'mí mắt nặng'
+  whispers: 'tiếng thì thầm'
+  afterimage: 'hình ảnh lưu lại'
+  watcher: 'Kẻ Quan Sát'
+  nodding_off: 'gà gật'
+  nodding_off_averted: 'gà gật (đã rũ bỏ)'
+  door: 'cánh cửa đóng'
+  shadow: 'bóng'
+  footsteps: 'tiếng bước chân'
+  creeper: 'tiếng creeper xì'
+  darkness: 'bóng tối'
+  blindness: 'mù'
+  sight_loss: 'người khác biến mất'
+  second_wind: 'hơi thở thứ hai'
+
+area-flag:
+  fatigue: "Mệt mỏi tăng"
+  fatigue-desc: "Người chơi không bị tăng mệt mỏi hay nợ ngủ thụ động ở đây."
+  hallucinations: "Ảo giác"
+  hallucinations-desc: "Người chơi không trải qua ảo giác hay hình ảnh lưu lại ở đây."
+  insomnia-mobs: "Sinh vật Insomnia"
+  insomnia-mobs-desc: "Sinh vật Insomnia và Kẻ Quan Sát không thể xuất hiện ở đây."
+  microsleep: "Ngủ chớp"
+  microsleep-desc: "Người chơi không thể ngủ gục ở đây."
+  day-naps: "Ngủ trưa"
+  day-naps-desc: "Người chơi không thể dùng giường để ngủ trưa ở đây."
+  dream-world: "Vào giấc mơ"
+  dream-world-desc: "Người chơi không thể vào Cõi Mộng từ giường ở đây."
+  rest-bonus: "Thưởng nghỉ ngơi"
+  rest-bonus-desc: "Nghỉ bên lửa trại, sự thoải mái của phòng ngủ và thưởng Nghỉ ngơi không có tác dụng ở đây."
+
+qol:
+  realm: "Cõi Mộng"
+  quest: "Nhiệm vụ"
+  pouch: "Túi Giấc Mơ"
+  weekly: "Ác Mộng Hàng Tuần"
+  companions: "Bạn đồng hành"
+  claim: "Nhận một phần thưởng"
+  pending: "Phần thưởng đang chờ: {count}"
+  outside: "Hãy thức dậy để nhận phần thưởng."
+  invite: "Mời {player}"
+  join: "Tham gia {player}"
+  home: "Trang chủ Core"
+  confirm: "Xác nhận"
+  previous: "Trang trước"
+  next: "Trang sau"
+  search: "Tìm theo tên"
+  rest_confirm: "Cho {player} nghỉ ngơi đầy đủ? Mệt mỏi {fatigue} → 0, nợ {debt} → 0. Chất kích thích được đặt lại và thưởng nghỉ ngơi bắt đầu."
+  debt_confirm: "Xóa nợ của {player}? {debt} → 0."
+  quest_confirm: "Chọn {branch} vĩnh viễn?"
+  quest_invalid: "Thao tác đó không khả dụng. Các thao tác hiện có: {actions}."
+
+wind_preview: "Xem trước: Tăng tốc I và Đào nhanh I trong {minutes} phút, rồi +{fatigue} mệt mỏi."
+dream_navigation: "Dùng /dream để xem tọa độ hầm ngục."
+bed_rest: "Hồi phục hoàn toàn sau {seconds}s."
+dose_exhausted: "Đã hết độ quen thuốc. Hãy nghỉ ngơi đầy đủ trước khi dùng liều khác."
+site_absent: "Thế giới giấc mơ này không có địa điểm cho thử thách này."
+banked: "Đã giao {count} mục trong túi. Còn lại: {left}."
+resumed: "Đã tiếp tục theo dõi mệt mỏi."
+rest_until_full: "Thức dậy khi nghỉ ngơi đầy đủ ({seconds}s)"
+dream_void: "Bạn rơi ra khỏi giấc mơ."
+dream_hit: "Một đòn chí mạng đã đánh thức bạn."
+dream_return: "Đã lưu {count} mục trong túi. Câu đố và đợt chưa xong được đặt lại."
+personal_volume: "Âm lượng ảo giác (%)"
+personal_volume_desc: "Đặt 0 để tắt tiếng âm thanh mệt mỏi cá nhân."
+entry_enabled: "Bật mục này"
+entry_desc: "Dùng mục này khi tải cấu hình."
+day_clock: "Tăng tốc ánh sáng ban ngày khi ngủ"
+day_clock_desc: "Cho phép người ngủ tăng tốc cả ban ngày lẫn ban đêm."
+invite_pref: "Lời mời giấc mơ"
+invite_desc: "Nhận lời mời giúp người mơ khác. Dùng /dream leave để từ chối lời mời đang mở."
+invite_muted: "Người chơi này đã tắt lời mời giấc mơ."
+declined: "Đã từ chối các lời mời đang chờ."
+wave_progress: "{player}: đợt {wave}, {kills}/{total} lần hạ gục được tính."
+wake_bar: "Cập nhật tốc độ ngủ"
+wake_bar_desc: "Hiện các cập nhật đồng hồ đang diễn ra khi tôi ngủ."
+dream_wait: "Thời gian chờ giấc mơ của bạn vẫn còn. Hãy nghỉ thêm một lát."
+wave_stalled: "Không có điểm sinh an toàn cho đợt này. Đồng hồ giấc mơ của bạn đang tạm dừng. Dùng /dream retry để thử lại đợt."
+coffee_name: "Cà phê"
+tired_night: "Bạn thấy mệt. Tối nay hãy ngủ trên giường an toàn."
+tired_fire: "Bạn thấy mệt. Hãy nghỉ bên đống lửa trại đang cháy gần đó."
+tired_nap: "Bạn đủ mệt để ngủ trưa."
+bed_support: "Khối đặc phải đỡ cả hai nửa giường."
+bed_space: "Chừa trống hai khối phía trên cả hai nửa giường."
+import_plan: "Thiếu: {missing}. Đã có: {existing}. Dữ liệu dùng chung được ưu tiên."
+bed_bonus: "{seconds}s để hồi phục hoàn toàn với chất lượng {quality}×. Nghỉ ngơi: {minutes} phút, {xp}× XP."
+wave_replacement: "Người canh gục ngã mà không có lần hạ gục của nhóm. Một người thay thế sẽ xuất hiện."
+frozen_clock: "Đồng hồ thế giới đã dừng. Bạn có thể nghỉ ngơi theo thời gian thực."
+# 0.37.0: các lựa chọn của cài đặt sleep.messages
+sleep_messages_choice:
+  bar: 'Thanh hành động'
+  chat: 'Trò chuyện'
+  silent: 'Tắt'

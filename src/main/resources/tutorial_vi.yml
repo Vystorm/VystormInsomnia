@@ -1,0 +1,40 @@
+title: 'Mệt mỏi & giấc ngủ'
+permission: insomnia.use
+pages:
+  - title: 'Mệt mỏi và nợ ngủ'
+    text: |
+      1. Khi bạn còn thức, mệt mỏi và nợ ngủ tăng dần; các hoạt động nặng làm tăng nhanh hơn.
+      2. Trong menu Vystorm (/vmenu) ở "Nhân vật" → "Mệt mỏi" (cũng có /insomnia) bạn thấy giai đoạn, mệt mỏi, nợ ngủ và thưởng nghỉ ngơi của mình.
+      3. Các giai đoạn: Đã nghỉ ngơi, Mệt, Kiệt sức, Quá mệt, Thiếu ngủ. Mỗi lần đổi giai đoạn sẽ gửi tin nhắn kèm nút tới trạng thái.
+
+  - title: 'Ngủ ngon'
+    text: |
+      1. Nghỉ ngơi giảm mệt mỏi và nợ liên tục. Nghỉ ngơi đầy đủ xóa cả hai.
+      2. Giường dưới mái che và trong bóng tối phục hồi tốt nhất; trong thành phố và lô đất thuê bạn ngủ ngon hơn.
+      3. Nếu thức dậy nghỉ ngơi đầy đủ, bạn nhận thưởng nghỉ ngơi trong một lúc.
+
+  - title: 'Chất kích thích'
+    text: |
+      1. Caffeine và các chất tương tự kìm nén mệt mỏi trong một lúc.
+      2. Mỗi lần dùng trước giấc ngủ kế tiếp làm tăng độ quen thuốc và làm yếu tác dụng.
+      3. Khi tác dụng hết, cơn sụp mệt mỏi sẽ đến.
+
+  - title: 'Nghỉ bên lửa trại'
+    text: |
+      1. Ra ngoài mà không có giường? Hãy đứng yên cạnh lửa trại hoặc lửa trại linh hồn đang cháy vài giây.
+      2. Mệt mỏi sẽ giảm dần, nhưng chỉ tới một giới hạn (mặc định 30 %). Thanh hành động hiện tiến độ.
+      3. Di chuyển hoặc chiến đấu sẽ kết thúc việc nghỉ. Nợ ngủ và thưởng nghỉ ngơi vẫn cần giường.
+
+  - title: 'Thức quá lâu'
+    text: |
+      1. Từ "Kiệt sức" trở đi, âm thanh và nhiễu thị giác sẽ đánh lừa bạn.
+      2. Khi rất mệt, bạn có nguy cơ ngủ chớp: bạn gà gật trong chốc lát và cơ thể bị bỏ lại, dễ tổn thương.
+      3. Quái vật ác mộng chỉ xuất hiện với bạn và chỉ tấn công bạn. Hãy ngủ trước khi tới mức đó.
+
+  - title: 'Quản trị'
+    permission: insomnia.admin
+    text: |
+      1. Cài đặt máy chủ: Cài đặt → Máy chủ → Mệt mỏi & giấc ngủ; lưu là tải lại ngay.
+      2. /insomnia admin overview (hoặc nút "Tất cả người chơi" trong menu mệt mỏi, hoặc ngồi xuống và nhấp chuột phải vào người chơi) liệt kê mọi người chơi kèm thao tác nhanh.
+      3. Lệnh: /insomnia admin get|setfatigue|setdebt|sleep|effect|spawnmob <player> và /insomnia admin reload.
+      4. Văn bản nằm trong plugins/VystormInsomnia/lang/de.yml và en.yml.

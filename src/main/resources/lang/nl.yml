@@ -1,0 +1,911 @@
+# VystormInsomnia – Nederlandse teksten (Vystorm Core-lokalisatie, laatste terugval). Oude kleurcodes (&7) en
+# MiniMessage werken allebei. Chatberichten krijgen "prefix" ervoor. Plaatsaanduidingen staan tussen {accolades}.
+prefix: '&8[&5Insomnia&8] '
+
+status: '&7Vermoeidheid: &f{fatigue}% &8| &7Slaapschuld: &f{debt}% &8| &7Fase: &f{stage} &8| &7Uitgerust: &f{rested}'
+stage_tired: '&eJe begint je moe te voelen. Een bed, een dutje of rust bij een kampvuur helpt.'
+stage_exhausted: '&6Je concentratie neemt merkbaar af. Koffie koopt je tijd; alleen een bed helpt echt.'
+stage_overmuedet: '&cJe bent ernstig oververmoeid en je zintuigen bedriegen je. Een dutje of een kampvuur verzacht het; slaap snel.'
+stage_sleep_deprivation: '&4Ernstig slaaptekort: je valt waar je staat in slaap. Blijf in beweging en zoek nu een bed.'
+sleep_start: '&7Je probeert in slaap te vallen...'
+dream:
+  name_cloud_ruins: 'Wolkenruïnes'
+  name_crystal_vault: 'Kristalkluis'
+  name_nightmare_keep: 'Nachtmerriebastion'
+  dungeon_direction: '&b{name} &7– ingang op &f{x}, {y}, {z}&7. Aardepaden leiden er vanaf je aankomst naartoe. Gebruik &f/dream &7om deze plekken opnieuw te tonen.'
+  hint_cloud_ruins: '&aWolkenruïnes: Verken de vloermarkeringen in volgorde vanaf de ingang. Gebruik aan het eind de gouden beloningssteen.'
+  hint_crystal_vault: '&bKristalkluis: Rechtsklik de vier kristalvloerstenen in volgorde van de ingang tot de laatste kamer. Een verkeerde steen zet de reeks terug.'
+  hint_nightmare_keep: "&5Betreed de arena. De kills van je groep tellen mee voor je golven en de beloningen in je buidel."
+  tower_departing: '&dDe toren draait je droom om. Blijf even stilstaan.'
+  tower_arrived: '&bJe hebt spiegelzijde {side} bereikt. Je droomtimer loopt door.'
+  tower_failed: '&eDe overdracht is mislukt. Je blijft aan deze kant.'
+  tower_unavailable: '&eDe toren is niet klaar. Maak het gevecht af en wacht even.'
+  napping: '&7Je kunt nu overdag slapen. Bed verlaten of /wake maakt je wakker; /dream brengt je naar het droomrijk.'
+  choice: '&7Rust hier uit, of kies /dream om het droomrijk te betreden. Gebruik /wake om terug te keren.'
+  exit_tool: '&5Droomdraad · /wake'
+  mob_name: '&5Droombewaker'
+  disabled: '&cHet Droomrijk is momenteel niet beschikbaar.'
+  survival_only: '&cEen droomreis is alleen beschikbaar in survivalmodus.'
+  in_combat: '&cWacht tot je niet meer in gevecht bent voordat je een droom betreedt.'
+  recovery_pending: '&cJe vorige bezoek aan de beheerde wereld wordt nog hersteld.'
+  not_tired: '&7Je bent nog niet moe genoeg om te dromen ({fatigue}%).'
+  world_denied: '&cJe kunt vanuit deze wereld geen droomreis beginnen.'
+  clear_cursor: '&cLeeg eerst het voorwerp op je cursor.'
+  clear_crafting: '&cHaal eerst de voorwerpen uit het geopende craftingraster.'
+  bed_required: '&7Ga bij een veilig bed staan en probeer &f/dream &7dan opnieuw.'
+  storage_unavailable: '&cJe droombeloningen konden niet veilig worden gelezen. Er is geen reis gestart.'
+  pouch_recovery: '&eEen eerdere beloningslevering moet worden hersteld. Gebruik eerst &f/dreamloot&e.'
+  entry_failed: '&cDe droomreis kon niet veilig worden gestart.'
+  entry_refused: '&cCore weigerde de droomreis ({reason}).'
+  entered: '&bJe betreedt het Droomrijk. Je hebt ongeveer {minutes} minuten; gebruik &f/wake &bom veilig terug te keren.'
+  not_visiting: '&7Je bent momenteel niet in het Droomrijk.'
+  waking: '&bJe wordt wakker en keert veilig terug...'
+  time_warning: '&eJe hebt nog {seconds} seconden droomtijd over.'
+  time_bar: '&fDroomtijd: {time}'
+  time_left: '&7Resterende droomtijd: ongeveer {minutes} min.'
+  cloud_waypoint: '&aRoutepunt {step}/{total} verkend.'
+  cloud_ready: '&aDe Wolkenruïnes zijn verkend. Zoek de gouden beloningsmarkering.'
+  cloud_need_waypoints: '&7Verken eerst de gemarkeerde routepunten in volgorde.'
+  reward_marker: '&7Gebruik de gouden beloningsmarkering.'
+  crystal_progress: '&bKristalreeks {step}/{total}.'
+  crystal_reset: '&cDe kristallen vallen stil. De reeks begint opnieuw.'
+  nightmare_wave: '&5Nachtmerriegolf {wave}/{total}!'
+  reward_unconfigured: '&cVoor deze droomplek is geen geldige beloning ingesteld.'
+  dungeon_complete: '&aDroomplek voltooid: {dungeon}.'
+  loot_pouched: '&dDe buit uit {dungeon} is duurzaam aan je Droombuidel toegevoegd.'
+  loot_delivered: '&aEén droombeloning is veilig in je inventaris bezorgd.'
+  loot_empty: '&7Je Droombuidel is leeg.'
+  loot_full: '&eJe inventaris is vol; de beloning blijft in de Droombuidel.'
+  loot_busy: '&cBeloningen kunnen niet worden opgehaald tijdens een bezoek of herstel.'
+  loot_recovery: '&cDe beloningslevering moet worden hersteld. Probeer het opnieuw na opnieuw verbinden.'
+sleep_preview: '&7Huidige slaapkwaliteit: &f{quality}x&7. Een voltooide rust geeft {rested_minutes} min uitgerust en {xp_multiplier}x XP.'
+fatigue:
+  paused_creative: '&eVermoeidheidsgroei is gepauzeerd in creatieve modus.'
+  paused_spectator: '&eVermoeidheidsgroei is gepauzeerd in toeschouwermodus.'
+  paused_local_afk: '&eVermoeidheidsgroei is gepauzeerd na {seconds}s zonder lokale spelersinvoer.'
+history:
+  page: '&7Pagina {page}/{pages}'
+  invalid_page: '&cKies een pagina tussen 1 en {pages}.'
+  title: '&7Recente geschiedenis van vermoeidheid en slaapschuld:'
+  triggers_title: '&7Recente hallucinaties en hun waargenomen oorzaak:'
+  entry: '&8{at} &7Vermoeidheid {fatigue}% / schuld {debt}% — {event}'
+  sample: 'meting'
+  sleep_started: 'slaap begonnen'
+  sleep_completed: 'slaap voltooid'
+  rest_started: 'rusten bij een kampvuur'
+  stimulant: 'stimulerend middel gebruikt: {detail}'
+  hallucination: 'Hallucinatie: {effect}; fase {stage}, vermoeidheid {fatigue}%, slaapschuld {debt}%'
+  empty: '&7Geen recente geschiedenis.'
+  no_triggers: '&7Deze sessie zijn geen hallucinaties vastgelegd.'
+  memory_only: "&8Recente gebeurtenissen worden tussen sessies bewaard."
+sleep_deep: '&bJe bent in diepe slaap gevallen.'
+sleep_rested: "&aJe bent volledig uitgerust."
+sleep_summary: '&7Je sliep {seconds} s: vermoeidheid &f{fatigue_before}% → {fatigue_after}%&7, slaapschuld &f{debt_before}% → {debt_after}%&7. Slaap tot je volledig uitgerust bent voor het volle effect.'
+status_stimulant: '&eCafeïne: nog {minutes} min {seconds} s; {uses} doses sinds de laatste volledige rust. Vermoeidheid na de crash op basis van de huidige waarden: &f{fatigue}%&e (activiteit en slaap kunnen dit veranderen).'
+stimulant: '&eDe cafeïne onderdrukt je vermoeidheid een tijdje.'
+stimulant_weak: '&6Door je tolerantie is het effect veel zwakker.'
+stimulant_crash: '&cHet effect verdwijnt – de vermoeidheidscrash begint.'
+microsleep: '&4Je ogen sluiten even...'
+no_permission: '&cJe hebt hier geen toestemming voor.'
+player_only: '&cDit commando is alleen beschikbaar voor spelers.'
+data_loading: '&7Je vermoeidheidsgegevens worden nog geladen, probeer het zo opnieuw.'
+player_not_found: '&cSpeler niet gevonden of niet online.'
+invalid_number: '&cOngeldig getal.'
+reloaded: '&aConfiguratie herladen.'
+config_invalid: '&cConfiguratie ongeldig, de vorige waarden blijven actief: {errors}. Numerieke waarden moeten eindig zijn (geen NaN of oneindig).'
+
+admin:
+  set_fatigue: '&7Vermoeidheid van {player} = {value}'
+  set_debt: '&7Slaapschuld van {player} = {value}'
+  rested: '&a{player} is nu volledig uitgerust.'
+  effect_unknown: '&cOnbekend effect: {effects}'
+  effect_done: '&aEffect geactiveerd.'
+  effect_refused: '&cDit effect kan hier nu niet worden getoond (het heeft een vrije plek in de buurt of in zicht nodig).'
+  mob_spawned: '&aInsomnia-wezen verschenen.'
+  mob_refused: '&cSpawn geweigerd.'
+
+stage_name:
+  rested: 'Uitgerust'
+  tired: 'Moe'
+  exhausted: 'Uitgeput'
+  overmuedet: 'Oververmoeid'
+  sleep_deprivation: 'Slaaptekort'
+
+hint:
+  rested: 'Slapen in een bed onder een dak en in het donker herstelt het best.'
+  exhausted: 'Je concentratie neemt af – zoek snel een veilig bed.'
+  overmuedet: 'Je zintuigen bedriegen je. Slaap zodra je kunt!'
+  sleep_deprivation: 'Ernstig slaaptekort: microslaap en nachtmerries komen eraan.'
+
+rested_left:
+  none: 'nee'
+  minutes: '{minutes} min'
+
+menu:
+  title: 'Vermoeidheid'
+  description: 'Je vermoeidheid, slaapschuld en uitgerust-bonus'
+  chat_button: 'Vermoeidheid'
+
+dialog:
+  title: 'Vermoeidheid'
+  state: '<gray>Fase: </gray>{stage}'
+  fatigue: 'Vermoeidheid: {bar} {value} %'
+  debt: 'Slaapschuld: {bar} {value} %'
+  rested: 'Uitgerust-bonus: {rested}'
+  stimulant: '<yellow>Stimulerend middel nog {minutes} min actief – daarna volgt een vermoeidheidscrash.</yellow>'
+  sleeping: '<aqua>Je slaapt.</aqua>'
+  refresh: '↻ Vernieuwen'
+  close: 'Sluiten'
+  web: 'Webpagina'
+
+settings:
+  title: 'Vermoeidheid & slaap'
+  description: 'Vermoeidheid, slaap, hallucinaties en microslaap. Wijzigingen gelden direct.'
+
+# Serverinstellingen (Instellingen → Server → Vermoeidheid & slaap): setting.<configpad>.label|desc
+debt_reminder:
+  message: '&6Je slaapschuld is {debt}%. Koffie en kampvuren kunnen die niet verlagen. Slaap in een bed om te herstellen. Herinneringen kun je uitschakelen in /vsettings → Slaap.'
+  preference: 'Herinneringen aan slaapschuld'
+  preference_desc: 'Herinner me eraan te slapen als mijn slaapschuld hoog is'
+
+setting:
+  disabled_worlds:
+    label: 'Werelden zonder Insomnia'
+    desc: 'Insomnia doet niets in deze werelden; bedden werken zoals in vanilla; * komt overeen met elke tekst'
+  enabled_worlds:
+    label: 'Alleen deze werelden'
+    desc: 'Indien niet leeg draait Insomnia alleen in deze werelden; * komt overeen met elke tekst'
+  debt_reminder:
+    enabled:
+      label: 'Herinneringen aan slaapschuld'
+      desc: 'Chatherinneringen voor wakkere spelers met hoge slaapschuld (standaard uit)'
+    threshold:
+      label: 'Drempel slaapschuld'
+      desc: 'Minimaal slaapschuldpercentage voor een herinnering'
+    interval_minutes:
+      label: 'Herinneringsinterval (minuten)'
+      desc: 'Minimale tijd tussen herinneringen voor elke speler in deze sessie'
+  fatigue:
+    enabled:
+      label: 'Vermoeidheid neemt toe'
+      desc: 'Uit = vermoeidheid en slaapschuld groeien niet meer'
+    slowdown:
+      label: 'Vermoeidheidstempo (vertraging)'
+      desc: 'Hoeveel keer langzamer spelers moe worden: 1 = oud tempo, 2,5 = standaard, 3 = drie keer zo lang'
+    base_per_minute:
+      label: 'Vermoeidheid per minuut'
+      desc: 'Toename bij normale activiteit vóór de vertraging (0,125 / 2,5 ≈ 6 u 40 min per fase)'
+    debt_per_minute:
+      label: 'Slaapschuld per minuut'
+      desc: 'Toename van slaapschuld'
+    pause-afk:
+      enabled:
+        label: "Pauzeren bij inactiviteit"
+        desc: "Vermoeidheid stijgt niet voor spelers zonder invoer"
+    exclude_creative:
+      label: "Pauzeren in creatief"
+      desc: "Vermoeidheid stijgt niet in creatieve modus"
+    exclude_spectator:
+      label: "Pauzeren als toeschouwer"
+      desc: "Vermoeidheid stijgt niet in toeschouwermodus"
+  sleep:
+    fatigue_recovery_per_second:
+      label: 'Herstel in slaap /s'
+      desc: 'Vermoeidheidsafname per seconde slaap'
+    debt_recovery_per_second:
+      label: 'Schuldafname in slaap /s'
+      desc: 'Afname van slaapschuld per seconde slaap'
+    cancel_vanilla_night_skip:
+      label: 'Vanilla nachtsprong voorkomen'
+      desc: 'Slapen slaat de nacht niet over'
+    dialog:
+      enabled:
+        label: 'Slaapdialoog'
+        desc: 'Vraag slapers: slapen tot een tijdstip, droomrijk of opstaan'
+      day_naps:
+        label: 'Dialoog voor dutjes overdag'
+        desc: 'Ook vragen bij dutjes overdag (alleen als het droomrijk open is)'
+      custom_time:
+        label: 'Eigen wektijd'
+        desc: 'Bied een uurkiezer in de slaapdialoog aan'
+    wake_summary:
+      label: 'Samenvatting bij ontwaken'
+      desc: 'Vroeg opstaan toont hoe lang je sliep en wat dat heeft weggenomen'
+    acceleration:
+      enabled:
+        label: 'Tijdversnelling'
+        desc: 'De tijd loopt sneller naarmate meer spelers slapen, in plaats van de nacht over te slaan'
+      min_speed:
+        label: 'Snelheid met weinig slapers'
+        desc: 'Keer sneller bij de eerste van meerdere slapers (1-100)'
+      max_speed:
+        label: 'Snelheid als iedereen slaapt'
+        desc: 'Keer sneller als iedereen slaapt (1-100); 10 ≈ één minuut per nacht'
+      curve:
+        label: 'Snelheidscurve'
+        desc: '1 = lineair, 2 = langzaam tot de meesten slapen, 0,5 = vroeg snel'
+      action_bar:
+        label: 'Actiebalk'
+        desc: 'Toon slapers en snelheid aan iedereen in de wereld'
+      ignore_afk:
+        label: 'AFK-spelers overslaan'
+        desc: 'Wakkere spelers zonder invoer gedurende de AFK-tijd houden de nacht niet op'
+    messages:
+      label: 'Slaapberichten'
+      desc: 'Waar korte slaapregels heen gaan: actiebalk, chat of uit'
+    enabled:
+      label: "Slapen"
+      desc: "Slapen in realtime in bedden; uit = bedden werken zoals in vanilla"
+    quality:
+      enabled:
+        label: "Slaapkwaliteit"
+        desc: "Dak, licht, monsters en weer bepalen hoe goed spelers slapen"
+      cozy:
+        enabled:
+          label: "Gezellige slaapkamers"
+          desc: "Inrichting rond het bed verbetert de slaap"
+    daytime:
+      enabled:
+        label: "Dutjes overdag"
+        desc: "Spelers kunnen overdag in een bed dutten"
+  stimulants:
+    enabled:
+      label: 'Stimulerende middelen'
+      desc: 'Cafeïne en dergelijke onderdrukken vermoeidheid'
+  hallucinations:
+    enabled:
+      label: 'Hallucinaties'
+      desc: 'Geluiden en visuele storingen bij grote vermoeidheid'
+    chance_tired:
+      label: 'Hallucinatie: moe'
+      desc: 'Kans per controle'
+    chance_exhausted:
+      label: 'Hallucinatie: uitgeput'
+      desc: 'Kans per controle'
+    chance_overmuedet:
+      label: 'Hallucinatie: oververmoeid'
+      desc: 'Kans per controle'
+    chance_sleep_deprivation:
+      label: 'Hallucinatie: slaaptekort'
+      desc: 'Kans per controle'
+    effects:
+      yawn:
+        label: "Hallucinatie: geeuwen"
+        desc: "Een geeuw die alleen de vermoeide speler hoort"
+      footsteps:
+        label: "Hallucinatie: voetstappen"
+        desc: "Voetstappen achter de speler"
+      creeper:
+        label: "Hallucinatie: creeper"
+        desc: "Een creepergesis zonder creeper"
+      door:
+        label: "Hallucinatie: deur"
+        desc: "Een deur die dichtgaat waar er geen is"
+      darkness:
+        label: "Hallucinatie: duisternis"
+        desc: "Het zicht wordt even donker"
+      blindness:
+        label: "Hallucinatie: blindheid"
+        desc: "Korte blindheid"
+      shadow:
+        label: "Hallucinatie: schaduw"
+        desc: "Een wolkje schaduw naast de speler"
+      sight_loss:
+        label: "Hallucinatie: zichtverlies"
+        desc: "Andere spelers verdwijnen even uit het zicht"
+      heavy_eyelids:
+        label: 'Hallucinatie: zware oogleden'
+        desc: 'Stilstaand dooft het zicht zachtjes; bewegen maakt het weer helder'
+      whispers:
+        label: 'Hallucinatie: gefluister'
+        desc: 'Zacht gefluister van één kant; ernaartoe draaien laat het ophouden'
+      afterimage:
+        label: 'Hallucinatie: nabeelden'
+        desc: 'Spookblokken aan de rand van het zicht die verdwijnen als je ernaar kijkt'
+      watcher:
+        label: 'Hallucinatie: de Waker'
+        desc: 'Een zeldzame donkere gestalte in de verte die verdwijnt als je ernaar kijkt'
+      nodding_off:
+        label: 'Indommelen'
+        desc: 'Eerst een waarschuwing; bewegen schudt het af, stilstaan eindigt in een korte knipoog'
+  microsleep_grace: "Respijt na microslaap: nog {seconds} seconden."
+  microsleep_recovered: "Onderbroken microslaap: herstel gecontroleerd. {seconds} seconden respijt; vermoeidheid en slaapschuld blijven behouden."
+  microsleep:
+    enabled:
+      label: 'Microslaap'
+      desc: 'Even indommelen bij hoge vermoeidheid'
+    min_fatigue:
+      label: 'Microslaap vanaf vermoeidheid'
+      desc: 'Vermoeidheid in %'
+    chance_per_check:
+      label: 'Kans op microslaap'
+      desc: 'Kans per controle'
+    cooldown_seconds:
+      label: 'Pauze tussen microslapen (s)'
+      desc: 'Minimale tijd tussen twee microslapen'
+    unannounced:
+      label: 'Microslaap zonder waarschuwing'
+      desc: 'De microslaap van 0.32.0: hij komt zonder waarschuwing en is niet af te wenden'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Tweede adem'
+        desc: 'Eerste Oververmoeid van een wakkere cyclus: 3 minuten Snelheid en Haast, daarna +5 vermoeidheid'
+  insomnia_mobs:
+    enabled:
+      label: 'Insomnia-wezens'
+      desc: 'Nachtmerriemonsters bij hoge vermoeidheid'
+    min_fatigue:
+      label: 'Insomnia-wezens vanaf vermoeidheid'
+      desc: 'Vermoeidheid in %'
+    base_spawn_chance:
+      label: 'Kans op Insomnia-wezen'
+      desc: 'Kans per controle'
+  rested:
+    enabled:
+      label: 'Uitgerust-bonus'
+      desc: 'Bonus na een volledige slaap'
+    duration_minutes:
+      label: 'Duur uitgerust (min)'
+      desc: 'Duur van de bonus'
+    xp_multiplier:
+      label: 'XP uitgerust'
+      desc: 'XP-vermenigvuldiger van de bonus'
+  integrations:
+    cityclaim:
+      label: 'Stadsintegratie'
+      desc: "Slaapkwaliteit in de stad. Geldt na herladen."
+    bloodmoon:
+      label: 'Bloedmaan-integratie'
+      desc: "Slaapstraf van de bloedmaan. Geldt na herladen."
+  rest:
+    campfire:
+      enabled:
+        label: 'Rust bij kampvuur'
+        desc: 'Stilstaan naast een brandend kampvuur verlaagt de vermoeidheid langzaam'
+      fatigue_per_second:
+        label: 'Kampvuurrust per seconde'
+        desc: 'Vermoeidheid die per seconde rust verdwijnt (een bed herstelt 1,0)'
+      min_fatigue:
+        label: 'Kampvuurrust tot'
+        desc: 'Een kampvuur verlaagt de vermoeidheid nooit onder deze waarde'
+  player_menu:
+    enabled:
+      label: 'Item in spelersmenu'
+      desc: 'Vermoeidheidsitem bij sluipend rechtsklikken op een speler (Core 0.43+)'
+    show_stage_to_players:
+      label: 'Anderen zien de fase'
+      desc: 'Spelers zien hoe moe een andere speler eruitziet (geen cijfers)'
+  activity:
+    enabled:
+      label: "Activiteitsfactoren"
+      desc: "Sprinten, zwemmen, delven en gevechten maken spelers sneller moe"
+  dream:
+    enabled:
+      label: "Droomrijk"
+      desc: "Droombezoeken met /dream, een tijdslimiet en droombuit"
+    quests:
+      enabled:
+        label: "Droomcampagne"
+        desc: "De campagne De Verbrijzelde Droom met vier eindes"
+    companions:
+      enabled:
+        label: "Gedeelde dromen"
+        desc: "Dromers kunnen tot drie metgezellen uitnodigen"
+    weekly:
+      enabled:
+        label: "Wekelijkse nachtmerrie"
+        desc: "Wekelijkse uitdaging met een bord en een beloning"
+    world:
+      dungeons_enabled:
+        label: "Droomdungeons"
+        desc: "Drie dungeons in de droomwereld; vereist een herstart"
+      ambient_light:
+        label: "Droomomgevingslicht"
+        desc: "Zacht licht voor droomplanten; vereist een herstart"
+      sky_islands:
+        enabled:
+          label: "Zwevende eilanden"
+          desc: "Zwevende eilanden in de droomwereld; vereist een herstart"
+      natural_accents:
+        enabled:
+          label: "Droomplanten"
+          desc: "Planten en bioomaccenten in de droomwereld; vereist een herstart"
+      natural_objects:
+        enabled:
+          label: "Droomvoorwerpen"
+          desc: "Stammen, rotsblokken, paddenstoelen en kristallen in de droomwereld; vereist een herstart"
+      decorations:
+        enabled:
+          label: "Droomdecoraties"
+          desc: "Decoraties van de droomwereld; vereist een herstart"
+  menu:
+    enabled:
+      label: "Vermoeidheidsmenu"
+      desc: "Menu, /insomnia status, geschiedenis en triggers"
+  admin_tools:
+    enabled:
+      label: "Beheertools"
+      desc: "/insomnia-beheertools; reload werkt altijd"
+  client_hud:
+    enabled:
+      label: "Clientmodbalken"
+      desc: "Vermoeidheidsbalken en meldingen voor de Vystorm-clientmod"
+  web_page:
+    enabled:
+      label: "Webpagina"
+      desc: "Vermoeidheidspagina in de Core-web-UI; vereist een herstart"
+  tutorial:
+    enabled:
+      label: "Handleiding"
+      desc: "Handleiding in het Core-hoofdmenu; vereist een herstart"
+  rankings:
+    enabled:
+      label: "Ranglijsten"
+      desc: "Ranglijsten van geslapen nachten en dromen voor Vystorm Boards (Core 0.67.0 of nieuwer)"
+
+# Clientmod (HUD-balken en native paneel)
+hud:
+  rested: 'Uitgerust'
+  fatigue: 'Vermoeidheid {value} % · {stage}'
+  debt: 'Slaapschuld {value} %'
+panel:
+  tab-hub: "Hub"
+  tab-dreams: "Dromen"
+  tab-visions: "Visioenen"
+  loading: 'Je vermoeidheidsgegevens worden nog geladen.'
+  state: 'Fase'
+  rested: "Uitgerust"
+  fatigue: 'Vermoeidheid {value} %'
+  debt: 'Slaapschuld {value} %'
+  stimulant: 'Stimulerend middel nog {minutes} min actief – daarna volgt een vermoeidheidscrash.'
+  sleeping: 'Je slaapt.'
+  settings: 'Serverinstellingen'
+  settings-unavailable: 'Instellingen niet beschikbaar.'
+  tab-status: "Status"
+  tab-history: "Historie"
+  tab-triggers: "Hallucinaties"
+  history-entry: "{minutes} min geleden · vermoeidheid {fatigue}% · slaapschuld {debt}% · {event}"
+
+# Webpagina in de web-UI van Core (/app/insomnia); web.ui.* zonder MiniMessage (ruw verzonden)
+web:
+  module:
+    title: 'Vermoeidheid'
+    description: 'Vermoeidheid, slaapschuld en geschiedenis'
+  ui:
+    loading: 'Laden…'
+    offline: 'Je bent niet in het spel. Je waarden verschijnen zodra je online bent.'
+    not-loaded: 'Je vermoeidheidsgegevens worden nog geladen.'
+    stage: 'Fase'
+    fatigue: 'Vermoeidheid'
+    debt: 'Slaapschuld'
+    rested: 'Uitgerust-bonus'
+    rested-none: 'geen'
+    rested-minutes: 'nog {minutes} min'
+    stimulant: 'Stimulerend middel nog {minutes} min actief – daarna volgt een vermoeidheidscrash.'
+    sleeping: 'Je slaapt.'
+    history: 'Geschiedenis'
+    history-empty: 'Nog geen geschiedenis – één meting per minuut zolang je online bent.'
+    history-hint: "Recente gebeurtenissen worden tussen sessies bewaard. ({count})"
+    thresholds: 'Fasen vanaf {values} % vermoeidheid'
+    legend-fatigue: 'Vermoeidheid'
+    legend-debt: 'Slaapschuld'
+admin_usage: '&7/insomnia admin <get|setfatigue|setdebt|sleep|effect|spawnmob|overview|reload>'
+sleep_cozy: '&7Gezelligheid: &f{count}/{max} &7(+{bonus}% slaapkwaliteit): &f{found}&7. Nog mogelijk: {missing}.'
+status_cozy: '&7Gezelligheid bij het bed: &f{count}/{max} &7(+{bonus}% slaapkwaliteit): &f{found}&7. Nog mogelijk: {missing}.'
+status_next:
+  minutes: '&7Volgende fase: &f{stage} &7over ongeveer &f{minutes} min &7normaal spelen.'
+  hours: '&7Volgende fase: &f{stage} &7over ongeveer &f{hours} u {minutes} min &7normaal spelen.'
+cozy:
+  soft: tapijt of wol
+  plant: plant in pot
+  books: boekenkast
+  light: lantaarn of kaars
+  art: schilderij of lijst
+  storage: kist of ton
+  none: niets
+rest:
+  started: '&6Je nestelt je bij het kampvuur. Je vermoeidheid daalt langzaam, tot {floor}%. Bewegen of vechten beëindigt de rust.'
+  bar: '&6Rusten bij het vuur &8· &7Vermoeidheid &f{fatigue}% &8→ &7{floor}%'
+  floor: '&7Je hebt zoveel gerust als een kampvuur toelaat ({floor}%). Slaap in een bed voor meer.'
+  stopped: '&7Je stopt met rusten.'
+  status: '&6Je rust bij een kampvuur.'
+overview:
+  button: 'Alle spelers'
+  title: 'Vermoeidheid van alle spelers'
+  intro: '{count} spelers online, de vermoeidste eerst. Klik op een speler voor waarden en snelle acties.'
+  empty: 'Er is geen speler met geladen vermoeidheidsgegevens online.'
+  more: '…en nog {count} (alleen de 40 vermoeidste worden getoond).'
+  row: '{player} · {stage} · {fatigue} % {state}'
+  row_hover: 'Slaapschuld {debt} %'
+  sleeping: '(slaapt)'
+  resting: '(bij het kampvuur)'
+  activity: 'Op dit moment: {state}'
+  player_title: 'Vermoeidheid: {player}'
+  back: '← Alle spelers'
+  back_menu: '← Vermoeidheid'
+  chat_title: '&7Vermoeidheid van alle spelers ({count}), de vermoeidste eerst:'
+  chat_line: '&f{player} &8· &7{stage} &8· &7vermoeidheid &f{fatigue}% &8· &7schuld &f{debt}% {state}'
+  action:
+    rest: 'Volledig uitrusten'
+    clear_debt: 'Slaapschuld wissen'
+    less: 'Vermoeidheid −20'
+    more: 'Vermoeidheid +20'
+player_menu:
+  admin_name: '&dVermoeidheid: {player}'
+  admin_lore: "&7Fase: &f{stage}\n&7Vermoeidheid: &f{fatigue} %\n&7Slaapschuld: &f{debt} %\n&eKlik: waarden en snelle acties"
+  name: '&d{player} &8· &f{stage}'
+  lore:
+    rested: '&7Klaarwakker en goed uitgerust.'
+    tired: '&7Geeuwt af en toe.'
+    exhausted: '&7Heeft wallen onder de ogen.'
+    overmuedet: '&7Kan zijn ogen amper openhouden.'
+    sleep_deprivation: '&7Heeft dringend een bed nodig – misschien aanbieden?'
+
+# Slaapdialoog en tijdversnelling (0.18.0)
+sleep_choice:
+  title: 'Slapen'
+  nap_title: 'Dutje'
+  now: 'Het is <white>{time}</white>. Hoe lang wil je slapen?'
+  nap_now: 'Het is <white>{time}</white>. De klok loopt niet sneller bij een dutje overdag; je rust tot je opstaat.'
+  faster: '<gray>Hoe meer spelers slapen, hoe sneller de tijd loopt.</gray>'
+  no_acceleration: '<gray>De nacht eindigt in de ochtend.</gray>'
+  dream_ready: '<light_purple>Droomrijk: open voor jou (vermoeidheid {fatigue} %).</light_purple>'
+  dream_not_tired: '<gray>Droomrijk: vanaf {min} % vermoeidheid (jij: {fatigue} %).</gray>'
+  hour_label: 'Eigen wektijd'
+  remember: "Niet meer vragen (wijzigen in /vsettings)"
+  keep_sleeping: 'Blijf slapen'
+  keep_napping: 'Blijf dutten'
+  button:
+    morning: 'Tot de ochtend ({time})'
+    noon: 'Tot het middaguur ({time})'
+    evening: 'Tot de avond ({time})'
+    night: 'Tot de volgende nacht ({time})'
+    custom: 'Tot mijn eigen tijd'
+    sleep: 'Slapen'
+    dream: 'Het droomrijk betreden'
+    get_up: 'Opstaan'
+  sleeping_until: '&7Je slaapt tot &f{time}&7. Hoe meer spelers slapen, hoe sneller de tijd loopt.'
+  sleeping: '&7Je slaapt tot de ochtend.'
+  auto: '&7Je slaapt tot &f{time}&7 (je opgeslagen keuze, wijzig in /vsettings).'
+  remembered: '&7Opgeslagen. Je wordt niet meer gevraagd; wijzig het in /vsettings → Slaap.'
+  woke: '&7Je wordt wakker. Het is &f{time}&7.'
+  chat_night: '&7Het is &f{time}&7. Slapen:'
+  chat_nap: '&7Dutten. Droomrijk of opstaan?'
+  chat_button: '&b[{label}]'
+  chat_hover: 'Klik om te kiezen'
+  chat_settings: '&8[Instellingen]'
+  action_bar: '&7{sleeping}/{players} slapen &8– &fde tijd loopt {speed}× sneller'
+  settings:
+    title: 'Slaap'
+    description: 'Wat er gebeurt als je in een bed gaat liggen'
+    mode: 'Wanneer ik ga liggen'
+    mode_desc: 'Elke keer vragen, mijn opgeslagen keuze gebruiken of in de chat vragen'
+    mode_ask: 'Vragen met een dialoog'
+    mode_auto: "Mijn opgeslagen keuze gebruiken, niet vragen"
+    mode_chat: 'Vragen in de chat'
+    choice: 'Opgeslagen keuze'
+    choice_desc: 'Gebruikt als je niet wordt gevraagd; je keuze in de dialoog wordt hier opgeslagen'
+    choice_morning: 'Tot de ochtend'
+    choice_noon: 'Tot het middaguur'
+    choice_evening: 'Tot de avond'
+    choice_night: 'Tot de volgende nacht'
+    choice_custom: 'Tot mijn eigen tijd'
+    choice_dream: 'Droomrijk'
+    hour: 'Eigen wekuur'
+    hour_desc: 'Uur (0-23) voor "tot mijn eigen tijd"'
+
+# /insomnia, /dream, /wake en /dreamloot via Vystorm Core 0.45.0+: beschrijving, hulp en tab-aanvulling per speler.
+# "aliases" onder commands.<commando> zijn extra hoofdcommando's (servergebreid, de beheerder kiest welke talen: Core-config
+# commands.localized-aliases); "name" en "aliases" van een subcommando worden in elke taal geaccepteerd, Engels werkt altijd.
+commands:
+  insomnia:
+    description: "Vermoeidheid en slaap: menu, status, geschiedenis, triggers en beheer (/insomnia, /vinsomnia)"
+    aliases: []
+    sub:
+      menu:
+        name: menu
+        aliases: []
+        description: "Open het vermoeidheidsmenu"
+      status:
+        name: status
+        aliases: []
+        description: "Je vermoeidheid, slaapschuld, fase en uitgerust-bonus"
+      history:
+        name: history
+        aliases: []
+        description: "Je laatste vermoeidheidsmetingen en slaapgebeurtenissen"
+      triggers:
+        name: triggers
+        aliases: []
+        description: "Je laatste hallucinaties en wat ze veroorzaakte"
+      admin:
+        name: admin
+        aliases: []
+        description: "Beheer: waarden, slaap, effecten, wezens, overzicht en reload"
+        sub:
+          get:
+            name: get
+            aliases: []
+            description: "Toon de vermoeidheidsstatus van een speler"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          setfatigue:
+            name: setfatigue
+            aliases: []
+            description: "Stel de vermoeidheid van een speler in (+n/-n wijzigt hem)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          setdebt:
+            name: setdebt
+            aliases: []
+            description: "Stel de slaapschuld van een speler in (+n/-n wijzigt hem)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          sleep:
+            name: sleep
+            aliases: []
+            description: "Laat een speler meteen uitrusten"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          effect:
+            name: effect
+            aliases: []
+            description: "Activeer een hallucinatie voor een speler (zonder naam: toon de effecten)"
+            usage: "PLAYER [EFFECT]"
+            args:
+              player: PLAYER
+              value: EFFECT
+          spawnmob:
+            name: spawnmob
+            aliases: []
+            description: "Laat een Insomnia-wezen van een niveau bij een speler verschijnen"
+            usage: "PLAYER TIER"
+            args:
+              player: PLAYER
+              value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "Vergelijk lokale vermoeidheidsgegevens met de gedeelde database"
+          reload:
+            name: reload
+            aliases: []
+            description: "Controleer en herlaad de configuratie"
+          overview:
+            usage: "[PAGE] [NAME]"
+            name: overview
+            aliases: []
+            description: "Vermoeidheidsoverzicht van alle online spelers"
+  dream:
+    description: "Betreed het droomrijk vanaf een veilig bed in de buurt"
+    aliases: []
+    sub:
+      quest:
+        name: "quest"
+        aliases: []
+        description: "Volg je blijvende, vertakkende droomverhaal"
+        args:
+          action: "CHOICE"
+      invite:
+        name: "invite"
+        aliases: []
+        description: "Nodig een andere dromer uit in je droom"
+        args:
+          player: "PLAYER"
+      join:
+        name: "join"
+        aliases: []
+        description: "Sluit je aan bij een droom waarvoor je bent uitgenodigd"
+        args:
+          player: "PLAYER"
+      leave:
+        name: "leave"
+        aliases: []
+        description: "Verlaat de gedeelde droom"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Probeer een geblokkeerde golf van de Nachtmerriebastion opnieuw"
+      weekly:
+        name: "weekly"
+        aliases: []
+        description: "De nachtmerrie-uitdaging van deze week en de snelste voltooiingen"
+
+    values:
+      status: "status"
+      start: "start"
+      pause: "pauze"
+      mercy: "genade"
+      courage: "moed"
+      restore: "herstellen"
+      master: "meesteren"
+
+  wake:
+    description: "Verlaat het droomrijk veilig"
+    aliases: []
+  dreamloot:
+    description: "Haal je opgeslagen droombeloningen op"
+    aliases: []
+
+# Gratis functie-uitgave: quest
+quest:
+  unavailable: "Droomquests zijn uitgeschakeld of je hebt er geen toestemming voor."
+  usage: "Gebruik: /dream quest status|start|pause|mercy|courage|restore|master"
+  paused: "De Verbrijzelde Droom wacht. /dream quest start begint of hervat je opgeslagen verhaal; pause stopt de queststappen."
+  chapter_0: "Hoofdstuk I — Een in kristal gevangen stem vraagt je haar herinnering terug te halen. Voltooi de Kristalkluis."
+  chapter_1: "De herinnering onthult een verloren bewaker. Kies mercy om zijn volk te beschutten, of courage om zijn ontvoerder te trotseren: /dream quest mercy|courage."
+  chapter_2: "Hoofdstuk II — Je eerste keuze bepaalt het pad. Voltooi de gemarkeerde dungeon om het hart van de droom terug te halen."
+  chapter_3: "Het hart kan de droom genezen of je kompas worden. Kies restore of master: /dream quest restore|master."
+  chapter_4: "Hoofdstuk III — Eén laatste beproeving rest. Voltooi de laatste dungeon om het gekozen einde te bezegelen."
+  objective: "Volgend doel: {dungeon}. Je voortgang blijft behouden bij wakker worden, verbindingsverlies en herstarts."
+  ending_guardian: "Einde — Wachter van de Dageraad. Je beschutte de verlorenen en herstelde hun thuis. De droom herinnert zich je vriendelijkheid."
+  ending_wanderer: "Einde — Sterrenzwerver. Je redde de verlorenen en droeg het hart voorbij vertrouwde hemels. Nieuwe horizonten wachten."
+  ending_liberator: "Einde — Droombevrijder. Je trotseerde de nachtmerrie en bracht het gestolen hart terug. Angst heerst niet langer over dit rijk."
+  ending_sovereign: "Einde — Heerser van de Schemering. Je overwon de nachtmerrie en bond zijn hart aan je wil. Een machtige, eenzame kroon is de jouwe."
+  reward: "Dit einde is blijvend. Haal de eenmalige beloning buiten de droom op met /dreamloot."
+weekly:
+  disabled: 'De wekelijkse nachtmerrie-uitdaging is uitgeschakeld.'
+  started: '&5Wekelijkse nachtmerrie: &d{modifiers}&5. De klok loopt!'
+  cleared: '&dNachtmerrie voltooid in &f{time}&d (plaats {rank} van {count} deze week).'
+  record: '&6Nieuwe weekbeste: &f{time}&6 – plaats {rank} van {count}!'
+  reward: '&aEerste voltooiing deze week: de weekbeloning wacht in je droombuidel (/dreamloot).'
+  header: '&5Wekelijkse nachtmerrie: &d{modifiers} &7(eindigt over {days} d {hours} u)'
+  empty: '&7Niemand heeft hem deze week al voltooid.'
+  row: '&7{rank}. &f{player} &7– {time}'
+  own: '&7Jouw beste: &f{time} &7(plaats {rank})'
+  own-none: '&7Je hebt de nachtmerrie van deze week nog niet voltooid.'
+  modifier:
+    swift: 'Snelle bewakers'
+    armored: 'Gepantserde bewakers'
+    ferocious: 'Woeste bewakers'
+    horde: 'Horde'
+    darkness: 'Duisternis'
+companion:
+  disabled: 'Gedeelde dromen zijn uitgeschakeld op deze server.'
+  not-dreaming: 'Je moet in de droom zijn om iemand uit te nodigen.'
+  target-not-dreaming: '{player} is op dit moment niet in de droom.'
+  invited: 'Je hebt {player} uitgenodigd in je droom (60 seconden geldig).'
+  invitation: '&d{player} nodigt je uit in zijn of haar droom – vecht samen tegen de nachtmerrie. &f[Klik om mee te doen]'
+  joined: 'Je deelt nu de droom van {player}. Hun bewakers zijn voor jou zichtbaar; jouw kills tellen voor hen.'
+  joined-host: '{player} heeft zich bij je droom aangesloten.'
+  ended: 'De gedeelde droom met {player} is afgelopen.'
+  none: 'Je deelt geen droom.'
+  error-self: 'Je kunt jezelf niet uitnodigen.'
+  error-already: '{player} deelt je droom al.'
+  error-host-busy: 'Je bent metgezel in een andere droom; gebruik eerst /dream leave.'
+  error-target-busy: '{player} deelt al een andere droom.'
+  error-full: 'Hooguit {max} metgezellen kunnen één droom delen.'
+  error-no-invite: 'Er is geen openstaande uitnodiging voor jou.'
+feature_off: "&eDeze functie is uitgeschakeld op deze server."
+feature_needs: "&eHiervoor is “{switch}” ({path}) nodig, dat op deze server is uitgeschakeld."
+placeholder:
+  fatigue: "Vermoeidheid van de speler, 0 tot 100 met één decimaal; leeg bij uitgeschakelde vermoeidheid"
+  fatigue_int: "Vermoeidheid afgerond op een geheel getal"
+  debt: "Slaapschuld, 0 tot 100 met één decimaal"
+  stage: "Fase: RESTED, TIRED, EXHAUSTED, OVERMUEDET of SLEEP_DEPRIVATION"
+  stage_name: "Fase in de taal van de speler"
+  sleeping: "true of false: de speler slaapt; leeg bij uitgeschakelde slaap"
+  rested_minutes: "Minuten uitgerust-bonus over; leeg bij uitgeschakelde bonus"
+  rested: "true of false: de uitgerust-bonus is actief"
+  caffeine_seconds: "Seconden stimulerend effect over; leeg bij uitgeschakelde stimulerende middelen"
+  caffeine_doses: "Doses stimulerend middel sinds de laatste volledige rust"
+rankings:
+  nights:
+    label: "Voltooide bedrusten"
+    description: "Voltooide bedrusten"
+  dreams:
+    label: "Dromen"
+    description: "Bezoeken aan het Droomrijk"
+
+# 0.33.0: kalme effecten
+nodding_off:
+  warning: '&7Je ogen zijn zwaar... &fbeweeg&7 of je valt in slaap.'
+  averted: '&7Je schudt het van je af.'
+second_wind:
+  start: '&aEen tweede adem! {minutes} minuten ben je sneller en graaf je sneller. Daarna stijgt je vermoeidheid met {fatigue}.'
+  end: '&7Je tweede adem is voorbij. Vermoeidheid +{fatigue}.'
+calm_visuals:
+  preference: 'Rustige beelden'
+  preference_desc: 'Geen hallucinaties die veranderen wat ik zie (dimmen, spookblokken, gestalten); geluiden en teksten blijven'
+effect:
+  yawn: 'geeuwen'
+  heavy_eyelids: 'zware oogleden'
+  whispers: 'gefluister'
+  afterimage: 'nabeelden'
+  watcher: 'de Waker'
+  nodding_off: 'indommelen'
+  nodding_off_averted: 'indommelen (afgeschud)'
+  door: 'een dichtgaande deur'
+  shadow: 'schaduw'
+  footsteps: 'voetstappen'
+  creeper: 'creepergesis'
+  darkness: 'duisternis'
+  blindness: 'blindheid'
+  sight_loss: 'anderen verdwenen'
+  second_wind: 'tweede adem'
+
+area-flag:
+  fatigue: "Vermoeidheidstoename"
+  fatigue-desc: "Spelers krijgen hier geen passieve vermoeidheid of slaapschuld."
+  hallucinations: "Hallucinaties"
+  hallucinations-desc: "Spelers ervaren hier geen hallucinaties of nabeelden."
+  insomnia-mobs: "Insomnia-wezens"
+  insomnia-mobs-desc: "Insomnia-wezens en Wakers kunnen hier niet verschijnen."
+  microsleep: "Microslaap"
+  microsleep-desc: "Spelers kunnen hier niet indommelen."
+  day-naps: "Dutjes overdag"
+  day-naps-desc: "Spelers kunnen hier geen bedden gebruiken voor dutjes overdag."
+  dream-world: "Droomtoegang"
+  dream-world-desc: "Spelers kunnen het Droomrijk hier niet vanuit bedden betreden."
+  rest-bonus: "Rustbonussen"
+  rest-bonus-desc: "Kampvuurrust, slaapkamercomfort en Uitgerust-bonussen hebben hier geen effect."
+
+qol:
+  realm: "Droomrijk"
+  quest: "Quest"
+  pouch: "Droombuidel"
+  weekly: "Wekelijkse nachtmerrie"
+  companions: "Metgezellen"
+  claim: "Eén beloning ophalen"
+  pending: "Openstaande beloningen: {count}"
+  outside: "Word wakker om je beloningen op te halen."
+  invite: "{player} uitnodigen"
+  join: "Meedoen met {player}"
+  home: "Core-start"
+  confirm: "Bevestigen"
+  previous: "Vorige pagina"
+  next: "Volgende pagina"
+  search: "Zoeken op naam"
+  rest_confirm: "{player} volledig laten uitrusten? Vermoeidheid {fatigue} → 0, schuld {debt} → 0. Stimulerende middelen worden gereset en de uitgerust-bonus begint."
+  debt_confirm: "Schuld wissen voor {player}? {debt} → 0."
+  quest_confirm: "{branch} definitief kiezen?"
+  quest_invalid: "Die actie is niet beschikbaar. Huidige acties: {actions}."
+
+wind_preview: "Voorbeeld: Snelheid I en Haast I gedurende {minutes} min, daarna +{fatigue} vermoeidheid."
+dream_navigation: "Gebruik /dream voor dungeoncoördinaten."
+bed_rest: "Volledig herstel over {seconds}s."
+dose_exhausted: "De tolerantie is uitgeput. Rust volledig uit voordat je nog een dosis neemt."
+site_absent: "Deze droomwereld heeft geen plek voor deze uitdaging."
+banked: "{count} buidelvermeldingen bezorgd. Resterend: {left}."
+resumed: "De vermoeidheidsregistratie is hervat."
+rest_until_full: "Wakker worden als je volledig uitgerust bent ({seconds}s)"
+dream_void: "Je bent uit de droom gevallen."
+dream_hit: "Een dodelijke klap maakte je wakker."
+dream_return: "{count} buidelvermeldingen opgeslagen. Onvoltooide puzzels en golven worden gereset."
+personal_volume: "Hallucinatievolume (%)"
+personal_volume_desc: "Zet op 0 om persoonlijke vermoeidheidsgeluiden te dempen."
+entry_enabled: "Deze vermelding inschakelen"
+entry_desc: "Gebruik deze vermelding bij het laden van de configuratie."
+day_clock: "Daglicht versnellen tijdens slaap"
+day_clock_desc: "Laat slapers de dag net als de nacht versnellen."
+invite_pref: "Droomuitnodigingen"
+invite_desc: "Ontvang uitnodigingen om een andere dromer te helpen. Gebruik /dream leave om een openstaande uitnodiging af te wijzen."
+invite_muted: "Deze speler heeft droomuitnodigingen gedempt."
+declined: "Openstaande uitnodigingen afgewezen."
+wave_progress: "{player}: golf {wave}, {kills}/{total} getelde kills."
+wake_bar: "Updates van slaapsnelheid"
+wake_bar_desc: "Toon doorlopende klokupdates terwijl ik slaap."
+dream_wait: "Je droomwachttijd loopt nog. Rust nog wat langer."
+wave_stalled: "Geen veilige spawn voor deze golf. Je droomtimer is gepauzeerd. Gebruik /dream retry om de golf opnieuw te proberen."
+coffee_name: "Koffie"
+tired_night: "Je voelt je moe. Slaap vannacht in een veilig bed."
+tired_fire: "Je voelt je moe. Rust bij het nabije brandende kampvuur."
+tired_nap: "Je voelt je moe genoeg voor een dutje overdag."
+bed_support: "Massieve blokken moeten beide helften van het bed ondersteunen."
+bed_space: "Maak twee blokken boven beide helften van het bed vrij."
+import_plan: "Ontbreekt: {missing}. Al aanwezig: {existing}. Gedeelde gegevens hebben voorrang."
+bed_bonus: "{seconds}s tot volledig herstel bij {quality}× kwaliteit. Uitgerust: {minutes} min, {xp}× XP."
+wave_replacement: "De bewaker viel zonder groepskill. Er verschijnt een vervanger."
+frozen_clock: "De wereldklok staat stil. Je kunt in realtime rusten."
+# 0.37.0: keuzes van instelling sleep.messages
+sleep_messages_choice:
+  bar: 'Actiebalk'
+  chat: 'Chat'
+  silent: 'Uit'

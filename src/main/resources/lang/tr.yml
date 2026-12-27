@@ -1,0 +1,911 @@
+# VystormInsomnia – Türkçe metinler (Vystorm Core yerelleştirmesi, son yedek). Eski renk kodları (&7) ve
+# MiniMessage ikisi de çalışır. Sohbet iletilerinin başına "prefix" eklenir. Yer tutucular {süslü parantez} içindedir.
+prefix: '&8[&5Insomnia&8] '
+
+status: '&7Yorgunluk: &f{fatigue}% &8| &7Uyku borcu: &f{debt}% &8| &7Aşama: &f{stage} &8| &7Dinlenmişlik: &f{rested}'
+stage_tired: '&eYorulmaya başladın. Bir yatak, kısa bir şekerleme veya kamp ateşi başında dinlenmek yardımcı olur.'
+stage_exhausted: '&6Konsantrasyonun gözle görülür biçimde azalıyor. Kahve sana zaman kazandırır; gerçekten yalnızca yatak işe yarar.'
+stage_overmuedet: '&cAşırı yorgunsun ve duyuların seni yanıltıyor. Şekerleme veya kamp ateşi hafifletir; yakında uyu.'
+stage_sleep_deprivation: '&4Ciddi uykusuzluk: olduğun yerde uyuyakalacaksın. Hareket etmeye devam et ve hemen bir yatak bul.'
+sleep_start: '&7Uyumaya çalışıyorsun...'
+dream:
+  name_cloud_ruins: 'Bulut Harabeleri'
+  name_crystal_vault: 'Kristal Kasa'
+  name_nightmare_keep: 'Kâbus Kalesi'
+  dungeon_direction: '&b{name} &7– giriş &f{x}, {y}, {z}&7 konumunda. Toprak patikalar varış noktasından oraya çıkar. Bu yerleri yeniden listelemek için &f/dream &7kullan.'
+  hint_cloud_ruins: '&aBulut Harabeleri: Zemin işaretlerini girişten başlayarak sırayla keşfet. Sondaki altın ödül taşıyla etkileşime geç.'
+  hint_crystal_vault: '&bKristal Kasa: Dört kristal zemin taşına girişten son odaya doğru sırayla sağ tıkla. Yanlış taş sırayı sıfırlar.'
+  hint_nightmare_keep: "&5Arenaya gir. Grubunun öldürmeleri dalgalarına ve kese ödüllerine sayılır."
+  tower_departing: '&dKule rüyanı ters çeviriyor. Bir an kıpırdamadan dur.'
+  tower_arrived: '&bAyna tarafı {side} konumuna ulaştın. Rüya sayacın işlemeye devam ediyor.'
+  tower_failed: '&eAktarım başarısız oldu. Bu tarafta kalıyorsun.'
+  tower_unavailable: '&eKule hazır değil. Çatışmayı bitir ve biraz bekle.'
+  napping: '&7Artık gündüz uyuyabilirsin. Yataktan kalkmak veya /wake seni uyandırır; /dream rüya diyarına sokar.'
+  choice: '&7Burada dinlen ya da rüya diyarına girmek için /dream seç. Dönmek için /wake kullan.'
+  exit_tool: '&5Rüya İpliği · /wake'
+  mob_name: '&5Rüya Bekçisi'
+  disabled: '&cRüya Diyarı şu anda kullanılamıyor.'
+  survival_only: '&cRüya yolculuğu yalnızca Hayatta Kalma modunda mümkün.'
+  in_combat: '&cRüyaya girmeden önce çatışmadan çıkmayı bekle.'
+  recovery_pending: '&cÖnceki yönetilen dünya ziyaretin hâlâ kurtarılıyor.'
+  not_tired: '&7Rüya görecek kadar yorgun değilsin henüz ({fatigue}%).'
+  world_denied: '&cBu dünyadan rüya yolculuğu başlatamazsın.'
+  clear_cursor: '&cÖnce imlecindeki eşyayı bırak.'
+  clear_crafting: '&cÖnce açık üretim ızgarasındaki eşyaları çıkar.'
+  bed_required: '&7Güvenli bir yatağın yanında dur, sonra &f/dream &7komutunu tekrar dene.'
+  storage_unavailable: '&cRüya ödüllerin güvenle okunamadı. Hiçbir yolculuk başlatılmadı.'
+  pouch_recovery: '&eÖnceki bir ödül teslimatının kurtarılması gerekiyor. Önce &f/dreamloot &ekullan.'
+  entry_failed: '&cRüya yolculuğu güvenle başlatılamadı.'
+  entry_refused: '&cCore rüya yolculuğunu reddetti ({reason}).'
+  entered: '&bRüya Diyarına giriyorsun. Yaklaşık {minutes} dakikan var; güvenle dönmek için &f/wake &bkullan.'
+  not_visiting: '&7Şu anda Rüya Diyarında değilsin.'
+  waking: '&bUyanıp güvenle dönüyorsun...'
+  time_warning: '&eRüya sürenden {seconds} saniye kaldı.'
+  time_bar: '&fRüya süresi: {time}'
+  time_left: '&7Kalan rüya süresi: yaklaşık {minutes} dk.'
+  cloud_waypoint: '&aYol noktası {step}/{total} keşfedildi.'
+  cloud_ready: '&aBulut Harabeleri keşfedildi. Altın ödül işaretini bul.'
+  cloud_need_waypoints: '&7Önce işaretli yol noktalarını sırayla keşfet.'
+  reward_marker: '&7Altın ödül işaretiyle etkileşime geç.'
+  crystal_progress: '&bKristal sırası {step}/{total}.'
+  crystal_reset: '&cKristaller sessizleşti. Sıra baştan başlıyor.'
+  nightmare_wave: '&5Kâbus dalgası {wave}/{total}!'
+  reward_unconfigured: '&cBu rüya yeri için geçerli bir ödül ayarlanmamış.'
+  dungeon_complete: '&aRüya yeri tamamlandı: {dungeon}.'
+  loot_pouched: '&d{dungeon} ganimeti Rüya Kesene kalıcı olarak eklendi.'
+  loot_delivered: '&aBir rüya ödülü envanterine güvenle teslim edildi.'
+  loot_empty: '&7Rüya Kesen boş.'
+  loot_full: '&eEnvanterin dolu; ödül Rüya Kesesinde kalıyor.'
+  loot_busy: '&cÖdüller bir ziyaret veya kurtarma sırasında alınamaz.'
+  loot_recovery: '&cÖdül teslimatının kurtarılması gerekiyor. Yeniden bağlandıktan sonra tekrar dene.'
+sleep_preview: '&7Mevcut uyku kalitesi: &f{quality}x&7. Tamamlanan bir dinlenme {rested_minutes} dk dinlenmişlik ve {xp_multiplier}x XP verir.'
+fatigue:
+  paused_creative: '&eYaratıcı modda yorgunluk artışı duraklatıldı.'
+  paused_spectator: '&eİzleyici modunda yorgunluk artışı duraklatıldı.'
+  paused_local_afk: '&eYerel oyuncu girdisi olmadan {seconds} sn geçince yorgunluk artışı duraklatıldı.'
+history:
+  page: '&7Sayfa {page}/{pages}'
+  invalid_page: '&c1 ile {pages} arasında bir sayfa seç.'
+  title: '&7Son yorgunluk ve uyku borcu geçmişi:'
+  triggers_title: '&7Son halüsinasyonlar ve gözlenen nedenleri:'
+  entry: '&8{at} &7Yorgunluk {fatigue}% / borç {debt}% — {event}'
+  sample: 'örnek'
+  sleep_started: 'uyku başladı'
+  sleep_completed: 'uyku tamamlandı'
+  rest_started: 'kamp ateşi başında dinlenme'
+  stimulant: 'uyarıcı kullanıldı: {detail}'
+  hallucination: 'Halüsinasyon: {effect}; aşama {stage}, yorgunluk {fatigue}%, uyku borcu {debt}%'
+  empty: '&7Yakın geçmiş yok.'
+  no_triggers: '&7Bu oturumda kaydedilmiş halüsinasyon yok.'
+  memory_only: "&8Son olaylar oturumlar arasında kaydedilir."
+sleep_deep: '&bDerin bir uykuya daldın.'
+sleep_rested: "&aTamamen dinlendin."
+sleep_summary: '&7{seconds} sn uyudun: yorgunluk &f{fatigue_before}% → {fatigue_after}%&7, uyku borcu &f{debt_before}% → {debt_after}%&7. Tam etki için tamamen dinlenene kadar uyu.'
+status_stimulant: '&eKafein: {minutes} dk {seconds} sn kaldı; son tam dinlenmeden beri {uses} doz. Etki geçtikten sonra mevcut değerlere göre yorgunluk: &f{fatigue}%&e (etkinlik ve uyku bunu değiştirebilir).'
+stimulant: '&eKafein bir süre yorgunluğunu bastırıyor.'
+stimulant_weak: '&6Toleransın yüzünden etki çok daha zayıf.'
+stimulant_crash: '&cEtki geçiyor – yorgunluk çöküşü başlıyor.'
+microsleep: '&4Gözlerin bir anlığına kapanıyor...'
+no_permission: '&cBunu yapmak için iznin yok.'
+player_only: '&cBu komut yalnızca oyuncular için.'
+data_loading: '&7Yorgunluk verilerin hâlâ yükleniyor, birazdan tekrar dene.'
+player_not_found: '&cOyuncu bulunamadı veya çevrimdışı.'
+invalid_number: '&cGeçersiz sayı.'
+reloaded: '&aYapılandırma yeniden yüklendi.'
+config_invalid: '&cYapılandırma geçersiz, önceki değerler geçerli kalıyor: {errors}. Sayısal değerler sonlu olmalı (NaN veya sonsuz olamaz).'
+
+admin:
+  set_fatigue: '&7{player} yorgunluğu = {value}'
+  set_debt: '&7{player} uyku borcu = {value}'
+  rested: '&a{player} artık tamamen dinlendi.'
+  effect_unknown: '&cBilinmeyen etki: {effects}'
+  effect_done: '&aEtki tetiklendi.'
+  effect_refused: '&cBu etki şu anda burada gösterilemez (yakında veya görüş alanında boş bir yer gerekir).'
+  mob_spawned: '&aİnsomnia yaratığı oluşturuldu.'
+  mob_refused: '&cOluşturma reddedildi.'
+
+stage_name:
+  rested: 'Dinlenmiş'
+  tired: 'Yorgun'
+  exhausted: 'Bitkin'
+  overmuedet: 'Aşırı yorgun'
+  sleep_deprivation: 'Uykusuzluk'
+
+hint:
+  rested: 'Çatı altında ve karanlıkta bir yatakta uyumak en iyi iyileştirir.'
+  exhausted: 'Konsantrasyonun azalıyor – yakında güvenli bir yatak bul.'
+  overmuedet: 'Duyuların seni yanıltıyor. Elinden geldiğince çabuk uyu!'
+  sleep_deprivation: 'Ciddi uykusuzluk: mikro uyku ve kâbuslar geliyor.'
+
+rested_left:
+  none: 'yok'
+  minutes: '{minutes} dk'
+
+menu:
+  title: 'Yorgunluk'
+  description: 'Yorgunluğun, uyku borcun ve dinlenmişlik bonusun'
+  chat_button: 'Yorgunluk'
+
+dialog:
+  title: 'Yorgunluk'
+  state: '<gray>Aşama: </gray>{stage}'
+  fatigue: 'Yorgunluk: {bar} {value} %'
+  debt: 'Uyku borcu: {bar} {value} %'
+  rested: 'Dinlenmişlik bonusu: {rested}'
+  stimulant: '<yellow>Uyarıcı {minutes} dk daha etkin – ardından yorgunluk çöküşü gelir.</yellow>'
+  sleeping: '<aqua>Uyuyorsun.</aqua>'
+  refresh: '↻ Yenile'
+  close: 'Kapat'
+  web: 'Web sayfası'
+
+settings:
+  title: 'Yorgunluk ve uyku'
+  description: 'Yorgunluk, uyku, halüsinasyonlar ve mikro uyku. Değişiklikler hemen uygulanır.'
+
+# Sunucu ayarları (Ayarlar → Sunucu → Yorgunluk ve uyku): setting.<yapılandırma yolu>.label|desc
+debt_reminder:
+  message: '&6Uyku borcun {debt}%. Kahve ve kamp ateşleri onu azaltamaz. İyileşmek için yatakta uyu. Hatırlatmalar /vsettings → Uyku içinden kapatılabilir.'
+  preference: 'Uyku borcu hatırlatmaları'
+  preference_desc: 'Uyku borcum yüksekken bana uyumamı hatırlat'
+
+setting:
+  disabled_worlds:
+    label: 'Insomnia olmayan dünyalar'
+    desc: 'Insomnia bu dünyalarda hiçbir şey yapmaz; yataklar vanilla gibi çalışır; * her metne uyar'
+  enabled_worlds:
+    label: 'Yalnızca bu dünyalar'
+    desc: 'Boş değilse Insomnia yalnızca bu dünyalarda çalışır; * her metne uyar'
+  debt_reminder:
+    enabled:
+      label: 'Uyku borcu hatırlatmaları'
+      desc: 'Uyku borcu yüksek uyanık oyuncular için sohbet hatırlatmaları (varsayılan kapalı)'
+    threshold:
+      label: 'Uyku borcu eşiği'
+      desc: 'Hatırlatma için en düşük uyku borcu yüzdesi'
+    interval_minutes:
+      label: 'Hatırlatma aralığı (dakika)'
+      desc: 'Bu oturumda her oyuncu için hatırlatmalar arasındaki en kısa süre'
+  fatigue:
+    enabled:
+      label: 'Yorgunluk artar'
+      desc: 'Kapalı = yorgunluk ve uyku borcu artık büyümez'
+    slowdown:
+      label: 'Yorgunluk hızı (yavaşlatma)'
+      desc: 'Oyuncuların kaç kat yavaş yorulduğu: 1 = eski hız, 2,5 = varsayılan, 3 = üç kat uzun'
+    base_per_minute:
+      label: 'Dakika başına yorgunluk'
+      desc: 'Yavaşlatmadan önce normal etkinlikte artış (0,125 / 2,5 ≈ aşama başına 6 sa 40 dk)'
+    debt_per_minute:
+      label: 'Dakika başına uyku borcu'
+      desc: 'Uyku borcundaki artış'
+    pause-afk:
+      enabled:
+        label: "Boştayken duraklat"
+        desc: "Girdisi olmayan oyuncularda yorgunluk artmaz"
+    exclude_creative:
+      label: "Yaratıcıda duraklat"
+      desc: "Yaratıcı modda yorgunluk artmaz"
+    exclude_spectator:
+      label: "İzleyicide duraklat"
+      desc: "İzleyici modunda yorgunluk artmaz"
+  sleep:
+    fatigue_recovery_per_second:
+      label: 'Uykuda iyileşme /sn'
+      desc: 'Uykunun saniyesi başına yorgunluk azalması'
+    debt_recovery_per_second:
+      label: 'Uykuda borç azalması /sn'
+      desc: 'Uykunun saniyesi başına uyku borcu azalması'
+    cancel_vanilla_night_skip:
+      label: 'Vanilla gece atlamayı engelle'
+      desc: 'Uyumak geceyi atlamaz'
+    dialog:
+      enabled:
+        label: 'Uyku iletişim kutusu'
+        desc: 'Uyuyanlara sor: belirli bir saate kadar uyu, rüya diyarı veya kalk'
+      day_naps:
+        label: 'Gündüz şekerlemeleri için kutu'
+        desc: 'Gündüz şekerlemelerinde de sor (yalnızca rüya diyarı açıkken)'
+      custom_time:
+        label: 'Kendi uyanma saati'
+        desc: 'Uyku kutusunda saat seçici sun'
+    wake_summary:
+      label: 'Uyanma özeti'
+      desc: 'Erken kalkınca ne kadar uyuduğunu ve neyin azaldığını gösterir'
+    acceleration:
+      enabled:
+        label: 'Zaman hızlandırma'
+        desc: 'Geceyi atlamak yerine, ne kadar çok oyuncu uyursa zaman o kadar hızlı akar'
+      min_speed:
+        label: 'Az uyuyanla hız'
+        desc: 'Birkaç uyuyandan ilkiyle kaç kat hızlı (1-100)'
+      max_speed:
+        label: 'Herkes uyurken hız'
+        desc: 'Herkes uyurken kaç kat hızlı (1-100); 10 ≈ gece başına bir dakika'
+      curve:
+        label: 'Hız eğrisi'
+        desc: '1 = doğrusal, 2 = çoğu uyuyana kadar yavaş, 0,5 = başta hızlı'
+      action_bar:
+        label: 'Eylem çubuğu'
+        desc: 'Uyuyanları ve hızı dünyadaki herkese göster'
+      ignore_afk:
+        label: 'AFK oyuncuları atla'
+        desc: 'AFK süresi boyunca girdisi olmayan uyanık oyuncular geceyi bekletmez'
+    messages:
+      label: 'Uyku iletileri'
+      desc: 'Kısa uyku satırlarının gittiği yer: eylem çubuğu, sohbet veya kapalı'
+    enabled:
+      label: "Uyku"
+      desc: "Yataklarda gerçek zamanlı uyku; kapalı = yataklar vanilla gibi çalışır"
+    quality:
+      enabled:
+        label: "Uyku kalitesi"
+        desc: "Çatı, ışık, canavarlar ve hava, oyuncuların ne kadar iyi uyuduğunu değiştirir"
+      cozy:
+        enabled:
+          label: "Sıcak yatak odaları"
+          desc: "Yatağın çevresindeki eşyalar uykuyu iyileştirir"
+    daytime:
+      enabled:
+        label: "Gündüz şekerlemeleri"
+        desc: "Oyuncular gündüz yatakta şekerleme yapabilir"
+  stimulants:
+    enabled:
+      label: 'Uyarıcılar'
+      desc: 'Kafein ve benzerleri yorgunluğu bastırır'
+  hallucinations:
+    enabled:
+      label: 'Halüsinasyonlar'
+      desc: 'Çok yorgunken sesler ve görsel bozulmalar'
+    chance_tired:
+      label: 'Halüsinasyon: yorgun'
+      desc: 'Denetim başına şans'
+    chance_exhausted:
+      label: 'Halüsinasyon: bitkin'
+      desc: 'Denetim başına şans'
+    chance_overmuedet:
+      label: 'Halüsinasyon: aşırı yorgun'
+      desc: 'Denetim başına şans'
+    chance_sleep_deprivation:
+      label: 'Halüsinasyon: uykusuzluk'
+      desc: 'Denetim başına şans'
+    effects:
+      yawn:
+        label: "Halüsinasyon: esneme"
+        desc: "Yalnızca yorgun oyuncunun duyduğu bir esneme"
+      footsteps:
+        label: "Halüsinasyon: ayak sesleri"
+        desc: "Oyuncunun arkasında ayak sesleri"
+      creeper:
+        label: "Halüsinasyon: creeper"
+        desc: "Creeper olmadan creeper tıslaması"
+      door:
+        label: "Halüsinasyon: kapı"
+        desc: "Olmayan bir yerde kapanan kapı"
+      darkness:
+        label: "Halüsinasyon: karanlık"
+        desc: "Görüş bir an kararır"
+      blindness:
+        label: "Halüsinasyon: körlük"
+        desc: "Kısa körlük"
+      shadow:
+        label: "Halüsinasyon: gölge"
+        desc: "Oyuncunun yanında bir gölge dumanı"
+      sight_loss:
+        label: "Halüsinasyon: görüş kaybı"
+        desc: "Diğer oyuncular bir an görüşten kaybolur"
+      heavy_eyelids:
+        label: 'Halüsinasyon: ağır göz kapakları'
+        desc: 'Dururken görüş yumuşakça kararır; hareket etmek açar'
+      whispers:
+        label: 'Halüsinasyon: fısıltılar'
+        desc: 'Bir yandan hafif fısıltılar; onlara doğru dönmek durdurur'
+      afterimage:
+        label: 'Halüsinasyon: art görüntüler'
+        desc: 'Görüş kenarında bakınca kaybolan hayalet bloklar'
+      watcher:
+        label: 'Halüsinasyon: Gözcü'
+        desc: 'Uzakta bakınca kaybolan nadir karanlık bir figür'
+      nodding_off:
+        label: 'Uyuklama'
+        desc: 'Önce bir uyarı; hareket etmek savar, durmak kısa bir göz kırpmayla biter'
+  microsleep_grace: "Mikro uyku iyileşme süresi: {seconds} saniye kaldı."
+  microsleep_recovered: "Kesilen mikro uyku: iyileşme denetlendi. {seconds} saniye süre; yorgunluk ve uyku borcu korunur."
+  microsleep:
+    enabled:
+      label: 'Mikro uyku'
+      desc: 'Yüksek yorgunlukta kısa süre uyuklama'
+    min_fatigue:
+      label: 'Yorgunluktan mikro uyku'
+      desc: 'Yorgunluk (%)'
+    chance_per_check:
+      label: 'Mikro uyku şansı'
+      desc: 'Denetim başına şans'
+    cooldown_seconds:
+      label: 'Mikro uyku arası (sn)'
+      desc: 'İki mikro uyku arasındaki en kısa süre'
+    unannounced:
+      label: 'Uyarısız mikro uyku'
+      desc: '0.32.0 mikro uykusu: uyarısız gelir ve savuşturulamaz'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'İkinci nefes'
+        desc: 'Bir uyanıklık döngüsünün ilk Aşırı yorgun hâli: 3 dakika Hız ve Acele, sonra +5 yorgunluk'
+  insomnia_mobs:
+    enabled:
+      label: 'Insomnia yaratıkları'
+      desc: 'Yüksek yorgunlukta kâbus canavarları'
+    min_fatigue:
+      label: 'Yorgunluktan Insomnia yaratıkları'
+      desc: 'Yorgunluk (%)'
+    base_spawn_chance:
+      label: 'Insomnia yaratığı şansı'
+      desc: 'Denetim başına şans'
+  rested:
+    enabled:
+      label: 'Dinlenmişlik bonusu'
+      desc: 'Tam uykudan sonra bonus'
+    duration_minutes:
+      label: 'Dinlenmişlik süresi (dk)'
+      desc: 'Bonusun süresi'
+    xp_multiplier:
+      label: 'Dinlenmişlik XP'
+      desc: 'Bonusun XP çarpanı'
+  integrations:
+    cityclaim:
+      label: 'Şehir entegrasyonu'
+      desc: "Şehirdeki uyku kalitesi. Yeniden yüklemede uygulanır."
+    bloodmoon:
+      label: 'Kan ayı entegrasyonu'
+      desc: "Kan ayı uyku cezası. Yeniden yüklemede uygulanır."
+  rest:
+    campfire:
+      enabled:
+        label: 'Kamp ateşi dinlenmesi'
+        desc: 'Yanan bir kamp ateşinin yanında hareketsiz durmak yorgunluğu yavaşça azaltır'
+      fatigue_per_second:
+        label: 'Saniye başına kamp ateşi dinlenmesi'
+        desc: 'Dinlenmenin saniyesi başına kaybedilen yorgunluk (yatak 1,0 iyileştirir)'
+      min_fatigue:
+        label: 'Kamp ateşi dinlenmesi şuraya kadar'
+        desc: 'Kamp ateşi yorgunluğu asla bu değerin altına indirmez'
+  player_menu:
+    enabled:
+      label: 'Oyuncu menüsü girişi'
+      desc: 'Bir oyuncuya eğilip sağ tıklayınca yorgunluk girişi (Core 0.43+)'
+    show_stage_to_players:
+      label: 'Başkaları aşamayı görür'
+      desc: 'Oyuncular başka bir oyuncunun ne kadar yorgun göründüğünü görür (sayı yok)'
+  activity:
+    enabled:
+      label: "Etkinlik etkenleri"
+      desc: "Koşmak, yüzmek, madencilik ve savaş oyuncuları daha hızlı yorar"
+  dream:
+    enabled:
+      label: "Rüya Diyarı"
+      desc: "/dream ile rüya ziyaretleri, süre sınırı ve rüya ganimeti"
+    quests:
+      enabled:
+        label: "Rüya kampanyası"
+        desc: "Dört sonlu Parçalanmış Rüya kampanyası"
+    companions:
+      enabled:
+        label: "Ortak rüyalar"
+        desc: "Rüya görenler üç yoldaşa kadar davet edebilir"
+    weekly:
+      enabled:
+        label: "Haftalık kâbus"
+        desc: "Pano ve ödüllü haftalık meydan okuma"
+    world:
+      dungeons_enabled:
+        label: "Rüya zindanları"
+        desc: "Rüya dünyasında üç zindan; yeniden başlatma gerekir"
+      ambient_light:
+        label: "Rüya ortam ışığı"
+        desc: "Rüya bitkileri için yumuşak ışık; yeniden başlatma gerekir"
+      sky_islands:
+        enabled:
+          label: "Gök adaları"
+          desc: "Rüya dünyasında uçan adalar; yeniden başlatma gerekir"
+      natural_accents:
+        enabled:
+          label: "Rüya bitkileri"
+          desc: "Rüya dünyasında bitkiler ve biyom vurguları; yeniden başlatma gerekir"
+      natural_objects:
+        enabled:
+          label: "Rüya nesneleri"
+          desc: "Rüya dünyasında kütükler, kayalar, mantarlar ve kristaller; yeniden başlatma gerekir"
+      decorations:
+        enabled:
+          label: "Rüya süslemeleri"
+          desc: "Rüya dünyasının süslemeleri; yeniden başlatma gerekir"
+  menu:
+    enabled:
+      label: "Yorgunluk menüsü"
+      desc: "Menü, /insomnia status, geçmiş ve tetikleyiciler"
+  admin_tools:
+    enabled:
+      label: "Yönetici araçları"
+      desc: "/insomnia yönetici araçları; reload her zaman çalışır"
+  client_hud:
+    enabled:
+      label: "İstemci modu çubukları"
+      desc: "Vystorm istemci modu için yorgunluk çubukları ve bildirimler"
+  web_page:
+    enabled:
+      label: "Web sayfası"
+      desc: "Core web arayüzünde yorgunluk sayfası; yeniden başlatma gerekir"
+  tutorial:
+    enabled:
+      label: "Eğitim"
+      desc: "Core ana menüsünde eğitim; yeniden başlatma gerekir"
+  rankings:
+    enabled:
+      label: "Sıralamalar"
+      desc: "Vystorm Boards için uyunan geceler ve rüyalar sıralaması (Core 0.67.0 veya yeni)"
+
+# İstemci modu (HUD çubukları ve yerel panel)
+hud:
+  rested: 'Dinlenmiş'
+  fatigue: 'Yorgunluk {value} % · {stage}'
+  debt: 'Uyku borcu {value} %'
+panel:
+  tab-hub: "Merkez"
+  tab-dreams: "Rüyalar"
+  tab-visions: "Görüler"
+  loading: 'Yorgunluk verilerin hâlâ yükleniyor.'
+  state: 'Aşama'
+  rested: "Dinlenmiş"
+  fatigue: 'Yorgunluk {value} %'
+  debt: 'Uyku borcu {value} %'
+  stimulant: 'Uyarıcı {minutes} dk daha etkin – ardından yorgunluk çöküşü gelir.'
+  sleeping: 'Uyuyorsun.'
+  settings: 'Sunucu ayarları'
+  settings-unavailable: 'Ayarlar kullanılamıyor.'
+  tab-status: "Durum"
+  tab-history: "Geçmiş"
+  tab-triggers: "Halüsinasyonlar"
+  history-entry: "{minutes} dk önce · yorgunluk {fatigue}% · uyku borcu {debt}% · {event}"
+
+# Core web arayüzündeki web sayfası (/app/insomnia); web.ui.* MiniMessage olmadan (ham gönderilir)
+web:
+  module:
+    title: 'Yorgunluk'
+    description: 'Yorgunluk, uyku borcu ve geçmiş'
+  ui:
+    loading: 'Yükleniyor…'
+    offline: 'Oyunda değilsin. Değerlerin çevrimiçi olur olmaz görünür.'
+    not-loaded: 'Yorgunluk verilerin hâlâ yükleniyor.'
+    stage: 'Aşama'
+    fatigue: 'Yorgunluk'
+    debt: 'Uyku borcu'
+    rested: 'Dinlenmişlik bonusu'
+    rested-none: 'yok'
+    rested-minutes: '{minutes} dk kaldı'
+    stimulant: 'Uyarıcı {minutes} dk daha etkin – ardından yorgunluk çöküşü gelir.'
+    sleeping: 'Uyuyorsun.'
+    history: 'Geçmiş'
+    history-empty: 'Henüz geçmiş yok – çevrimiçi olduğun sürece dakikada bir örnek.'
+    history-hint: "Son olaylar oturumlar arasında kaydedilir. ({count})"
+    thresholds: '%{values} yorgunluktan itibaren aşamalar'
+    legend-fatigue: 'Yorgunluk'
+    legend-debt: 'Uyku borcu'
+admin_usage: '&7/insomnia admin <get|setfatigue|setdebt|sleep|effect|spawnmob|overview|reload>'
+sleep_cozy: '&7Rahatlık: &f{count}/{max} &7(+{bonus}% uyku kalitesi): &f{found}&7. Hâlâ mümkün: {missing}.'
+status_cozy: '&7Yatağın çevresindeki rahatlık: &f{count}/{max} &7(+{bonus}% uyku kalitesi): &f{found}&7. Hâlâ mümkün: {missing}.'
+status_next:
+  minutes: '&7Sonraki aşama: &f{stage} &7normal oyunla yaklaşık &f{minutes} dk &7sonra.'
+  hours: '&7Sonraki aşama: &f{stage} &7normal oyunla yaklaşık &f{hours} sa {minutes} dk &7sonra.'
+cozy:
+  soft: halı veya yün
+  plant: saksı bitkisi
+  books: kitaplık
+  light: fener veya mum
+  art: tablo veya çerçeve
+  storage: sandık veya fıçı
+  none: hiçbir şey
+rest:
+  started: '&6Kamp ateşinin yanına yerleşiyorsun. Yorgunluğun {floor}% değerine kadar yavaşça düşüyor. Hareket etmek veya savaşmak dinlenmeyi bitirir.'
+  bar: '&6Ateşin başında dinleniyor &8· &7Yorgunluk &f{fatigue}% &8→ &7{floor}%'
+  floor: '&7Bir kamp ateşinin izin verdiği kadar dinlendin ({floor}%). Daha fazlası için yatakta uyu.'
+  stopped: '&7Dinlenmeyi bırakıyorsun.'
+  status: '&6Bir kamp ateşinin yanında dinleniyorsun.'
+overview:
+  button: 'Tüm oyuncular'
+  title: 'Tüm oyuncuların yorgunluğu'
+  intro: '{count} oyuncu çevrimiçi, en yorgun olanlar önce. Değerler ve hızlı eylemler için bir oyuncuya tıkla.'
+  empty: 'Yorgunluk verisi yüklenmiş çevrimiçi oyuncu yok.'
+  more: '…ve {count} kişi daha (yalnızca en yorgun 40 gösterilir).'
+  row: '{player} · {stage} · {fatigue} % {state}'
+  row_hover: 'Uyku borcu {debt} %'
+  sleeping: '(uyuyor)'
+  resting: '(kamp ateşinde)'
+  activity: 'Şu anda: {state}'
+  player_title: 'Yorgunluk: {player}'
+  back: '← Tüm oyuncular'
+  back_menu: '← Yorgunluk'
+  chat_title: '&7Tüm oyuncuların yorgunluğu ({count}), en yorgun olanlar önce:'
+  chat_line: '&f{player} &8· &7{stage} &8· &7yorgunluk &f{fatigue}% &8· &7borç &f{debt}% {state}'
+  action:
+    rest: 'Tamamen dinlendir'
+    clear_debt: 'Uyku borcunu sil'
+    less: 'Yorgunluk −20'
+    more: 'Yorgunluk +20'
+player_menu:
+  admin_name: '&dYorgunluk: {player}'
+  admin_lore: "&7Aşama: &f{stage}\n&7Yorgunluk: &f{fatigue} %\n&7Uyku borcu: &f{debt} %\n&eTıkla: değerler ve hızlı eylemler"
+  name: '&d{player} &8· &f{stage}'
+  lore:
+    rested: '&7Dinç ve iyi dinlenmiş.'
+    tired: '&7Ara sıra esniyor.'
+    exhausted: '&7Gözlerinin altı mor.'
+    overmuedet: '&7Gözlerini zor açık tutuyor.'
+    sleep_deprivation: '&7Yatağa çok ihtiyacı var – belki bir tane önerirsin?'
+
+# Uyku iletişim kutusu ve zaman hızlandırma (0.18.0)
+sleep_choice:
+  title: 'Uyku'
+  nap_title: 'Şekerleme'
+  now: 'Saat <white>{time}</white>. Ne kadar uyumak istiyorsun?'
+  nap_now: 'Saat <white>{time}</white>. Gündüz şekerlemesinde saat hızlanmaz; kalkana kadar dinlenirsin.'
+  faster: '<gray>Ne kadar çok oyuncu uyursa zaman o kadar hızlı akar.</gray>'
+  no_acceleration: '<gray>Gece sabah biter.</gray>'
+  dream_ready: '<light_purple>Rüya diyarı: sana açık (yorgunluk {fatigue} %).</light_purple>'
+  dream_not_tired: '<gray>Rüya diyarı: %{min} yorgunluktan itibaren (sen: {fatigue} %).</gray>'
+  hour_label: 'Kendi uyanma saati'
+  remember: "Bir daha sorma (/vsettings içinden değiştir)"
+  keep_sleeping: 'Uyumaya devam et'
+  keep_napping: 'Şekerlemeye devam et'
+  button:
+    morning: 'Sabaha kadar ({time})'
+    noon: 'Öğleye kadar ({time})'
+    evening: 'Akşama kadar ({time})'
+    night: 'Sonraki geceye kadar ({time})'
+    custom: 'Kendi saatime kadar'
+    sleep: 'Uyu'
+    dream: 'Rüya diyarına gir'
+    get_up: 'Kalk'
+  sleeping_until: '&7&f{time}&7 saatine kadar uyuyorsun. Ne kadar çok oyuncu uyursa zaman o kadar hızlı akar.'
+  sleeping: '&7Sabaha kadar uyuyorsun.'
+  auto: '&7&f{time}&7 saatine kadar uyuyorsun (kayıtlı seçimin, /vsettings içinden değiştir).'
+  remembered: '&7Kaydedildi. Bir daha sorulmayacaksın; /vsettings → Uyku içinden değiştir.'
+  woke: '&7Uyanıyorsun. Saat &f{time}&7.'
+  chat_night: '&7Saat &f{time}&7. Uyku:'
+  chat_nap: '&7Şekerleme. Rüya diyarı mı, kalkmak mı?'
+  chat_button: '&b[{label}]'
+  chat_hover: 'Seçmek için tıkla'
+  chat_settings: '&8[Ayarlar]'
+  action_bar: '&7{sleeping}/{players} uyuyor &8– &fzaman {speed}× hızlı akıyor'
+  settings:
+    title: 'Uyku'
+    description: 'Yatağa uzandığında ne olur'
+    mode: 'Uzandığımda'
+    mode_desc: 'Her seferinde sor, kayıtlı seçimimi kullan veya sohbette sor'
+    mode_ask: 'Kutuyla sor'
+    mode_auto: "Kayıtlı seçimimi kullan, sorma"
+    mode_chat: 'Sohbette sor'
+    choice: 'Kayıtlı seçim'
+    choice_desc: 'Sorulmadığında kullanılır; kutudaki seçimin buraya kaydedilir'
+    choice_morning: 'Sabaha kadar'
+    choice_noon: 'Öğleye kadar'
+    choice_evening: 'Akşama kadar'
+    choice_night: 'Sonraki geceye kadar'
+    choice_custom: 'Kendi saatime kadar'
+    choice_dream: 'Rüya diyarı'
+    hour: 'Kendi uyanma saati'
+    hour_desc: '"Kendi saatime kadar" için saat (0-23)'
+
+# Vystorm Core 0.45.0+ üzerinden /insomnia, /dream, /wake ve /dreamloot: oyuncu başına açıklama, yardım ve Tab tamamlama.
+# commands.<komut> altındaki "aliases" ek kök komutlardır (sunucu genelinde, hangi dillerin seçileceğini yönetici belirler: Core yapılandırması
+# commands.localized-aliases); alt komutun "name" ve "aliases" değerleri her dilde kabul edilir, İngilizce her zaman çalışır.
+commands:
+  insomnia:
+    description: "Yorgunluk ve uyku: menü, durum, geçmiş, tetikleyiciler ve yönetim (/insomnia, /vinsomnia)"
+    aliases: []
+    sub:
+      menu:
+        name: menu
+        aliases: []
+        description: "Yorgunluk menüsünü aç"
+      status:
+        name: status
+        aliases: []
+        description: "Yorgunluğun, uyku borcun, aşaman ve dinlenmişlik bonusun"
+      history:
+        name: history
+        aliases: []
+        description: "Son yorgunluk örneklerin ve uyku olayların"
+      triggers:
+        name: triggers
+        aliases: []
+        description: "Son halüsinasyonların ve onları tetikleyenler"
+      admin:
+        name: admin
+        aliases: []
+        description: "Yönetim: değerler, uyku, etkiler, yaratıklar, genel bakış ve yeniden yükleme"
+        sub:
+          get:
+            name: get
+            aliases: []
+            description: "Bir oyuncunun yorgunluk durumunu göster"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          setfatigue:
+            name: setfatigue
+            aliases: []
+            description: "Bir oyuncunun yorgunluğunu ayarla (+n/-n değiştirir)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          setdebt:
+            name: setdebt
+            aliases: []
+            description: "Bir oyuncunun uyku borcunu ayarla (+n/-n değiştirir)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          sleep:
+            name: sleep
+            aliases: []
+            description: "Bir oyuncuyu hemen dinlendir"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          effect:
+            name: effect
+            aliases: []
+            description: "Bir oyuncu için halüsinasyon tetikle (isimsiz: etkileri listele)"
+            usage: "PLAYER [EFFECT]"
+            args:
+              player: PLAYER
+              value: EFFECT
+          spawnmob:
+            name: spawnmob
+            aliases: []
+            description: "Bir oyuncunun yakınında bir kademeden insomnia yaratığı oluştur"
+            usage: "PLAYER TIER"
+            args:
+              player: PLAYER
+              value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "Yerel yorgunluk kayıtlarını ortak veritabanıyla karşılaştır"
+          reload:
+            name: reload
+            aliases: []
+            description: "Yapılandırmayı denetle ve yeniden yükle"
+          overview:
+            usage: "[PAGE] [NAME]"
+            name: overview
+            aliases: []
+            description: "Tüm çevrimiçi oyuncuların yorgunluk genel bakışı"
+  dream:
+    description: "Yakındaki güvenli bir yataktan rüya diyarına gir"
+    aliases: []
+    sub:
+      quest:
+        name: "quest"
+        aliases: []
+        description: "Kalıcı, dallanan rüya hikâyeni sürdür"
+        args:
+          action: "CHOICE"
+      invite:
+        name: "invite"
+        aliases: []
+        description: "Başka bir rüyacıyı rüyana davet et"
+        args:
+          player: "PLAYER"
+      join:
+        name: "join"
+        aliases: []
+        description: "Davet edildiğin bir rüyaya katıl"
+        args:
+          player: "PLAYER"
+      leave:
+        name: "leave"
+        aliases: []
+        description: "Ortak rüyadan ayrıl"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Takılan bir Kâbus Kalesi dalgasını yeniden dene"
+      weekly:
+        name: "weekly"
+        aliases: []
+        description: "Bu haftanın kâbus meydan okuması ve en hızlı bitirenler"
+
+    values:
+      status: "durum"
+      start: "başlat"
+      pause: "duraklat"
+      mercy: "merhamet"
+      courage: "cesaret"
+      restore: "onar"
+      master: "hükmet"
+
+  wake:
+    description: "Rüya diyarından güvenle çık"
+    aliases: []
+  dreamloot:
+    description: "Saklanan rüya ödüllerini al"
+    aliases: []
+
+# Ücretsiz özellik sürümü: görev
+quest:
+  unavailable: "Rüya görevleri kapalı veya iznin yok."
+  usage: "Kullanım: /dream quest status|start|pause|mercy|courage|restore|master"
+  paused: "Parçalanmış Rüya seni bekliyor. /dream quest start kayıtlı hikâyeni başlatır veya sürdürür; pause görev ilerlemesini durdurur."
+  chapter_0: "Bölüm I — Kristale hapsolmuş bir ses, hafızasını geri getirmeni istiyor. Kristal Kasayı tamamla."
+  chapter_1: "Hafıza kayıp bir koruyucuyu ortaya çıkarıyor. Halkını korumak için mercy, esirini karşılamak için courage seç: /dream quest mercy|courage."
+  chapter_2: "Bölüm II — İlk seçimin yolu belirler. Rüyanın kalbini geri getirmek için işaretli zindanı tamamla."
+  chapter_3: "Kalp rüyayı iyileştirebilir veya pusulan olabilir. restore ya da master seç: /dream quest restore|master."
+  chapter_4: "Bölüm III — Son bir sınav kaldı. Seçtiğin sonu mühürlemek için son zindanı tamamla."
+  objective: "Sonraki hedef: {dungeon}. İlerlemen uyanmaya, bağlantı kopmalarına ve yeniden başlatmalara karşı korunur."
+  ending_guardian: "Son — Şafağın Koruyucusu. Kaybolanları barındırdın ve yuvalarını geri getirdin. Rüya iyiliğini hatırlıyor."
+  ending_wanderer: "Son — Yıldız Gezgini. Kaybolanları kurtardın, sonra kalbi tanıdık göklerin ötesine taşıdın. Yeni ufuklar seni bekliyor."
+  ending_liberator: "Son — Rüya Kurtarıcısı. Kâbusla yüzleştin ve çalınan kalbini geri verdin. Korku artık bu diyara hükmetmiyor."
+  ending_sovereign: "Son — Alacakaranlığın Hükümdarı. Kâbusu yendin ve kalbini iradene bağladın. Güçlü ve yalnız bir taç senin."
+  reward: "Bu son kalıcıdır. Tek seferlik ödülünü rüyanın dışında /dreamloot ile al."
+weekly:
+  disabled: 'Haftalık kâbus meydan okuması kapalı.'
+  started: '&5Haftalık kâbus: &d{modifiers}&5. Saat işliyor!'
+  cleared: '&dKâbus &f{time}&d sürede tamamlandı (bu hafta {count} kişi içinde {rank}. sıra).'
+  record: '&6Yeni haftalık en iyi: &f{time}&6 – {count} kişi içinde {rank}. sıra!'
+  reward: '&aBu haftanın ilk tamamlaması: haftalık ödül rüya kesende seni bekliyor (/dreamloot).'
+  header: '&5Haftalık kâbus: &d{modifiers} &7({days} g {hours} sa sonra biter)'
+  empty: '&7Bu hafta henüz kimse tamamlamadı.'
+  row: '&7{rank}. &f{player} &7– {time}'
+  own: '&7En iyin: &f{time} &7({rank}. sıra)'
+  own-none: '&7Bu haftanın kâbusunu henüz tamamlamadın.'
+  modifier:
+    swift: 'Çevik bekçiler'
+    armored: 'Zırhlı bekçiler'
+    ferocious: 'Azgın bekçiler'
+    horde: 'Sürü'
+    darkness: 'Karanlık'
+companion:
+  disabled: 'Ortak rüyalar bu sunucuda kapalı.'
+  not-dreaming: 'Birini davet etmek için rüyada olmalısın.'
+  target-not-dreaming: '{player} şu anda rüyada değil.'
+  invited: '{player} oyuncusunu rüyana davet ettin (60 saniye geçerli).'
+  invitation: '&d{player} seni rüyasına davet ediyor – kâbusuyla birlikte savaşın. &f[Katılmak için tıkla]'
+  joined: 'Artık {player} oyuncusunun rüyasını paylaşıyorsun. Bekçileri sana görünür; öldürmelerin onun sayılır.'
+  joined-host: '{player} rüyana katıldı.'
+  ended: '{player} ile ortak rüya sona erdi.'
+  none: 'Bir rüya paylaşmıyorsun.'
+  error-self: 'Kendini davet edemezsin.'
+  error-already: '{player} zaten rüyanı paylaşıyor.'
+  error-host-busy: 'Başka bir rüyada yoldaşsın; önce /dream leave kullan.'
+  error-target-busy: '{player} zaten başka bir rüya paylaşıyor.'
+  error-full: 'Bir rüyayı en çok {max} yoldaş paylaşabilir.'
+  error-no-invite: 'Senin için açık bir davet yok.'
+feature_off: "&eBu özellik bu sunucuda kapalı."
+feature_needs: "&eBunun için bu sunucuda kapalı olan “{switch}” ({path}) gerekli."
+placeholder:
+  fatigue: "Oyuncunun yorgunluğu, bir ondalıkla 0 ile 100 arası; yorgunluk kapalıyken boş"
+  fatigue_int: "Tam sayıya yuvarlanmış yorgunluk"
+  debt: "Uyku borcu, bir ondalıkla 0 ile 100 arası"
+  stage: "Aşama: RESTED, TIRED, EXHAUSTED, OVERMUEDET veya SLEEP_DEPRIVATION"
+  stage_name: "Oyuncunun dilinde aşama"
+  sleeping: "true veya false: oyuncu uyuyor; uyku kapalıyken boş"
+  rested_minutes: "Kalan dinlenmişlik bonusu dakikası; bonus kapalıyken boş"
+  rested: "true veya false: dinlenmişlik bonusu etkin"
+  caffeine_seconds: "Kalan uyarıcı etkisi saniyesi; uyarıcılar kapalıyken boş"
+  caffeine_doses: "Son tam dinlenmeden beri uyarıcı dozları"
+rankings:
+  nights:
+    label: "Tamamlanan yatak dinlenmeleri"
+    description: "Tamamlanan yatak dinlenmeleri"
+  dreams:
+    label: "Rüyalar"
+    description: "Rüya Diyarı ziyaretleri"
+
+# 0.33.0: sakin etkiler
+nodding_off:
+  warning: '&7Gözlerin ağır... &fhareket et&7 yoksa uyuyakalacaksın.'
+  averted: '&7Uykuyu üzerinden atıyorsun.'
+second_wind:
+  start: '&aİkinci nefes! {minutes} dakika boyunca daha hızlısın ve daha çabuk kazıyorsun. Sonra yorgunluğun {fatigue} artıyor.'
+  end: '&7İkinci nefesin bitti. Yorgunluk +{fatigue}.'
+calm_visuals:
+  preference: 'Sakin görüntüler'
+  preference_desc: 'Gördüğümü değiştiren halüsinasyon yok (kararma, hayalet bloklar, figürler); sesler ve metinler kalır'
+effect:
+  yawn: 'esneme'
+  heavy_eyelids: 'ağır göz kapakları'
+  whispers: 'fısıltılar'
+  afterimage: 'art görüntüler'
+  watcher: 'Gözcü'
+  nodding_off: 'uyuklama'
+  nodding_off_averted: 'uyuklama (savuşturuldu)'
+  door: 'kapanan bir kapı'
+  shadow: 'gölge'
+  footsteps: 'ayak sesleri'
+  creeper: 'creeper tıslaması'
+  darkness: 'karanlık'
+  blindness: 'körlük'
+  sight_loss: 'diğerleri kayboldu'
+  second_wind: 'ikinci nefes'
+
+area-flag:
+  fatigue: "Yorgunluk artışı"
+  fatigue-desc: "Oyuncular burada pasif yorgunluk veya uyku borcu kazanmaz."
+  hallucinations: "Halüsinasyonlar"
+  hallucinations-desc: "Oyuncular burada halüsinasyon veya art görüntü yaşamaz."
+  insomnia-mobs: "Insomnia yaratıkları"
+  insomnia-mobs-desc: "Insomnia yaratıkları ve Gözcüler burada oluşamaz."
+  microsleep: "Mikro uyku"
+  microsleep-desc: "Oyuncular burada uyuklayamaz."
+  day-naps: "Gündüz şekerlemeleri"
+  day-naps-desc: "Oyuncular burada gündüz şekerlemesi için yatak kullanamaz."
+  dream-world: "Rüyaya giriş"
+  dream-world-desc: "Oyuncular burada yataklardan Rüya Diyarına giremez."
+  rest-bonus: "Dinlenme bonusları"
+  rest-bonus-desc: "Kamp ateşi dinlenmesi, yatak odası konforu ve Dinlenmişlik bonusları burada etkisizdir."
+
+qol:
+  realm: "Rüya Diyarı"
+  quest: "Görev"
+  pouch: "Rüya Kesesi"
+  weekly: "Haftalık Kâbus"
+  companions: "Yoldaşlar"
+  claim: "Bir ödül al"
+  pending: "Bekleyen ödüller: {count}"
+  outside: "Ödüllerini almak için uyan."
+  invite: "{player} oyuncusunu davet et"
+  join: "{player} oyuncusuna katıl"
+  home: "Core ana sayfası"
+  confirm: "Onayla"
+  previous: "Önceki sayfa"
+  next: "Sonraki sayfa"
+  search: "Ada göre ara"
+  rest_confirm: "{player} oyuncusu tamamen dinlendirilsin mi? Yorgunluk {fatigue} → 0, borç {debt} → 0. Uyarıcılar sıfırlanır ve dinlenmişlik bonusu başlar."
+  debt_confirm: "{player} için borç silinsin mi? {debt} → 0."
+  quest_confirm: "{branch} kalıcı olarak seçilsin mi?"
+  quest_invalid: "Bu eylem kullanılamıyor. Geçerli eylemler: {actions}."
+
+wind_preview: "Önizleme: {minutes} dk Hız I ve Acele I, sonra +{fatigue} yorgunluk."
+dream_navigation: "Zindan koordinatları için /dream kullan."
+bed_rest: "{seconds} sn içinde tam iyileşme."
+dose_exhausted: "Tolerans tükendi. Başka bir doz almadan önce tamamen dinlen."
+site_absent: "Bu rüya dünyasında bu meydan okuma için bir yer yok."
+banked: "{count} kese girdisi teslim edildi. Kalan: {left}."
+resumed: "Yorgunluk takibi yeniden başladı."
+rest_until_full: "Tamamen dinlenince uyan ({seconds} sn)"
+dream_void: "Rüyadan düştün."
+dream_hit: "Ölümcül bir darbe seni uyandırdı."
+dream_return: "{count} kese girdisi kaydedildi. Bitmemiş bulmacalar ve dalgalar sıfırlanır."
+personal_volume: "Halüsinasyon sesi (%)"
+personal_volume_desc: "Kişisel yorgunluk seslerini kısmak için 0 yap."
+entry_enabled: "Bu girdiyi etkinleştir"
+entry_desc: "Yapılandırma yüklenirken bu girdiyi kullan."
+day_clock: "Uyku sırasında gün ışığını hızlandır"
+day_clock_desc: "Uyuyanların geceyle birlikte günü de hızlandırmasına izin ver."
+invite_pref: "Rüya davetleri"
+invite_desc: "Başka bir rüyacıya yardım etmek için davet al. Açık bir daveti reddetmek için /dream leave kullan."
+invite_muted: "Bu oyuncu rüya davetlerini kapattı."
+declined: "Bekleyen davetler reddedildi."
+wave_progress: "{player}: dalga {wave}, sayılan öldürme {kills}/{total}."
+wake_bar: "Uyku hızı güncellemeleri"
+wake_bar_desc: "Uyurken süren saat güncellemelerini göster."
+dream_wait: "Rüya bekleme süren hâlâ sürüyor. Biraz daha dinlen."
+wave_stalled: "Bu dalga için güvenli bir doğma yeri yok. Rüya sayacın duraklatıldı. Dalgayı yeniden denemek için /dream retry kullan."
+coffee_name: "Kahve"
+tired_night: "Yorgun hissediyorsun. Bu gece güvenli bir yatakta uyu."
+tired_fire: "Yorgun hissediyorsun. Yakındaki yanan kamp ateşinin yanında dinlen."
+tired_nap: "Gündüz şekerlemesi için yeterince yorgunsun."
+bed_support: "Katı bloklar yatağın iki yarısını da desteklemeli."
+bed_space: "Yatağın iki yarısının da üstündeki iki bloğu boşalt."
+import_plan: "Eksik: {missing}. Zaten var: {existing}. Ortak veri önceliklidir."
+bed_bonus: "{quality}× kalitede tam iyileşmeye {seconds} sn. Dinlenmişlik: {minutes} dk, {xp}× XP."
+wave_replacement: "Bekçi grubun öldürmesi olmadan düştü. Yerine yenisi doğacak."
+frozen_clock: "Dünya saati durdu. Gerçek zamanlı dinlenebilirsin."
+# 0.37.0: sleep.messages ayarının seçenekleri
+sleep_messages_choice:
+  bar: 'Eylem çubuğu'
+  chat: 'Sohbet'
+  silent: 'Kapalı'

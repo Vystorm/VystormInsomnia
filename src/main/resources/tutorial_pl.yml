@@ -1,0 +1,40 @@
+title: 'Zmęczenie i sen'
+permission: insomnia.use
+pages:
+  - title: 'Zmęczenie i dług snu'
+    text: |
+      1. Gdy nie śpisz, zmęczenie i dług snu powoli rosną; męczące czynności przyspieszają ten wzrost.
+      2. W menu Vystorm (/vmenu) w "Postać" → "Zmęczenie" (także /insomnia) zobaczysz swój etap, zmęczenie, dług snu i bonus wypoczęcia.
+      3. Etapy: Wypoczęty, Zmęczony, Wyczerpany, Przemęczony, Brak snu. Każda zmiana etapu wysyła wiadomość z przyciskiem do statusu.
+
+  - title: 'Dobry sen'
+    text: |
+      1. Odpoczynek stale zmniejsza zmęczenie i dług. Pełny odpoczynek zeruje oba.
+      2. Łóżko pod dachem i w ciemności regeneruje najlepiej; w miastach i na wynajętych działkach śpi się lepiej.
+      3. Jeśli obudzisz się w pełni wypoczęty, na jakiś czas dostajesz bonus wypoczęcia.
+
+  - title: 'Środki pobudzające'
+    text: |
+      1. Kofeina i podobne środki na jakiś czas tłumią zmęczenie.
+      2. Każde użycie przed następnym snem podnosi tolerancję i osłabia efekt.
+      3. Gdy efekt mija, następuje spadek formy.
+
+  - title: 'Odpoczynek przy ognisku'
+    text: |
+      1. W drodze bez łóżka? Stań nieruchomo przy płonącym ognisku lub ognisku dusz na kilka sekund.
+      2. Zmęczenie powoli spada, ale tylko do granicy (domyślnie 30 %). Pasek akcji pokazuje postęp.
+      3. Ruch lub walka kończy odpoczynek. Dług snu i bonus wypoczęcia nadal wymagają łóżka.
+
+  - title: 'Zbyt długie czuwanie'
+    text: |
+      1. Od "Wyczerpany" dźwięki i zakłócenia wzroku płatają Ci figle.
+      2. Przy dużym zmęczeniu grozi mikrosen: na chwilę przysypiasz, a Twoje ciało zostaje bezbronne.
+      3. Koszmarne potwory pojawiają się tylko dla Ciebie i atakują tylko Ciebie. Prześpij się, zanim do tego dojdzie.
+
+  - title: 'Administracja'
+    permission: insomnia.admin
+    text: |
+      1. Ustawienia serwera: Ustawienia → Serwer → Zmęczenie i sen; zapis przeładowuje od razu.
+      2. /insomnia admin overview (albo przycisk "Wszyscy gracze" w menu zmęczenia, albo kucnięcie i kliknięcie prawym przyciskiem gracza) pokazuje każdego gracza z szybkimi akcjami.
+      3. Komendy: /insomnia admin get|setfatigue|setdebt|sleep|effect|spawnmob <player> oraz /insomnia admin reload.
+      4. Teksty znajdują się w plugins/VystormInsomnia/lang/de.yml i en.yml.

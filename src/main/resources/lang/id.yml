@@ -1,0 +1,911 @@
+# VystormInsomnia – teks bahasa Indonesia (lokalisasi Vystorm Core, cadangan akhir). Kode warna lama (&7) dan
+# MiniMessage sama-sama berfungsi. Pesan obrolan diberi "prefix" di depannya. Placeholder ada dalam {kurung kurawal}.
+prefix: '&8[&5Insomnia&8] '
+
+status: '&7Kelelahan: &f{fatigue}% &8| &7Utang tidur: &f{debt}% &8| &7Tahap: &f{stage} &8| &7Segar: &f{rested}'
+stage_tired: '&eKamu mulai merasa lelah. Tempat tidur, tidur sebentar, atau istirahat di api unggun akan membantu.'
+stage_exhausted: '&6Konsentrasimu menurun nyata. Kopi memberimu waktu; hanya tempat tidur yang benar-benar membantu.'
+stage_overmuedet: '&cKamu kelelahan parah dan inderamu mulai menipu. Tidur sebentar atau api unggun meredakannya; tidurlah segera.'
+stage_sleep_deprivation: '&4Kurang tidur parah: kamu akan tertidur di tempat berdiri. Tetap bergerak dan cari tempat tidur sekarang.'
+sleep_start: '&7Kamu mencoba tertidur...'
+dream:
+  name_cloud_ruins: 'Reruntuhan Awan'
+  name_crystal_vault: 'Brankas Kristal'
+  name_nightmare_keep: 'Benteng Mimpi Buruk'
+  dungeon_direction: '&b{name} &7– pintu masuk di &f{x}, {y}, {z}&7. Jalan tanah menuju ke sana dari tempat kedatangan. Gunakan &f/dream &7untuk menampilkan lokasi ini lagi.'
+  hint_cloud_ruins: '&aReruntuhan Awan: Jelajahi penanda lantai berurutan dari pintu masuk. Berinteraksilah dengan batu hadiah emas di ujung.'
+  hint_crystal_vault: '&bBrankas Kristal: Klik kanan keempat batu lantai kristal berurutan dari pintu masuk sampai ruang terakhir. Batu yang salah mengulang urutan.'
+  hint_nightmare_keep: "&5Masuki arena. Pembunuhan oleh grupmu dihitung untuk gelombangmu dan hadiah di kantongmu."
+  tower_departing: '&dMenara sedang membalik mimpimu. Diam sejenak.'
+  tower_arrived: '&bKamu mencapai sisi cermin {side}. Pengatur waktu mimpimu terus berjalan.'
+  tower_failed: '&ePemindahan gagal. Kamu tetap di sisi ini.'
+  tower_unavailable: '&eMenara belum siap. Selesaikan pertarungan dan tunggu sebentar.'
+  napping: '&7Kamu sekarang bisa tidur di siang hari. Meninggalkan tempat tidur atau /wake membangunkanmu; /dream masuk ke alam mimpi.'
+  choice: '&7Istirahatlah di sini, atau pilih /dream untuk masuk ke alam mimpi. Gunakan /wake untuk kembali.'
+  exit_tool: '&5Benang Mimpi · /wake'
+  mob_name: '&5Penjaga Mimpi'
+  disabled: '&cAlam Mimpi sedang tidak tersedia.'
+  survival_only: '&cPerjalanan mimpi hanya tersedia di mode Survival.'
+  in_combat: '&cTunggu sampai kamu keluar dari pertarungan sebelum memasuki mimpi.'
+  recovery_pending: '&cKunjungan dunia terkelola sebelumnya masih dipulihkan.'
+  not_tired: '&7Kamu belum cukup lelah untuk bermimpi ({fatigue}%).'
+  world_denied: '&cKamu tidak bisa memulai perjalanan mimpi dari dunia ini.'
+  clear_cursor: '&cKosongkan dulu item di kursormu.'
+  clear_crafting: '&cKeluarkan dulu item dari kisi crafting yang terbuka.'
+  bed_required: '&7Berdirilah di dekat tempat tidur yang aman, lalu coba &f/dream &7lagi.'
+  storage_unavailable: '&cHadiah mimpimu tidak bisa dibaca dengan aman. Tidak ada perjalanan yang dimulai.'
+  pouch_recovery: '&ePengiriman hadiah sebelumnya perlu dipulihkan. Gunakan &f/dreamloot &edulu.'
+  entry_failed: '&cPerjalanan mimpi tidak bisa dimulai dengan aman.'
+  entry_refused: '&cCore menolak perjalanan mimpi ({reason}).'
+  entered: '&bKamu memasuki Alam Mimpi. Kamu punya sekitar {minutes} menit; gunakan &f/wake &buntuk kembali dengan aman.'
+  not_visiting: '&7Kamu sedang tidak berada di Alam Mimpi.'
+  waking: '&bKamu bangun dan kembali dengan aman...'
+  time_warning: '&eWaktu mimpimu tersisa {seconds} detik.'
+  time_bar: '&fWaktu mimpi: {time}'
+  time_left: '&7Sisa waktu mimpi: sekitar {minutes} mnt.'
+  cloud_waypoint: '&aTitik jalan {step}/{total} dijelajahi.'
+  cloud_ready: '&aReruntuhan Awan sudah dijelajahi. Temukan penanda hadiah emas.'
+  cloud_need_waypoints: '&7Jelajahi dulu titik jalan yang ditandai secara berurutan.'
+  reward_marker: '&7Berinteraksilah dengan penanda hadiah emas.'
+  crystal_progress: '&bUrutan kristal {step}/{total}.'
+  crystal_reset: '&cKristal-kristal menjadi hening. Urutan dimulai dari awal.'
+  nightmare_wave: '&5Gelombang mimpi buruk {wave}/{total}!'
+  reward_unconfigured: '&cTidak ada hadiah valid yang diatur untuk lokasi mimpi ini.'
+  dungeon_complete: '&aLokasi mimpi selesai: {dungeon}.'
+  loot_pouched: '&dJarahan dari {dungeon} ditambahkan secara permanen ke Kantong Mimpimu.'
+  loot_delivered: '&aSatu hadiah mimpi dikirim dengan aman ke inventarismu.'
+  loot_empty: '&7Kantong Mimpimu kosong.'
+  loot_full: '&eInventarismu penuh; hadiah tetap di Kantong Mimpi.'
+  loot_busy: '&cHadiah tidak bisa diambil saat kunjungan atau pemulihan.'
+  loot_recovery: '&cPengiriman hadiah perlu dipulihkan. Coba lagi setelah menyambung ulang.'
+sleep_preview: '&7Kualitas tidur saat ini: &f{quality}x&7. Istirahat yang selesai memberi {rested_minutes} mnt segar dan {xp_multiplier}x XP.'
+fatigue:
+  paused_creative: '&ePeningkatan kelelahan dijeda di mode Kreatif.'
+  paused_spectator: '&ePeningkatan kelelahan dijeda di mode Penonton.'
+  paused_local_afk: '&ePeningkatan kelelahan dijeda setelah {seconds}d tanpa input pemain lokal.'
+history:
+  page: '&7Halaman {page}/{pages}'
+  invalid_page: '&cPilih halaman antara 1 dan {pages}.'
+  title: '&7Riwayat kelelahan dan utang tidur terbaru:'
+  triggers_title: '&7Halusinasi terbaru dan penyebab yang teramati:'
+  entry: '&8{at} &7Kelelahan {fatigue}% / utang {debt}% — {event}'
+  sample: 'sampel'
+  sleep_started: 'tidur dimulai'
+  sleep_completed: 'tidur selesai'
+  rest_started: 'beristirahat di api unggun'
+  stimulant: 'stimulan dipakai: {detail}'
+  hallucination: 'Halusinasi: {effect}; tahap {stage}, kelelahan {fatigue}%, utang tidur {debt}%'
+  empty: '&7Tidak ada riwayat terbaru.'
+  no_triggers: '&7Tidak ada halusinasi tercatat di sesi ini.'
+  memory_only: "&8Kejadian terbaru disimpan antar sesi."
+sleep_deep: '&bKamu jatuh ke tidur nyenyak.'
+sleep_rested: "&aKamu sudah segar sepenuhnya."
+sleep_summary: '&7Kamu tidur {seconds} d: kelelahan &f{fatigue_before}% → {fatigue_after}%&7, utang tidur &f{debt_before}% → {debt_after}%&7. Tidurlah sampai benar-benar segar untuk efek penuh.'
+status_stimulant: '&eKafein: sisa {minutes} mnt {seconds} d; {uses} dosis sejak istirahat penuh terakhir. Kelelahan setelah efeknya habis berdasarkan nilai saat ini: &f{fatigue}%&e (aktivitas dan tidur bisa mengubahnya).'
+stimulant: '&eKafein menahan kelelahanmu untuk sementara.'
+stimulant_weak: '&6Karena toleransimu, efeknya jauh lebih lemah.'
+stimulant_crash: '&cEfeknya hilang – kelelahan datang menghantam.'
+microsleep: '&4Matamu terpejam sesaat...'
+no_permission: '&cKamu tidak punya izin untuk itu.'
+player_only: '&cPerintah ini hanya untuk pemain.'
+data_loading: '&7Data kelelahanmu masih dimuat, coba lagi sebentar lagi.'
+player_not_found: '&cPemain tidak ditemukan atau tidak online.'
+invalid_number: '&cAngka tidak valid.'
+reloaded: '&aKonfigurasi dimuat ulang.'
+config_invalid: '&cKonfigurasi tidak valid, nilai sebelumnya tetap aktif: {errors}. Nilai numerik harus berhingga (bukan NaN atau tak hingga).'
+
+admin:
+  set_fatigue: '&7Kelelahan {player} = {value}'
+  set_debt: '&7Utang tidur {player} = {value}'
+  rested: '&a{player} sekarang sudah segar sepenuhnya.'
+  effect_unknown: '&cEfek tidak dikenal: {effects}'
+  effect_done: '&aEfek dipicu.'
+  effect_refused: '&cEfek ini tidak bisa ditampilkan di sini sekarang (butuh tempat kosong di dekat atau dalam pandangan).'
+  mob_spawned: '&aMakhluk Insomnia dimunculkan.'
+  mob_refused: '&cPemunculan ditolak.'
+
+stage_name:
+  rested: 'Segar'
+  tired: 'Lelah'
+  exhausted: 'Kehabisan tenaga'
+  overmuedet: 'Kelelahan berat'
+  sleep_deprivation: 'Kurang tidur'
+
+hint:
+  rested: 'Tidur di tempat tidur di bawah atap dan dalam gelap memulihkan paling baik.'
+  exhausted: 'Konsentrasimu menurun – segera cari tempat tidur yang aman.'
+  overmuedet: 'Inderamu menipumu. Tidurlah secepat mungkin!'
+  sleep_deprivation: 'Kurang tidur parah: tidur mikro dan mimpi buruk akan datang.'
+
+rested_left:
+  none: 'tidak'
+  minutes: '{minutes} mnt'
+
+menu:
+  title: 'Kelelahan'
+  description: 'Kelelahan, utang tidur, dan bonus segarmu'
+  chat_button: 'Kelelahan'
+
+dialog:
+  title: 'Kelelahan'
+  state: '<gray>Tahap: </gray>{stage}'
+  fatigue: 'Kelelahan: {bar} {value} %'
+  debt: 'Utang tidur: {bar} {value} %'
+  rested: 'Bonus segar: {rested}'
+  stimulant: '<yellow>Stimulan aktif {minutes} mnt lagi – setelah itu kelelahan menghantam.</yellow>'
+  sleeping: '<aqua>Kamu sedang tidur.</aqua>'
+  refresh: '↻ Segarkan'
+  close: 'Tutup'
+  web: 'Halaman web'
+
+settings:
+  title: 'Kelelahan & tidur'
+  description: 'Kelelahan, tidur, halusinasi, dan tidur mikro. Perubahan langsung berlaku.'
+
+# Pengaturan server (Pengaturan → Server → Kelelahan & tidur): setting.<jalur config>.label|desc
+debt_reminder:
+  message: '&6Utang tidurmu {debt}%. Kopi dan api unggun tidak bisa menguranginya. Tidurlah di tempat tidur untuk pulih. Pengingat bisa dimatikan di /vsettings → Tidur.'
+  preference: 'Pengingat utang tidur'
+  preference_desc: 'Ingatkan aku untuk tidur saat utang tidurku tinggi'
+
+setting:
+  disabled_worlds:
+    label: 'Dunia tanpa Insomnia'
+    desc: 'Insomnia tidak berbuat apa pun di dunia ini; tempat tidur berfungsi seperti vanilla; * cocok dengan teks apa pun'
+  enabled_worlds:
+    label: 'Hanya dunia ini'
+    desc: 'Jika tidak kosong, Insomnia hanya berjalan di dunia ini; * cocok dengan teks apa pun'
+  debt_reminder:
+    enabled:
+      label: 'Pengingat utang tidur'
+      desc: 'Pengingat obrolan untuk pemain yang terjaga dengan utang tidur tinggi (default mati)'
+    threshold:
+      label: 'Ambang utang tidur'
+      desc: 'Persentase utang tidur minimum untuk pengingat'
+    interval_minutes:
+      label: 'Interval pengingat (menit)'
+      desc: 'Waktu minimum antar pengingat untuk tiap pemain di sesi ini'
+  fatigue:
+    enabled:
+      label: 'Kelelahan naik'
+      desc: 'Mati = kelelahan dan utang tidur tidak bertambah lagi'
+    slowdown:
+      label: 'Laju kelelahan (perlambatan)'
+      desc: 'Berapa kali lebih lambat pemain lelah: 1 = laju lama, 2,5 = default, 3 = tiga kali lebih lama'
+    base_per_minute:
+      label: 'Kelelahan per menit'
+      desc: 'Kenaikan pada aktivitas normal sebelum perlambatan (0,125 / 2,5 ≈ 6 j 40 mnt per tahap)'
+    debt_per_minute:
+      label: 'Utang tidur per menit'
+      desc: 'Kenaikan utang tidur'
+    pause-afk:
+      enabled:
+        label: "Jeda saat diam"
+        desc: "Kelelahan berhenti naik untuk pemain tanpa input"
+    exclude_creative:
+      label: "Jeda di Kreatif"
+      desc: "Kelelahan tidak naik di mode Kreatif"
+    exclude_spectator:
+      label: "Jeda di Penonton"
+      desc: "Kelelahan tidak naik di mode Penonton"
+  sleep:
+    fatigue_recovery_per_second:
+      label: 'Pemulihan saat tidur /d'
+      desc: 'Penurunan kelelahan per detik tidur'
+    debt_recovery_per_second:
+      label: 'Penurunan utang saat tidur /d'
+      desc: 'Penurunan utang tidur per detik tidur'
+    cancel_vanilla_night_skip:
+      label: 'Cegah lompat malam vanilla'
+      desc: 'Tidur tidak melewati malam'
+    dialog:
+      enabled:
+        label: 'Dialog tidur'
+        desc: 'Tanya orang yang tidur: tidur sampai waktu tertentu, alam mimpi, atau bangun'
+      day_naps:
+        label: 'Dialog untuk tidur siang'
+        desc: 'Tanya juga saat tidur siang (hanya saat alam mimpi terbuka)'
+      custom_time:
+        label: 'Waktu bangun sendiri'
+        desc: 'Tawarkan pemilih jam di dialog tidur'
+    wake_summary:
+      label: 'Ringkasan bangun'
+      desc: 'Bangun lebih awal menampilkan berapa lama kamu tidur dan apa yang berkurang'
+    acceleration:
+      enabled:
+        label: 'Percepatan waktu'
+        desc: 'Waktu berjalan lebih cepat makin banyak pemain tidur, alih-alih melewati malam'
+      min_speed:
+        label: 'Kecepatan dengan sedikit pemain tidur'
+        desc: 'Kali lebih cepat dengan pemain tidur pertama dari beberapa (1-100)'
+      max_speed:
+        label: 'Kecepatan saat semua tidur'
+        desc: 'Kali lebih cepat saat semua tidur (1-100); 10 ≈ satu menit per malam'
+      curve:
+        label: 'Kurva kecepatan'
+        desc: '1 = linear, 2 = lambat sampai kebanyakan tidur, 0,5 = cepat di awal'
+      action_bar:
+        label: 'Action bar'
+        desc: 'Tampilkan yang tidur dan kecepatannya ke semua orang di dunia'
+      ignore_afk:
+        label: 'Lewati pemain AFK'
+        desc: 'Pemain terjaga tanpa input selama waktu AFK tidak menahan malam'
+    messages:
+      label: 'Pesan tidur'
+      desc: 'Ke mana baris tidur singkat dikirim: action bar, obrolan, atau mati'
+    enabled:
+      label: "Tidur"
+      desc: "Tidur waktu nyata di tempat tidur; mati = tempat tidur berfungsi seperti vanilla"
+    quality:
+      enabled:
+        label: "Kualitas tidur"
+        desc: "Atap, cahaya, monster, dan cuaca mengubah seberapa nyenyak pemain tidur"
+      cozy:
+        enabled:
+          label: "Kamar tidur nyaman"
+          desc: "Perabot di sekitar tempat tidur memperbaiki tidur"
+    daytime:
+      enabled:
+        label: "Tidur siang"
+        desc: "Pemain bisa tidur siang di tempat tidur"
+  stimulants:
+    enabled:
+      label: 'Stimulan'
+      desc: 'Kafein dan sejenisnya menahan kelelahan'
+  hallucinations:
+    enabled:
+      label: 'Halusinasi'
+      desc: 'Suara dan gangguan visual saat sangat lelah'
+    chance_tired:
+      label: 'Halusinasi: lelah'
+      desc: 'Peluang per pengecekan'
+    chance_exhausted:
+      label: 'Halusinasi: kehabisan tenaga'
+      desc: 'Peluang per pengecekan'
+    chance_overmuedet:
+      label: 'Halusinasi: kelelahan berat'
+      desc: 'Peluang per pengecekan'
+    chance_sleep_deprivation:
+      label: 'Halusinasi: kurang tidur'
+      desc: 'Peluang per pengecekan'
+    effects:
+      yawn:
+        label: "Halusinasi: menguap"
+        desc: "Uapan yang hanya didengar pemain yang lelah"
+      footsteps:
+        label: "Halusinasi: langkah kaki"
+        desc: "Langkah kaki di belakang pemain"
+      creeper:
+        label: "Halusinasi: creeper"
+        desc: "Desisan creeper tanpa creeper"
+      door:
+        label: "Halusinasi: pintu"
+        desc: "Pintu menutup di tempat yang tidak ada pintu"
+      darkness:
+        label: "Halusinasi: kegelapan"
+        desc: "Pandangan menggelap sesaat"
+      blindness:
+        label: "Halusinasi: kebutaan"
+        desc: "Kebutaan singkat"
+      shadow:
+        label: "Halusinasi: bayangan"
+        desc: "Kepulan bayangan di samping pemain"
+      sight_loss:
+        label: "Halusinasi: hilang penglihatan"
+        desc: "Pemain lain lenyap dari pandangan sesaat"
+      heavy_eyelids:
+        label: 'Halusinasi: kelopak mata berat'
+        desc: 'Saat diam, pandangan meredup lembut; bergerak menjernihkannya'
+      whispers:
+        label: 'Halusinasi: bisikan'
+        desc: 'Bisikan pelan dari satu sisi; menoleh ke arahnya menghentikannya'
+      afterimage:
+        label: 'Halusinasi: bayangan sisa'
+        desc: 'Blok hantu di tepi pandangan yang lenyap saat dilihat'
+      watcher:
+        label: 'Halusinasi: sang Pengamat'
+        desc: 'Sosok gelap langka di kejauhan yang lenyap saat dilihat'
+      nodding_off:
+        label: 'Terkantuk'
+        desc: 'Peringatan dulu; bergerak mengusirnya, diam berakhir dengan kedipan singkat'
+  microsleep_grace: "Masa tenggang pemulihan tidur mikro: sisa {seconds} detik."
+  microsleep_recovered: "Tidur mikro terputus: pemulihan diperiksa. Masa tenggang {seconds} detik; kelelahan dan utang tidur dipertahankan."
+  microsleep:
+    enabled:
+      label: 'Tidur mikro'
+      desc: 'Terkantuk sesaat saat kelelahan tinggi'
+    min_fatigue:
+      label: 'Tidur mikro dari kelelahan'
+      desc: 'Kelelahan dalam %'
+    chance_per_check:
+      label: 'Peluang tidur mikro'
+      desc: 'Peluang per pengecekan'
+    cooldown_seconds:
+      label: 'Jeda tidur mikro (d)'
+      desc: 'Waktu minimum antara dua tidur mikro'
+    unannounced:
+      label: 'Tidur mikro tanpa peringatan'
+      desc: 'Tidur mikro versi 0.32.0: datang tanpa peringatan dan tidak bisa dihindari'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Napas kedua'
+        desc: 'Kelelahan berat pertama dalam satu siklus terjaga: 3 menit Kecepatan dan Bergegas, lalu +5 kelelahan'
+  insomnia_mobs:
+    enabled:
+      label: 'Makhluk Insomnia'
+      desc: 'Monster mimpi buruk saat kelelahan tinggi'
+    min_fatigue:
+      label: 'Makhluk Insomnia dari kelelahan'
+      desc: 'Kelelahan dalam %'
+    base_spawn_chance:
+      label: 'Peluang makhluk Insomnia'
+      desc: 'Peluang per pengecekan'
+  rested:
+    enabled:
+      label: 'Bonus segar'
+      desc: 'Bonus setelah tidur penuh'
+    duration_minutes:
+      label: 'Durasi segar (mnt)'
+      desc: 'Durasi bonus'
+    xp_multiplier:
+      label: 'XP segar'
+      desc: 'Pengali XP bonus'
+  integrations:
+    cityclaim:
+      label: 'Integrasi kota'
+      desc: "Kualitas tidur di kota. Berlaku setelah muat ulang."
+    bloodmoon:
+      label: 'Integrasi bulan darah'
+      desc: "Penalti tidur bulan darah. Berlaku setelah muat ulang."
+  rest:
+    campfire:
+      enabled:
+        label: 'Istirahat di api unggun'
+        desc: 'Berdiri diam di dekat api unggun menyala perlahan menurunkan kelelahan'
+      fatigue_per_second:
+        label: 'Istirahat api unggun per detik'
+        desc: 'Kelelahan yang hilang per detik istirahat (tempat tidur memulihkan 1,0)'
+      min_fatigue:
+        label: 'Istirahat api unggun hingga'
+        desc: 'Api unggun tidak pernah menurunkan kelelahan di bawah nilai ini'
+  player_menu:
+    enabled:
+      label: 'Entri menu pemain'
+      desc: 'Entri kelelahan saat klik kanan pemain sambil menunduk (Core 0.43+)'
+    show_stage_to_players:
+      label: 'Orang lain melihat tahap'
+      desc: 'Pemain melihat seberapa lelah tampaknya pemain lain (tanpa angka)'
+  activity:
+    enabled:
+      label: "Faktor aktivitas"
+      desc: "Berlari, berenang, menambang, dan bertarung membuat pemain lelah lebih cepat"
+  dream:
+    enabled:
+      label: "Alam Mimpi"
+      desc: "Kunjungan mimpi dengan /dream, batas waktu, dan jarahan mimpi"
+    quests:
+      enabled:
+        label: "Kampanye mimpi"
+        desc: "Kampanye Mimpi yang Pecah dengan empat akhir"
+    companions:
+      enabled:
+        label: "Mimpi bersama"
+        desc: "Pemimpi bisa mengundang hingga tiga pendamping"
+    weekly:
+      enabled:
+        label: "Mimpi buruk mingguan"
+        desc: "Tantangan mingguan dengan papan dan hadiah"
+    world:
+      dungeons_enabled:
+        label: "Dungeon mimpi"
+        desc: "Tiga dungeon di dunia mimpi; perlu restart"
+      ambient_light:
+        label: "Cahaya sekitar mimpi"
+        desc: "Cahaya lembut untuk tanaman mimpi; perlu restart"
+      sky_islands:
+        enabled:
+          label: "Pulau langit"
+          desc: "Pulau melayang di dunia mimpi; perlu restart"
+      natural_accents:
+        enabled:
+          label: "Tanaman mimpi"
+          desc: "Tanaman dan aksen bioma di dunia mimpi; perlu restart"
+      natural_objects:
+        enabled:
+          label: "Objek mimpi"
+          desc: "Batang kayu, batu besar, jamur, dan kristal di dunia mimpi; perlu restart"
+      decorations:
+        enabled:
+          label: "Dekorasi mimpi"
+          desc: "Dekorasi dunia mimpi; perlu restart"
+  menu:
+    enabled:
+      label: "Menu kelelahan"
+      desc: "Menu, /insomnia status, riwayat, dan pemicu"
+  admin_tools:
+    enabled:
+      label: "Alat admin"
+      desc: "Alat admin /insomnia; reload selalu berfungsi"
+  client_hud:
+    enabled:
+      label: "Bar mod klien"
+      desc: "Bar kelelahan dan notifikasi untuk mod klien Vystorm"
+  web_page:
+    enabled:
+      label: "Halaman web"
+      desc: "Halaman kelelahan di UI web Core; perlu restart"
+  tutorial:
+    enabled:
+      label: "Tutorial"
+      desc: "Tutorial di menu utama Core; perlu restart"
+  rankings:
+    enabled:
+      label: "Peringkat"
+      desc: "Peringkat malam yang ditiduri dan mimpi untuk Vystorm Boards (Core 0.67.0 atau lebih baru)"
+
+# Mod klien (bar HUD dan panel bawaan)
+hud:
+  rested: 'Segar'
+  fatigue: 'Kelelahan {value} % · {stage}'
+  debt: 'Utang tidur {value} %'
+panel:
+  tab-hub: "Hub"
+  tab-dreams: "Mimpi"
+  tab-visions: "Visi"
+  loading: 'Data kelelahanmu masih dimuat.'
+  state: 'Tahap'
+  rested: "Segar"
+  fatigue: 'Kelelahan {value} %'
+  debt: 'Utang tidur {value} %'
+  stimulant: 'Stimulan aktif {minutes} mnt lagi – setelah itu kelelahan menghantam.'
+  sleeping: 'Kamu sedang tidur.'
+  settings: 'Pengaturan server'
+  settings-unavailable: 'Pengaturan tidak tersedia.'
+  tab-status: "Status"
+  tab-history: "Riwayat"
+  tab-triggers: "Halusinasi"
+  history-entry: "{minutes} mnt lalu · kelelahan {fatigue}% · utang tidur {debt}% · {event}"
+
+# Halaman web di UI web Core (/app/insomnia); web.ui.* tanpa MiniMessage (dikirim apa adanya)
+web:
+  module:
+    title: 'Kelelahan'
+    description: 'Kelelahan, utang tidur, dan riwayat'
+  ui:
+    loading: 'Memuat…'
+    offline: 'Kamu tidak ada di dalam game. Nilaimu muncul begitu kamu online.'
+    not-loaded: 'Data kelelahanmu masih dimuat.'
+    stage: 'Tahap'
+    fatigue: 'Kelelahan'
+    debt: 'Utang tidur'
+    rested: 'Bonus segar'
+    rested-none: 'tidak ada'
+    rested-minutes: 'sisa {minutes} mnt'
+    stimulant: 'Stimulan aktif {minutes} mnt lagi – setelah itu kelelahan menghantam.'
+    sleeping: 'Kamu sedang tidur.'
+    history: 'Riwayat'
+    history-empty: 'Belum ada riwayat – satu sampel per menit selama kamu online.'
+    history-hint: "Kejadian terbaru disimpan antar sesi. ({count})"
+    thresholds: 'Tahap mulai {values} % kelelahan'
+    legend-fatigue: 'Kelelahan'
+    legend-debt: 'Utang tidur'
+admin_usage: '&7/insomnia admin <get|setfatigue|setdebt|sleep|effect|spawnmob|overview|reload>'
+sleep_cozy: '&7Kenyamanan: &f{count}/{max} &7(+{bonus}% kualitas tidur): &f{found}&7. Masih mungkin: {missing}.'
+status_cozy: '&7Kenyamanan di tempat tidur: &f{count}/{max} &7(+{bonus}% kualitas tidur): &f{found}&7. Masih mungkin: {missing}.'
+status_next:
+  minutes: '&7Tahap berikutnya: &f{stage} &7dalam sekitar &f{minutes} mnt &7bermain normal.'
+  hours: '&7Tahap berikutnya: &f{stage} &7dalam sekitar &f{hours} j {minutes} mnt &7bermain normal.'
+cozy:
+  soft: karpet atau wol
+  plant: tanaman pot
+  books: rak buku
+  light: lentera atau lilin
+  art: lukisan atau bingkai
+  storage: peti atau tong
+  none: tidak ada
+rest:
+  started: '&6Kamu duduk di dekat api unggun. Kelelahanmu turun perlahan, sampai {floor}%. Bergerak atau bertarung mengakhiri istirahat.'
+  bar: '&6Istirahat di dekat api &8· &7Kelelahan &f{fatigue}% &8→ &7{floor}%'
+  floor: '&7Kamu sudah beristirahat sejauh yang diizinkan api unggun ({floor}%). Untuk lebih, tidurlah di tempat tidur.'
+  stopped: '&7Kamu berhenti beristirahat.'
+  status: '&6Kamu sedang beristirahat di api unggun.'
+overview:
+  button: 'Semua pemain'
+  title: 'Kelelahan semua pemain'
+  intro: '{count} pemain online, yang paling lelah dulu. Klik pemain untuk nilai dan aksi cepat.'
+  empty: 'Tidak ada pemain online dengan data kelelahan yang dimuat.'
+  more: '…dan {count} lagi (hanya 40 yang paling lelah ditampilkan).'
+  row: '{player} · {stage} · {fatigue} % {state}'
+  row_hover: 'Utang tidur {debt} %'
+  sleeping: '(tidur)'
+  resting: '(di api unggun)'
+  activity: 'Sekarang: {state}'
+  player_title: 'Kelelahan: {player}'
+  back: '← Semua pemain'
+  back_menu: '← Kelelahan'
+  chat_title: '&7Kelelahan semua pemain ({count}), yang paling lelah dulu:'
+  chat_line: '&f{player} &8· &7{stage} &8· &7kelelahan &f{fatigue}% &8· &7utang &f{debt}% {state}'
+  action:
+    rest: 'Istirahat penuh'
+    clear_debt: 'Hapus utang tidur'
+    less: 'Kelelahan −20'
+    more: 'Kelelahan +20'
+player_menu:
+  admin_name: '&dKelelahan: {player}'
+  admin_lore: "&7Tahap: &f{stage}\n&7Kelelahan: &f{fatigue} %\n&7Utang tidur: &f{debt} %\n&eKlik: nilai dan aksi cepat"
+  name: '&d{player} &8· &f{stage}'
+  lore:
+    rested: '&7Sangat segar dan cukup istirahat.'
+    tired: '&7Sesekali menguap.'
+    exhausted: '&7Punya lingkaran hitam di bawah mata.'
+    overmuedet: '&7Hampir tidak bisa membuka mata.'
+    sleep_deprivation: '&7Sangat butuh tempat tidur – mungkin tawarkan satu?'
+
+# Dialog tidur dan percepatan waktu (0.18.0)
+sleep_choice:
+  title: 'Tidur'
+  nap_title: 'Tidur siang'
+  now: 'Sekarang <white>{time}</white>. Berapa lama kamu ingin tidur?'
+  nap_now: 'Sekarang <white>{time}</white>. Jam tidak berjalan lebih cepat untuk tidur siang; kamu beristirahat sampai bangun.'
+  faster: '<gray>Makin banyak pemain tidur, makin cepat waktu berjalan.</gray>'
+  no_acceleration: '<gray>Malam berakhir di pagi hari.</gray>'
+  dream_ready: '<light_purple>Alam mimpi: terbuka untukmu (kelelahan {fatigue} %).</light_purple>'
+  dream_not_tired: '<gray>Alam mimpi: mulai {min} % kelelahan (kamu: {fatigue} %).</gray>'
+  hour_label: 'Waktu bangun sendiri'
+  remember: "Jangan tanya lagi (ubah di /vsettings)"
+  keep_sleeping: 'Lanjut tidur'
+  keep_napping: 'Lanjut tidur siang'
+  button:
+    morning: 'Sampai pagi ({time})'
+    noon: 'Sampai siang ({time})'
+    evening: 'Sampai sore ({time})'
+    night: 'Sampai malam berikutnya ({time})'
+    custom: 'Sampai waktuku sendiri'
+    sleep: 'Tidur'
+    dream: 'Masuk ke alam mimpi'
+    get_up: 'Bangun'
+  sleeping_until: '&7Kamu tidur sampai &f{time}&7. Makin banyak pemain tidur, makin cepat waktu berjalan.'
+  sleeping: '&7Kamu tidur sampai pagi.'
+  auto: '&7Kamu tidur sampai &f{time}&7 (pilihan tersimpanmu, ubah di /vsettings).'
+  remembered: '&7Tersimpan. Kamu tidak akan ditanya lagi; ubah di /vsettings → Tidur.'
+  woke: '&7Kamu bangun. Sekarang &f{time}&7.'
+  chat_night: '&7Sekarang &f{time}&7. Tidur:'
+  chat_nap: '&7Tidur siang. Alam mimpi atau bangun?'
+  chat_button: '&b[{label}]'
+  chat_hover: 'Klik untuk memilih'
+  chat_settings: '&8[Pengaturan]'
+  action_bar: '&7{sleeping}/{players} tidur &8– &fwaktu berjalan {speed}× lebih cepat'
+  settings:
+    title: 'Tidur'
+    description: 'Apa yang terjadi saat kamu berbaring di tempat tidur'
+    mode: 'Saat aku berbaring'
+    mode_desc: 'Tanya setiap kali, pakai pilihan tersimpanku, atau tanya di obrolan'
+    mode_ask: 'Tanya dengan dialog'
+    mode_auto: "Pakai pilihan tersimpanku, jangan tanya"
+    mode_chat: 'Tanya di obrolan'
+    choice: 'Pilihan tersimpan'
+    choice_desc: 'Dipakai saat kamu tidak ditanya; pilihanmu di dialog disimpan di sini'
+    choice_morning: 'Sampai pagi'
+    choice_noon: 'Sampai siang'
+    choice_evening: 'Sampai sore'
+    choice_night: 'Sampai malam berikutnya'
+    choice_custom: 'Sampai waktuku sendiri'
+    choice_dream: 'Alam mimpi'
+    hour: 'Jam bangun sendiri'
+    hour_desc: 'Jam (0-23) untuk "sampai waktuku sendiri"'
+
+# /insomnia, /dream, /wake dan /dreamloot lewat Vystorm Core 0.45.0+: deskripsi, bantuan, dan pelengkapan tab per pemain.
+# "aliases" di bawah commands.<perintah> adalah perintah root tambahan (seluruh server, admin memilih bahasa mana: konfigurasi Core
+# commands.localized-aliases); "name" dan "aliases" subperintah diterima di semua bahasa, bahasa Inggris selalu berfungsi.
+commands:
+  insomnia:
+    description: "Kelelahan dan tidur: menu, status, riwayat, pemicu, dan administrasi (/insomnia, /vinsomnia)"
+    aliases: []
+    sub:
+      menu:
+        name: menu
+        aliases: []
+        description: "Buka menu kelelahan"
+      status:
+        name: status
+        aliases: []
+        description: "Kelelahan, utang tidur, tahap, dan bonus segarmu"
+      history:
+        name: history
+        aliases: []
+        description: "Sampel kelelahan dan kejadian tidur terbarumu"
+      triggers:
+        name: triggers
+        aliases: []
+        description: "Halusinasi terbarumu dan apa yang memicunya"
+      admin:
+        name: admin
+        aliases: []
+        description: "Administrasi: nilai, tidur, efek, makhluk, ikhtisar, dan reload"
+        sub:
+          get:
+            name: get
+            aliases: []
+            description: "Tampilkan status kelelahan pemain"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          setfatigue:
+            name: setfatigue
+            aliases: []
+            description: "Atur kelelahan pemain (+n/-n mengubahnya)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          setdebt:
+            name: setdebt
+            aliases: []
+            description: "Atur utang tidur pemain (+n/-n mengubahnya)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          sleep:
+            name: sleep
+            aliases: []
+            description: "Biarkan pemain langsung beristirahat"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          effect:
+            name: effect
+            aliases: []
+            description: "Picu halusinasi untuk pemain (tanpa nama: daftar efek)"
+            usage: "PLAYER [EFFECT]"
+            args:
+              player: PLAYER
+              value: EFFECT
+          spawnmob:
+            name: spawnmob
+            aliases: []
+            description: "Munculkan makhluk insomnia tingkat tertentu di dekat pemain"
+            usage: "PLAYER TIER"
+            args:
+              player: PLAYER
+              value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "Bandingkan catatan kelelahan lokal dengan database bersama"
+          reload:
+            name: reload
+            aliases: []
+            description: "Periksa dan muat ulang konfigurasi"
+          overview:
+            usage: "[PAGE] [NAME]"
+            name: overview
+            aliases: []
+            description: "Ikhtisar kelelahan semua pemain online"
+  dream:
+    description: "Masuk ke alam mimpi dari tempat tidur aman di dekat"
+    aliases: []
+    sub:
+      quest:
+        name: "quest"
+        aliases: []
+        description: "Ikuti kisah mimpi bercabangmu yang tersimpan"
+        args:
+          action: "CHOICE"
+      invite:
+        name: "invite"
+        aliases: []
+        description: "Undang pemimpi lain ke dalam mimpimu"
+        args:
+          player: "PLAYER"
+      join:
+        name: "join"
+        aliases: []
+        description: "Bergabung ke mimpi yang mengundangmu"
+        args:
+          player: "PLAYER"
+      leave:
+        name: "leave"
+        aliases: []
+        description: "Tinggalkan mimpi bersama"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Ulangi gelombang Benteng Mimpi Buruk yang terhalang"
+      weekly:
+        name: "weekly"
+        aliases: []
+        description: "Tantangan mimpi buruk minggu ini dan penyelesaian tercepatnya"
+
+    values:
+      status: "status"
+      start: "mulai"
+      pause: "jeda"
+      mercy: "kasih"
+      courage: "keberanian"
+      restore: "pulihkan"
+      master: "kuasai"
+
+  wake:
+    description: "Tinggalkan alam mimpi dengan aman"
+    aliases: []
+  dreamloot:
+    description: "Ambil hadiah mimpimu yang tersimpan"
+    aliases: []
+
+# Rilis fitur gratis: quest
+quest:
+  unavailable: "Quest mimpi dinonaktifkan atau kamu tidak punya izin."
+  usage: "Penggunaan: /dream quest status|start|pause|mercy|courage|restore|master"
+  paused: "Mimpi yang Pecah menunggu. /dream quest start memulai atau melanjutkan kisah tersimpanmu; pause menghentikan kemajuan quest."
+  chapter_0: "Bab I — Suara yang terperangkap dalam kristal memintamu memulihkan ingatannya. Selesaikan Brankas Kristal."
+  chapter_1: "Ingatan itu mengungkap seorang penjaga yang hilang. Pilih mercy untuk melindungi kaumnya, atau courage untuk menghadapi penawannya: /dream quest mercy|courage."
+  chapter_2: "Bab II — Pilihan pertamamu menentukan jalan. Selesaikan dungeon bertanda untuk memulihkan jantung mimpi."
+  chapter_3: "Jantung itu bisa menyembuhkan mimpi atau menjadi kompasmu. Pilih restore atau master: /dream quest restore|master."
+  chapter_4: "Bab III — Satu ujian terakhir tersisa. Selesaikan dungeon terakhir untuk menyegel akhir yang kamu pilih."
+  objective: "Tujuan berikutnya: {dungeon}. Kemajuanmu bertahan saat bangun, terputus, dan restart."
+  ending_guardian: "Akhir — Penjaga Fajar. Kamu melindungi yang tersesat dan memulihkan rumah mereka. Mimpi mengingat kebaikanmu."
+  ending_wanderer: "Akhir — Pengembara Bintang. Kamu menyelamatkan yang tersesat, lalu membawa jantung itu melampaui langit yang dikenal. Cakrawala baru menanti."
+  ending_liberator: "Akhir — Pembebas Mimpi. Kamu menghadapi mimpi buruk dan mengembalikan jantungnya yang dicuri. Ketakutan tak lagi menguasai alam ini."
+  ending_sovereign: "Akhir — Penguasa Senja. Kamu menaklukkan mimpi buruk dan mengikat jantungnya pada kehendakmu. Mahkota yang kuat dan sepi menjadi milikmu."
+  reward: "Akhir ini permanen. Ambil hadiah sekali-nya di luar mimpi dengan /dreamloot."
+weekly:
+  disabled: 'Tantangan mimpi buruk mingguan dimatikan.'
+  started: '&5Mimpi buruk mingguan: &d{modifiers}&5. Jam berjalan!'
+  cleared: '&dMimpi buruk selesai dalam &f{time}&d (peringkat {rank} dari {count} minggu ini).'
+  record: '&6Rekor mingguan baru: &f{time}&6 – peringkat {rank} dari {count}!'
+  reward: '&aPenyelesaian pertama minggu ini: hadiah mingguan menunggu di kantong mimpimu (/dreamloot).'
+  header: '&5Mimpi buruk mingguan: &d{modifiers} &7(berakhir dalam {days} h {hours} j)'
+  empty: '&7Belum ada yang menyelesaikannya minggu ini.'
+  row: '&7{rank}. &f{player} &7– {time}'
+  own: '&7Terbaikmu: &f{time} &7(peringkat {rank})'
+  own-none: '&7Kamu belum menyelesaikan mimpi buruk minggu ini.'
+  modifier:
+    swift: 'Penjaga cepat'
+    armored: 'Penjaga berbaju besi'
+    ferocious: 'Penjaga buas'
+    horde: 'Gerombolan'
+    darkness: 'Kegelapan'
+companion:
+  disabled: 'Mimpi bersama dimatikan di server ini.'
+  not-dreaming: 'Kamu harus berada di dalam mimpi untuk mengundang seseorang.'
+  target-not-dreaming: '{player} sedang tidak berada di dalam mimpi.'
+  invited: 'Kamu mengundang {player} ke dalam mimpimu (berlaku 60 detik).'
+  invitation: '&d{player} mengundangmu ke mimpinya – lawan mimpi buruknya bersama. &f[Klik untuk bergabung]'
+  joined: 'Kini kamu berbagi mimpi {player}. Penjaganya terlihat olehmu; pembunuhanmu dihitung untuknya.'
+  joined-host: '{player} bergabung ke mimpimu.'
+  ended: 'Mimpi bersama dengan {player} telah berakhir.'
+  none: 'Kamu tidak sedang berbagi mimpi.'
+  error-self: 'Kamu tidak bisa mengundang dirimu sendiri.'
+  error-already: '{player} sudah berbagi mimpimu.'
+  error-host-busy: 'Kamu pendamping di mimpi lain; gunakan /dream leave dulu.'
+  error-target-busy: '{player} sudah berbagi mimpi lain.'
+  error-full: 'Paling banyak {max} pendamping bisa berbagi satu mimpi.'
+  error-no-invite: 'Tidak ada undangan terbuka untukmu.'
+feature_off: "&eFitur ini dimatikan di server ini."
+feature_needs: "&eIni membutuhkan “{switch}” ({path}), yang dimatikan di server ini."
+placeholder:
+  fatigue: "Kelelahan pemain, 0 sampai 100 dengan satu desimal; kosong jika kelelahan mati"
+  fatigue_int: "Kelelahan dibulatkan ke bilangan bulat"
+  debt: "Utang tidur, 0 sampai 100 dengan satu desimal"
+  stage: "Tahap: RESTED, TIRED, EXHAUSTED, OVERMUEDET atau SLEEP_DEPRIVATION"
+  stage_name: "Tahap dalam bahasa pemain"
+  sleeping: "true atau false: pemain tidur; kosong jika tidur mati"
+  rested_minutes: "Sisa menit bonus segar; kosong jika bonus mati"
+  rested: "true atau false: bonus segar aktif"
+  caffeine_seconds: "Sisa detik efek stimulan; kosong jika stimulan mati"
+  caffeine_doses: "Dosis stimulan sejak istirahat penuh terakhir"
+rankings:
+  nights:
+    label: "Istirahat di tempat tidur yang selesai"
+    description: "Istirahat di tempat tidur yang selesai"
+  dreams:
+    label: "Mimpi"
+    description: "Kunjungan ke Alam Mimpi"
+
+# 0.33.0: efek tenang
+nodding_off:
+  warning: '&7Matamu berat... &fbergeraklah&7 atau kamu akan tertidur.'
+  averted: '&7Kamu mengusir kantuknya.'
+second_wind:
+  start: '&aNapas kedua! Selama {minutes} menit kamu lebih cepat dan menggali lebih cepat. Setelahnya kelelahanmu naik {fatigue}.'
+  end: '&7Napas keduamu habis. Kelelahan +{fatigue}.'
+calm_visuals:
+  preference: 'Visual tenang'
+  preference_desc: 'Tanpa halusinasi yang mengubah apa yang kulihat (peredupan, blok hantu, sosok); suara dan teks tetap ada'
+effect:
+  yawn: 'menguap'
+  heavy_eyelids: 'kelopak mata berat'
+  whispers: 'bisikan'
+  afterimage: 'bayangan sisa'
+  watcher: 'sang Pengamat'
+  nodding_off: 'terkantuk'
+  nodding_off_averted: 'terkantuk (terusir)'
+  door: 'pintu menutup'
+  shadow: 'bayangan'
+  footsteps: 'langkah kaki'
+  creeper: 'desisan creeper'
+  darkness: 'kegelapan'
+  blindness: 'kebutaan'
+  sight_loss: 'yang lain menghilang'
+  second_wind: 'napas kedua'
+
+area-flag:
+  fatigue: "Kenaikan kelelahan"
+  fatigue-desc: "Pemain tidak mendapat kelelahan atau utang tidur pasif di sini."
+  hallucinations: "Halusinasi"
+  hallucinations-desc: "Pemain tidak mengalami halusinasi atau bayangan sisa di sini."
+  insomnia-mobs: "Makhluk Insomnia"
+  insomnia-mobs-desc: "Makhluk Insomnia dan Pengamat tidak bisa muncul di sini."
+  microsleep: "Tidur mikro"
+  microsleep-desc: "Pemain tidak bisa tertidur sesaat di sini."
+  day-naps: "Tidur siang"
+  day-naps-desc: "Pemain tidak bisa memakai tempat tidur untuk tidur siang di sini."
+  dream-world: "Masuk mimpi"
+  dream-world-desc: "Pemain tidak bisa masuk ke Alam Mimpi dari tempat tidur di sini."
+  rest-bonus: "Bonus istirahat"
+  rest-bonus-desc: "Istirahat api unggun, kenyamanan kamar tidur, dan bonus Segar tidak berefek di sini."
+
+qol:
+  realm: "Alam Mimpi"
+  quest: "Quest"
+  pouch: "Kantong Mimpi"
+  weekly: "Mimpi Buruk Mingguan"
+  companions: "Pendamping"
+  claim: "Ambil satu hadiah"
+  pending: "Hadiah tertunda: {count}"
+  outside: "Bangunlah untuk mengambil hadiahmu."
+  invite: "Undang {player}"
+  join: "Gabung ke {player}"
+  home: "Beranda Core"
+  confirm: "Konfirmasi"
+  previous: "Halaman sebelumnya"
+  next: "Halaman berikutnya"
+  search: "Cari berdasarkan nama"
+  rest_confirm: "Istirahatkan {player} sepenuhnya? Kelelahan {fatigue} → 0, utang {debt} → 0. Stimulan direset dan bonus segar dimulai."
+  debt_confirm: "Hapus utang untuk {player}? {debt} → 0."
+  quest_confirm: "Pilih {branch} secara permanen?"
+  quest_invalid: "Aksi itu tidak tersedia. Aksi saat ini: {actions}."
+
+wind_preview: "Pratinjau: Kecepatan I dan Bergegas I selama {minutes} mnt, lalu +{fatigue} kelelahan."
+dream_navigation: "Gunakan /dream untuk koordinat dungeon."
+bed_rest: "Pemulihan penuh dalam {seconds}d."
+dose_exhausted: "Toleransi habis. Istirahatlah sepenuhnya sebelum mengonsumsi dosis lagi."
+site_absent: "Dunia mimpi ini tidak punya lokasi untuk tantangan ini."
+banked: "{count} entri kantong dikirim. Sisa: {left}."
+resumed: "Pelacakan kelelahan dilanjutkan."
+rest_until_full: "Bangun saat segar sepenuhnya ({seconds}d)"
+dream_void: "Kamu jatuh keluar dari mimpi."
+dream_hit: "Pukulan mematikan membangunkanmu."
+dream_return: "{count} entri kantong disimpan. Teka-teki dan gelombang yang belum selesai direset."
+personal_volume: "Volume halusinasi (%)"
+personal_volume_desc: "Setel ke 0 untuk membisukan suara kelelahan pribadi."
+entry_enabled: "Aktifkan entri ini"
+entry_desc: "Gunakan entri ini saat memuat konfigurasi."
+day_clock: "Percepat cahaya siang saat tidur"
+day_clock_desc: "Izinkan orang yang tidur mempercepat siang seperti malam."
+invite_pref: "Undangan mimpi"
+invite_desc: "Terima undangan untuk membantu pemimpi lain. Gunakan /dream leave untuk menolak undangan yang terbuka."
+invite_muted: "Pemain ini membisukan undangan mimpi."
+declined: "Undangan tertunda ditolak."
+wave_progress: "{player}: gelombang {wave}, {kills}/{total} pembunuhan yang dihitung."
+wake_bar: "Pembaruan kecepatan tidur"
+wake_bar_desc: "Tampilkan pembaruan jam yang sedang berjalan saat aku tidur."
+dream_wait: "Jeda mimpimu masih aktif. Istirahatlah sedikit lebih lama."
+wave_stalled: "Tidak ada titik muncul yang aman untuk gelombang ini. Pengatur waktu mimpimu dijeda. Gunakan /dream retry untuk mengulang gelombang."
+coffee_name: "Kopi"
+tired_night: "Kamu merasa lelah. Tidurlah di tempat tidur yang aman malam ini."
+tired_fire: "Kamu merasa lelah. Beristirahatlah di api unggun menyala di dekat sini."
+tired_nap: "Kamu cukup lelah untuk tidur siang."
+bed_support: "Blok padat harus menopang kedua bagian tempat tidur."
+bed_space: "Kosongkan dua blok di atas kedua bagian tempat tidur."
+import_plan: "Kurang: {missing}. Sudah ada: {existing}. Data bersama diutamakan."
+bed_bonus: "{seconds}d sampai pulih penuh pada kualitas {quality}×. Segar: {minutes} mnt, {xp}× XP."
+wave_replacement: "Penjaga tumbang tanpa pembunuhan oleh grup. Pengganti akan muncul."
+frozen_clock: "Jam dunia berhenti. Kamu bisa beristirahat dalam waktu nyata."
+# 0.37.0: pilihan pengaturan sleep.messages
+sleep_messages_choice:
+  bar: 'Action bar'
+  chat: 'Obrolan'
+  silent: 'Mati'

@@ -1,0 +1,911 @@
+# VystormInsomnia – polskie teksty (lokalizacja Vystorm Core, ostateczna rezerwa). Stare kody kolorów (&7) i
+# MiniMessage działają oba. Wiadomości czatu dostają z przodu "prefix". Symbole zastępcze w {nawiasach klamrowych}.
+prefix: '&8[&5Insomnia&8] '
+
+status: '&7Zmęczenie: &f{fatigue}% &8| &7Dług snu: &f{debt}% &8| &7Etap: &f{stage} &8| &7Wypoczęcie: &f{rested}'
+stage_tired: '&eZaczynasz czuć się zmęczony. Pomoże łóżko, drzemka lub odpoczynek przy ognisku.'
+stage_exhausted: '&6Twoja koncentracja wyraźnie słabnie. Kawa daje Ci czas; naprawdę pomaga tylko łóżko.'
+stage_overmuedet: '&cJesteś bardzo przemęczony i zmysły płatają Ci figle. Drzemka lub ognisko łagodzą to; prześpij się wkrótce.'
+stage_sleep_deprivation: '&4Poważny brak snu: zaśniesz tam, gdzie stoisz. Ruszaj się i znajdź łóżko natychmiast.'
+sleep_start: '&7Próbujesz zasnąć...'
+dream:
+  name_cloud_ruins: 'Ruiny Chmur'
+  name_crystal_vault: 'Kryształowy Skarbiec'
+  name_nightmare_keep: 'Twierdza Koszmarów'
+  dungeon_direction: '&b{name} &7– wejście na &f{x}, {y}, {z}&7. Ziemne ścieżki prowadzą tam od miejsca przybycia. Użyj &f/dream&7, aby znów wyświetlić te miejsca.'
+  hint_cloud_ruins: '&aRuiny Chmur: Zwiedzaj znaczniki na podłodze po kolei od wejścia. Na końcu użyj złotego kamienia nagrody.'
+  hint_crystal_vault: '&bKryształowy Skarbiec: Kliknij prawym przyciskiem cztery kryształowe kamienie podłogowe po kolei od wejścia do ostatniej komnaty. Zły kamień zeruje sekwencję.'
+  hint_nightmare_keep: "&5Wejdź na arenę. Zabójstwa Twojej drużyny liczą się do Twoich fal i nagród w sakiewce."
+  tower_departing: '&dWieża odwraca Twój sen. Stój chwilę nieruchomo.'
+  tower_arrived: '&bDotarłeś na stronę lustra {side}. Twój zegar snu nadal biegnie.'
+  tower_failed: '&ePrzeniesienie się nie udało. Zostajesz po tej stronie.'
+  tower_unavailable: '&eWieża nie jest gotowa. Dokończ walkę i chwilę poczekaj.'
+  napping: '&7Możesz teraz spać w dzień. Opuszczenie łóżka lub /wake budzi Cię; /dream wprowadza do krainy snów.'
+  choice: '&7Odpocznij tu albo wybierz /dream, aby wejść do krainy snów. Użyj /wake, aby wrócić.'
+  exit_tool: '&5Nić snu · /wake'
+  mob_name: '&5Strażnik Snu'
+  disabled: '&cKraina Snów jest obecnie niedostępna.'
+  survival_only: '&cPodróż do snu jest dostępna tylko w trybie przetrwania.'
+  in_combat: '&cPoczekaj, aż wyjdziesz z walki, zanim wejdziesz w sen.'
+  recovery_pending: '&cTwoja poprzednia wizyta w zarządzanym świecie jest jeszcze odzyskiwana.'
+  not_tired: '&7Nie jesteś jeszcze dość zmęczony, aby śnić ({fatigue}%).'
+  world_denied: '&cZ tego świata nie możesz rozpocząć podróży do snu.'
+  clear_cursor: '&cNajpierw opróżnij przedmiot na kursorze.'
+  clear_crafting: '&cNajpierw wyjmij przedmioty z otwartej siatki wytwarzania.'
+  bed_required: '&7Stań przy bezpiecznym łóżku, a potem spróbuj &f/dream &7ponownie.'
+  storage_unavailable: '&cNie udało się bezpiecznie odczytać Twoich nagród ze snu. Nie rozpoczęto podróży.'
+  pouch_recovery: '&ePoprzednie dostarczenie nagród wymaga odzyskania. Najpierw użyj &f/dreamloot&e.'
+  entry_failed: '&cNie udało się bezpiecznie rozpocząć podróży do snu.'
+  entry_refused: '&cCore odmówił podróży do snu ({reason}).'
+  entered: '&bWchodzisz do Krainy Snów. Masz około {minutes} minut; użyj &f/wake&b, aby bezpiecznie wrócić.'
+  not_visiting: '&7Nie jesteś teraz w Krainie Snów.'
+  waking: '&bBudzisz się i bezpiecznie wracasz...'
+  time_warning: '&ePozostało Ci {seconds} sekund czasu snu.'
+  time_bar: '&fCzas snu: {time}'
+  time_left: '&7Pozostały czas snu: około {minutes} min.'
+  cloud_waypoint: '&aPunkt trasy {step}/{total} zwiedzony.'
+  cloud_ready: '&aRuiny Chmur zostały zwiedzone. Znajdź złoty znacznik nagrody.'
+  cloud_need_waypoints: '&7Najpierw zwiedź po kolei oznaczone punkty trasy.'
+  reward_marker: '&7Użyj złotego znacznika nagrody.'
+  crystal_progress: '&bSekwencja kryształów {step}/{total}.'
+  crystal_reset: '&cKryształy milkną. Sekwencja zaczyna się od nowa.'
+  nightmare_wave: '&5Fala koszmarów {wave}/{total}!'
+  reward_unconfigured: '&cDla tego miejsca w śnie nie skonfigurowano prawidłowej nagrody.'
+  dungeon_complete: '&aMiejsce w śnie ukończone: {dungeon}.'
+  loot_pouched: '&dŁup z {dungeon} został trwale dodany do Twojej Sakiewki Snów.'
+  loot_delivered: '&aJedna nagroda ze snu została bezpiecznie dostarczona do Twojego ekwipunku.'
+  loot_empty: '&7Twoja Sakiewka Snów jest pusta.'
+  loot_full: '&eTwój ekwipunek jest pełny; nagroda zostaje w Sakiewce Snów.'
+  loot_busy: '&cNagród nie można odebrać podczas wizyty lub odzyskiwania.'
+  loot_recovery: '&cDostarczenie nagrody wymaga odzyskania. Spróbuj ponownie po ponownym połączeniu.'
+sleep_preview: '&7Obecna jakość snu: &f{quality}x&7. Ukończony odpoczynek daje {rested_minutes} min wypoczęcia i {xp_multiplier}x PD.'
+fatigue:
+  paused_creative: '&eWzrost zmęczenia jest wstrzymany w trybie kreatywnym.'
+  paused_spectator: '&eWzrost zmęczenia jest wstrzymany w trybie obserwatora.'
+  paused_local_afk: '&eWzrost zmęczenia jest wstrzymany po {seconds}s bez lokalnych działań gracza.'
+history:
+  page: '&7Strona {page}/{pages}'
+  invalid_page: '&cWybierz stronę od 1 do {pages}.'
+  title: '&7Ostatnia historia zmęczenia i długu snu:'
+  triggers_title: '&7Ostatnie halucynacje i ich zaobserwowana przyczyna:'
+  entry: '&8{at} &7Zmęczenie {fatigue}% / dług {debt}% — {event}'
+  sample: 'próbka'
+  sleep_started: 'rozpoczęto sen'
+  sleep_completed: 'ukończono sen'
+  rest_started: 'odpoczynek przy ognisku'
+  stimulant: 'użyto środka pobudzającego: {detail}'
+  hallucination: 'Halucynacja: {effect}; etap {stage}, zmęczenie {fatigue}%, dług snu {debt}%'
+  empty: '&7Brak ostatniej historii.'
+  no_triggers: '&7W tej sesji nie zapisano halucynacji.'
+  memory_only: "&8Ostatnie zdarzenia są zapisywane między sesjami."
+sleep_deep: '&bZapadasz w głęboki sen.'
+sleep_rested: "&aJesteś w pełni wypoczęty."
+sleep_summary: '&7Spałeś {seconds} s: zmęczenie &f{fatigue_before}% → {fatigue_after}%&7, dług snu &f{debt_before}% → {debt_after}%&7. Śpij do pełnego wypoczęcia, aby uzyskać pełny efekt.'
+status_stimulant: '&eKofeina: pozostało {minutes} min {seconds} s; dawek od ostatniego pełnego odpoczynku: {uses}. Zmęczenie po spadku formy przy obecnych wartościach: &f{fatigue}%&e (aktywność i sen mogą to zmienić).'
+stimulant: '&eKofeina na jakiś czas tłumi Twoje zmęczenie.'
+stimulant_weak: '&6Z powodu tolerancji efekt jest znacznie słabszy.'
+stimulant_crash: '&cEfekt mija – zaczyna się spadek formy.'
+microsleep: '&4Twoje oczy na chwilę się zamykają...'
+no_permission: '&cNie masz uprawnień, aby to zrobić.'
+player_only: '&cTa komenda jest dostępna tylko dla graczy.'
+data_loading: '&7Twoje dane o zmęczeniu są jeszcze wczytywane, spróbuj za chwilę.'
+player_not_found: '&cNie znaleziono gracza lub nie jest online.'
+invalid_number: '&cNieprawidłowa liczba.'
+reloaded: '&aKonfiguracja przeładowana.'
+config_invalid: '&cNieprawidłowa konfiguracja, poprzednie wartości pozostają aktywne: {errors}. Wartości liczbowe muszą być skończone (bez NaN i nieskończoności).'
+
+admin:
+  set_fatigue: '&7Zmęczenie gracza {player} = {value}'
+  set_debt: '&7Dług snu gracza {player} = {value}'
+  rested: '&a{player} jest teraz w pełni wypoczęty.'
+  effect_unknown: '&cNieznany efekt: {effects}'
+  effect_done: '&aEfekt wywołany.'
+  effect_refused: '&cTego efektu nie można tu teraz pokazać (potrzebuje wolnego miejsca w pobliżu lub w zasięgu wzroku).'
+  mob_spawned: '&aPojawił się stwór Insomnia.'
+  mob_refused: '&cPojawienie odrzucone.'
+
+stage_name:
+  rested: 'Wypoczęty'
+  tired: 'Zmęczony'
+  exhausted: 'Wyczerpany'
+  overmuedet: 'Przemęczony'
+  sleep_deprivation: 'Brak snu'
+
+hint:
+  rested: 'Najlepiej regeneruje sen w łóżku pod dachem i w ciemności.'
+  exhausted: 'Twoja koncentracja słabnie – wkrótce znajdź bezpieczne łóżko.'
+  overmuedet: 'Twoje zmysły płatają Ci figle. Prześpij się, jak tylko możesz!'
+  sleep_deprivation: 'Poważny brak snu: nadchodzą mikrosny i koszmary.'
+
+rested_left:
+  none: 'nie'
+  minutes: '{minutes} min'
+
+menu:
+  title: 'Zmęczenie'
+  description: 'Twoje zmęczenie, dług snu i bonus wypoczęcia'
+  chat_button: 'Zmęczenie'
+
+dialog:
+  title: 'Zmęczenie'
+  state: '<gray>Etap: </gray>{stage}'
+  fatigue: 'Zmęczenie: {bar} {value} %'
+  debt: 'Dług snu: {bar} {value} %'
+  rested: 'Bonus wypoczęcia: {rested}'
+  stimulant: '<yellow>Środek pobudzający działa jeszcze {minutes} min – potem nastąpi spadek formy.</yellow>'
+  sleeping: '<aqua>Śpisz.</aqua>'
+  refresh: '↻ Odśwież'
+  close: 'Zamknij'
+  web: 'Strona WWW'
+
+settings:
+  title: 'Zmęczenie i sen'
+  description: 'Zmęczenie, sen, halucynacje i mikrosen. Zmiany działają od razu.'
+
+# Ustawienia serwera (Ustawienia → Serwer → Zmęczenie i sen): setting.<ścieżka konfiguracji>.label|desc
+debt_reminder:
+  message: '&6Twój dług snu wynosi {debt}%. Kawa i ogniska go nie zmniejszą. Śpij w łóżku, aby się zregenerować. Przypomnienia można wyłączyć w /vsettings → Sen.'
+  preference: 'Przypomnienia o długu snu'
+  preference_desc: 'Przypominaj mi o spaniu, gdy mój dług snu jest wysoki'
+
+setting:
+  disabled_worlds:
+    label: 'Światy bez Insomnii'
+    desc: 'Insomnia nic nie robi w tych światach; łóżka działają jak w vanilla; * pasuje do dowolnego tekstu'
+  enabled_worlds:
+    label: 'Tylko te światy'
+    desc: 'Jeśli niepuste, Insomnia działa tylko w tych światach; * pasuje do dowolnego tekstu'
+  debt_reminder:
+    enabled:
+      label: 'Przypomnienia o długu snu'
+      desc: 'Przypomnienia na czacie dla nieśpiących graczy z wysokim długiem snu (domyślnie wył.)'
+    threshold:
+      label: 'Próg długu snu'
+      desc: 'Minimalny procent długu snu dla przypomnienia'
+    interval_minutes:
+      label: 'Odstęp przypomnień (minuty)'
+      desc: 'Minimalny czas między przypomnieniami dla każdego gracza w tej sesji'
+  fatigue:
+    enabled:
+      label: 'Zmęczenie rośnie'
+      desc: 'Wył. = zmęczenie i dług snu już nie rosną'
+    slowdown:
+      label: 'Tempo zmęczenia (spowolnienie)'
+      desc: 'Ile razy wolniej gracze się męczą: 1 = dawne tempo, 2,5 = domyślne, 3 = trzy razy dłużej'
+    base_per_minute:
+      label: 'Zmęczenie na minutę'
+      desc: 'Przyrost przy normalnej aktywności przed spowolnieniem (0,125 / 2,5 ≈ 6 godz. 40 min na etap)'
+    debt_per_minute:
+      label: 'Dług snu na minutę'
+      desc: 'Przyrost długu snu'
+    pause-afk:
+      enabled:
+        label: "Pauza przy bezczynności"
+        desc: "Zmęczenie nie rośnie u graczy bez żadnych działań"
+    exclude_creative:
+      label: "Pauza w trybie kreatywnym"
+      desc: "Zmęczenie nie rośnie w trybie kreatywnym"
+    exclude_spectator:
+      label: "Pauza w trybie obserwatora"
+      desc: "Zmęczenie nie rośnie w trybie obserwatora"
+  sleep:
+    fatigue_recovery_per_second:
+      label: 'Regeneracja we śnie /s'
+      desc: 'Spadek zmęczenia na sekundę snu'
+    debt_recovery_per_second:
+      label: 'Spadek długu we śnie /s'
+      desc: 'Spadek długu snu na sekundę snu'
+    cancel_vanilla_night_skip:
+      label: 'Blokuj pomijanie nocy vanilla'
+      desc: 'Spanie nie pomija nocy'
+    dialog:
+      enabled:
+        label: 'Okno snu'
+        desc: 'Pytaj śpiących: spać do pory, kraina snów lub wstać'
+      day_naps:
+        label: 'Okno przy drzemkach w dzień'
+        desc: 'Pytaj także przy drzemkach w dzień (tylko gdy kraina snów jest otwarta)'
+      custom_time:
+        label: 'Własna godzina pobudki'
+        desc: 'Pokaż w oknie snu wybór godziny'
+    wake_summary:
+      label: 'Podsumowanie po przebudzeniu'
+      desc: 'Wcześniejsze wstanie pokazuje, ile spałeś i co to zabrało'
+    acceleration:
+      enabled:
+        label: 'Przyspieszenie czasu'
+        desc: 'Czas biegnie szybciej, im więcej graczy śpi, zamiast pomijać noc'
+      min_speed:
+        label: 'Prędkość przy niewielu śpiących'
+        desc: 'Ile razy szybciej przy pierwszym z kilku śpiących (1-100)'
+      max_speed:
+        label: 'Prędkość, gdy wszyscy śpią'
+        desc: 'Ile razy szybciej, gdy wszyscy śpią (1-100); 10 ≈ jedna minuta na noc'
+      curve:
+        label: 'Krzywa prędkości'
+        desc: '1 = liniowa, 2 = wolno, aż większość śpi, 0,5 = szybko na początku'
+      action_bar:
+        label: 'Pasek akcji'
+        desc: 'Pokaż śpiących i prędkość wszystkim w świecie'
+      ignore_afk:
+        label: 'Pomijaj graczy AFK'
+        desc: 'Nieśpiący gracze bez działań przez czas AFK nie wstrzymują nocy'
+    messages:
+      label: 'Wiadomości o śnie'
+      desc: 'Gdzie trafiają krótkie linie o śnie: pasek akcji, czat lub wył.'
+    enabled:
+      label: "Sen"
+      desc: "Sen w czasie rzeczywistym w łóżkach; wył. = łóżka działają jak w vanilla"
+    quality:
+      enabled:
+        label: "Jakość snu"
+        desc: "Dach, światło, potwory i pogoda wpływają na jakość snu graczy"
+      cozy:
+        enabled:
+          label: "Przytulne sypialnie"
+          desc: "Wyposażenie wokół łóżka poprawia sen"
+    daytime:
+      enabled:
+        label: "Drzemki w dzień"
+        desc: "Gracze mogą drzemać w łóżku w dzień"
+  stimulants:
+    enabled:
+      label: 'Środki pobudzające'
+      desc: 'Kofeina i podobne tłumią zmęczenie'
+  hallucinations:
+    enabled:
+      label: 'Halucynacje'
+      desc: 'Dźwięki i zakłócenia wzroku przy dużym zmęczeniu'
+    chance_tired:
+      label: 'Halucynacja: zmęczony'
+      desc: 'Szansa na sprawdzenie'
+    chance_exhausted:
+      label: 'Halucynacja: wyczerpany'
+      desc: 'Szansa na sprawdzenie'
+    chance_overmuedet:
+      label: 'Halucynacja: przemęczony'
+      desc: 'Szansa na sprawdzenie'
+    chance_sleep_deprivation:
+      label: 'Halucynacja: brak snu'
+      desc: 'Szansa na sprawdzenie'
+    effects:
+      yawn:
+        label: "Halucynacja: ziewanie"
+        desc: "Ziewnięcie słyszalne tylko dla zmęczonego gracza"
+      footsteps:
+        label: "Halucynacja: kroki"
+        desc: "Kroki za plecami gracza"
+      creeper:
+        label: "Halucynacja: creeper"
+        desc: "Syk creepera bez creepera"
+      door:
+        label: "Halucynacja: drzwi"
+        desc: "Zamykające się drzwi tam, gdzie ich nie ma"
+      darkness:
+        label: "Halucynacja: ciemność"
+        desc: "Widok na chwilę ciemnieje"
+      blindness:
+        label: "Halucynacja: oślepienie"
+        desc: "Krótkie oślepienie"
+      shadow:
+        label: "Halucynacja: cień"
+        desc: "Obłoczek cienia obok gracza"
+      sight_loss:
+        label: "Halucynacja: utrata wzroku"
+        desc: "Inni gracze na chwilę znikają z widoku"
+      heavy_eyelids:
+        label: 'Halucynacja: ciężkie powieki'
+        desc: 'W bezruchu widok miękko ciemnieje; ruch go rozjaśnia'
+      whispers:
+        label: 'Halucynacja: szepty'
+        desc: 'Ciche szepty z jednej strony; odwrócenie się ku nim je ucisza'
+      afterimage:
+        label: 'Halucynacja: powidoki'
+        desc: 'Duchy bloków na skraju widoku, które znikają, gdy na nie spojrzeć'
+      watcher:
+        label: 'Halucynacja: Obserwator'
+        desc: 'Rzadka ciemna postać w oddali, która znika, gdy na nią spojrzeć'
+      nodding_off:
+        label: 'Przysypianie'
+        desc: 'Najpierw ostrzeżenie; ruch je strząsa, bezruch kończy się krótkim mrugnięciem'
+  microsleep_grace: "Okres ochronny po mikrosnie: pozostało {seconds} sekund."
+  microsleep_recovered: "Przerwany mikrosen: sprawdzono regenerację. {seconds} sekund ochrony; zmęczenie i dług snu zostają zachowane."
+  microsleep:
+    enabled:
+      label: 'Mikrosen'
+      desc: 'Krótkie przysypianie przy dużym zmęczeniu'
+    min_fatigue:
+      label: 'Mikrosen od zmęczenia'
+      desc: 'Zmęczenie w %'
+    chance_per_check:
+      label: 'Szansa na mikrosen'
+      desc: 'Szansa na sprawdzenie'
+    cooldown_seconds:
+      label: 'Przerwa między mikrosnami (s)'
+      desc: 'Minimalny czas między dwoma mikrosnami'
+    unannounced:
+      label: 'Mikrosen bez ostrzeżenia'
+      desc: 'Mikrosen z wersji 0.32.0: przychodzi bez ostrzeżenia i nie da się go uniknąć'
+  rewards:
+    second_wind:
+      enabled:
+        label: 'Drugi oddech'
+        desc: 'Pierwsze Przemęczenie w cyklu czuwania: 3 minuty Szybkości i Pośpiechu, potem +5 zmęczenia'
+  insomnia_mobs:
+    enabled:
+      label: 'Stwory Insomnii'
+      desc: 'Koszmarne potwory przy dużym zmęczeniu'
+    min_fatigue:
+      label: 'Stwory Insomnii od zmęczenia'
+      desc: 'Zmęczenie w %'
+    base_spawn_chance:
+      label: 'Szansa na stwora Insomnii'
+      desc: 'Szansa na sprawdzenie'
+  rested:
+    enabled:
+      label: 'Bonus wypoczęcia'
+      desc: 'Bonus po pełnym śnie'
+    duration_minutes:
+      label: 'Czas wypoczęcia (min)'
+      desc: 'Czas trwania bonusu'
+    xp_multiplier:
+      label: 'PD za wypoczęcie'
+      desc: 'Mnożnik PD bonusu'
+  integrations:
+    cityclaim:
+      label: 'Integracja z miastem'
+      desc: "Jakość snu w mieście. Działa po przeładowaniu."
+    bloodmoon:
+      label: 'Integracja z krwawym księżycem'
+      desc: "Kara za sen podczas krwawego księżyca. Działa po przeładowaniu."
+  rest:
+    campfire:
+      enabled:
+        label: 'Odpoczynek przy ognisku'
+        desc: 'Stanie nieruchomo przy płonącym ognisku powoli zmniejsza zmęczenie'
+      fatigue_per_second:
+        label: 'Odpoczynek przy ognisku na sekundę'
+        desc: 'Zmęczenie tracone na sekundę odpoczynku (łóżko regeneruje 1,0)'
+      min_fatigue:
+        label: 'Odpoczynek przy ognisku do'
+        desc: 'Ognisko nigdy nie obniży zmęczenia poniżej tej wartości'
+  player_menu:
+    enabled:
+      label: 'Wpis w menu gracza'
+      desc: 'Wpis o zmęczeniu po kliknięciu gracza prawym przyciskiem z kucaniem (Core 0.43+)'
+    show_stage_to_players:
+      label: 'Inni widzą etap'
+      desc: 'Gracze widzą, jak zmęczony wygląda inny gracz (bez liczb)'
+  activity:
+    enabled:
+      label: "Czynniki aktywności"
+      desc: "Sprint, pływanie, kopanie i walka męczą graczy szybciej"
+  dream:
+    enabled:
+      label: "Kraina Snów"
+      desc: "Wizyty w snach przez /dream, limit czasu i łupy ze snów"
+    quests:
+      enabled:
+        label: "Kampania snów"
+        desc: "Kampania Roztrzaskany Sen z czterema zakończeniami"
+    companions:
+      enabled:
+        label: "Wspólne sny"
+        desc: "Śniący mogą zaprosić do trzech towarzyszy"
+    weekly:
+      enabled:
+        label: "Cotygodniowy koszmar"
+        desc: "Cotygodniowe wyzwanie z tablicą i nagrodą"
+    world:
+      dungeons_enabled:
+        label: "Lochy snów"
+        desc: "Trzy lochy w świecie snów; wymaga restartu"
+      ambient_light:
+        label: "Światło otoczenia snów"
+        desc: "Miękkie światło dla roślin snów; wymaga restartu"
+      sky_islands:
+        enabled:
+          label: "Niebiańskie wyspy"
+          desc: "Latające wyspy w świecie snów; wymaga restartu"
+      natural_accents:
+        enabled:
+          label: "Rośliny snów"
+          desc: "Rośliny i akcenty biomów w świecie snów; wymaga restartu"
+      natural_objects:
+        enabled:
+          label: "Obiekty snów"
+          desc: "Kłody, głazy, grzyby i kryształy w świecie snów; wymaga restartu"
+      decorations:
+        enabled:
+          label: "Dekoracje snów"
+          desc: "Dekoracje świata snów; wymaga restartu"
+  menu:
+    enabled:
+      label: "Menu zmęczenia"
+      desc: "Menu, /insomnia status, historia i wyzwalacze"
+  admin_tools:
+    enabled:
+      label: "Narzędzia admina"
+      desc: "Narzędzia admina /insomnia; reload działa zawsze"
+  client_hud:
+    enabled:
+      label: "Paski w modzie klienta"
+      desc: "Paski zmęczenia i powiadomienia dla moda klienta Vystorm"
+  web_page:
+    enabled:
+      label: "Strona WWW"
+      desc: "Strona zmęczenia w interfejsie WWW Core; wymaga restartu"
+  tutorial:
+    enabled:
+      label: "Poradnik"
+      desc: "Poradnik w menu głównym Core; wymaga restartu"
+  rankings:
+    enabled:
+      label: "Rankingi"
+      desc: "Rankingi przespanych nocy i snów dla Vystorm Boards (Core 0.67.0 lub nowszy)"
+
+# Mod klienta (paski HUD i panel natywny)
+hud:
+  rested: 'Wypoczęty'
+  fatigue: 'Zmęczenie {value} % · {stage}'
+  debt: 'Dług snu {value} %'
+panel:
+  tab-hub: "Centrum"
+  tab-dreams: "Sny"
+  tab-visions: "Wizje"
+  loading: 'Twoje dane o zmęczeniu są jeszcze wczytywane.'
+  state: 'Etap'
+  rested: "Wypoczęty"
+  fatigue: 'Zmęczenie {value} %'
+  debt: 'Dług snu {value} %'
+  stimulant: 'Środek pobudzający działa jeszcze {minutes} min – potem nastąpi spadek formy.'
+  sleeping: 'Śpisz.'
+  settings: 'Ustawienia serwera'
+  settings-unavailable: 'Ustawienia niedostępne.'
+  tab-status: "Status"
+  tab-history: "Historia"
+  tab-triggers: "Halucynacje"
+  history-entry: "{minutes} min temu · zmęczenie {fatigue}% · dług snu {debt}% · {event}"
+
+# Strona WWW w interfejsie WWW Core (/app/insomnia); web.ui.* bez MiniMessage (wysyłane surowo)
+web:
+  module:
+    title: 'Zmęczenie'
+    description: 'Zmęczenie, dług snu i historia'
+  ui:
+    loading: 'Ładowanie…'
+    offline: 'Nie ma Cię w grze. Twoje wartości pojawią się, gdy będziesz online.'
+    not-loaded: 'Twoje dane o zmęczeniu są jeszcze wczytywane.'
+    stage: 'Etap'
+    fatigue: 'Zmęczenie'
+    debt: 'Dług snu'
+    rested: 'Bonus wypoczęcia'
+    rested-none: 'brak'
+    rested-minutes: 'zostało {minutes} min'
+    stimulant: 'Środek pobudzający działa jeszcze {minutes} min – potem nastąpi spadek formy.'
+    sleeping: 'Śpisz.'
+    history: 'Historia'
+    history-empty: 'Brak historii – jedna próbka na minutę, gdy jesteś online.'
+    history-hint: "Ostatnie zdarzenia są zapisywane między sesjami. ({count})"
+    thresholds: 'Etapy od {values} % zmęczenia'
+    legend-fatigue: 'Zmęczenie'
+    legend-debt: 'Dług snu'
+admin_usage: '&7/insomnia admin <get|setfatigue|setdebt|sleep|effect|spawnmob|overview|reload>'
+sleep_cozy: '&7Przytulność: &f{count}/{max} &7(+{bonus}% jakości snu): &f{found}&7. Jeszcze możliwe: {missing}.'
+status_cozy: '&7Przytulność przy łóżku: &f{count}/{max} &7(+{bonus}% jakości snu): &f{found}&7. Jeszcze możliwe: {missing}.'
+status_next:
+  minutes: '&7Następny etap: &f{stage} &7za około &f{minutes} min &7zwykłej gry.'
+  hours: '&7Następny etap: &f{stage} &7za około &f{hours} godz. {minutes} min &7zwykłej gry.'
+cozy:
+  soft: dywan lub wełna
+  plant: roślina w doniczce
+  books: regał
+  light: latarnia lub świeca
+  art: obraz lub ramka
+  storage: skrzynia lub beczka
+  none: nic
+rest:
+  started: '&6Rozsiadasz się przy ognisku. Twoje zmęczenie powoli spada, aż do {floor}%. Ruch lub walka kończy odpoczynek.'
+  bar: '&6Odpoczynek przy ogniu &8· &7Zmęczenie &f{fatigue}% &8→ &7{floor}%'
+  floor: '&7Odpocząłeś tyle, ile pozwala ognisko ({floor}%). Aby więcej, prześpij się w łóżku.'
+  stopped: '&7Przestajesz odpoczywać.'
+  status: '&6Odpoczywasz przy ognisku.'
+overview:
+  button: 'Wszyscy gracze'
+  title: 'Zmęczenie wszystkich graczy'
+  intro: 'Graczy online: {count}, najbardziej zmęczeni na początku. Kliknij gracza, aby zobaczyć wartości i szybkie akcje.'
+  empty: 'Żaden gracz z wczytanymi danymi o zmęczeniu nie jest online.'
+  more: '…i jeszcze {count} (pokazano tylko 40 najbardziej zmęczonych).'
+  row: '{player} · {stage} · {fatigue} % {state}'
+  row_hover: 'Dług snu {debt} %'
+  sleeping: '(śpi)'
+  resting: '(przy ognisku)'
+  activity: 'Teraz: {state}'
+  player_title: 'Zmęczenie: {player}'
+  back: '← Wszyscy gracze'
+  back_menu: '← Zmęczenie'
+  chat_title: '&7Zmęczenie wszystkich graczy ({count}), najbardziej zmęczeni na początku:'
+  chat_line: '&f{player} &8· &7{stage} &8· &7zmęczenie &f{fatigue}% &8· &7dług &f{debt}% {state}'
+  action:
+    rest: 'Pełny odpoczynek'
+    clear_debt: 'Wyczyść dług snu'
+    less: 'Zmęczenie −20'
+    more: 'Zmęczenie +20'
+player_menu:
+  admin_name: '&dZmęczenie: {player}'
+  admin_lore: "&7Etap: &f{stage}\n&7Zmęczenie: &f{fatigue} %\n&7Dług snu: &f{debt} %\n&eKliknij: wartości i szybkie akcje"
+  name: '&d{player} &8· &f{stage}'
+  lore:
+    rested: '&7Rześki i dobrze wypoczęty.'
+    tired: '&7Od czasu do czasu ziewa.'
+    exhausted: '&7Ma cienie pod oczami.'
+    overmuedet: '&7Ledwo trzyma oczy otwarte.'
+    sleep_deprivation: '&7Rozpaczliwie potrzebuje łóżka – może mu jakieś zaoferować?'
+
+# Okno snu i przyspieszenie czasu (0.18.0)
+sleep_choice:
+  title: 'Sen'
+  nap_title: 'Drzemka'
+  now: 'Jest <white>{time}</white>. Jak długo chcesz spać?'
+  nap_now: 'Jest <white>{time}</white>. Zegar nie biegnie szybciej przy drzemce w dzień; odpoczywasz, aż wstaniesz.'
+  faster: '<gray>Im więcej graczy śpi, tym szybciej biegnie czas.</gray>'
+  no_acceleration: '<gray>Noc kończy się rano.</gray>'
+  dream_ready: '<light_purple>Kraina snów: otwarta dla Ciebie (zmęczenie {fatigue} %).</light_purple>'
+  dream_not_tired: '<gray>Kraina snów: od {min} % zmęczenia (Ty: {fatigue} %).</gray>'
+  hour_label: 'Własna godzina pobudki'
+  remember: "Nie pytaj ponownie (zmień w /vsettings)"
+  keep_sleeping: 'Śpij dalej'
+  keep_napping: 'Drzemij dalej'
+  button:
+    morning: 'Do rana ({time})'
+    noon: 'Do południa ({time})'
+    evening: 'Do wieczora ({time})'
+    night: 'Do następnej nocy ({time})'
+    custom: 'Do mojej godziny'
+    sleep: 'Śpij'
+    dream: 'Wejdź do krainy snów'
+    get_up: 'Wstań'
+  sleeping_until: '&7Śpisz do &f{time}&7. Im więcej graczy śpi, tym szybciej biegnie czas.'
+  sleeping: '&7Śpisz do rana.'
+  auto: '&7Śpisz do &f{time}&7 (Twój zapisany wybór, zmień w /vsettings).'
+  remembered: '&7Zapisano. Nie będziesz już pytany; zmień to w /vsettings → Sen.'
+  woke: '&7Budzisz się. Jest &f{time}&7.'
+  chat_night: '&7Jest &f{time}&7. Sen:'
+  chat_nap: '&7Drzemka. Kraina snów czy wstać?'
+  chat_button: '&b[{label}]'
+  chat_hover: 'Kliknij, aby wybrać'
+  chat_settings: '&8[Ustawienia]'
+  action_bar: '&7{sleeping}/{players} śpi &8– &fczas biegnie {speed}× szybciej'
+  settings:
+    title: 'Sen'
+    description: 'Co się dzieje, gdy kładziesz się do łóżka'
+    mode: 'Gdy się kładę'
+    mode_desc: 'Pytaj za każdym razem, użyj mojego zapisanego wyboru albo pytaj na czacie'
+    mode_ask: 'Pytaj w oknie'
+    mode_auto: "Użyj mojego zapisanego wyboru, nie pytaj"
+    mode_chat: 'Pytaj na czacie'
+    choice: 'Zapisany wybór'
+    choice_desc: 'Używany, gdy nie jesteś pytany; Twój wybór z okna zapisuje się tutaj'
+    choice_morning: 'Do rana'
+    choice_noon: 'Do południa'
+    choice_evening: 'Do wieczora'
+    choice_night: 'Do następnej nocy'
+    choice_custom: 'Do mojej godziny'
+    choice_dream: 'Kraina snów'
+    hour: 'Własna godzina pobudki'
+    hour_desc: 'Godzina (0-23) dla „do mojej godziny”'
+
+# /insomnia, /dream, /wake i /dreamloot przez Vystorm Core 0.45.0+: opis, pomoc i podpowiedzi Tab dla każdego gracza.
+# "aliases" w commands.<komenda> to dodatkowe komendy główne (dla całego serwera, admin wybiera języki: konfiguracja Core
+# commands.localized-aliases); "name" i "aliases" podkomendy są akceptowane w każdym języku, angielski zawsze działa.
+commands:
+  insomnia:
+    description: "Zmęczenie i sen: menu, status, historia, wyzwalacze i administracja (/insomnia, /vinsomnia)"
+    aliases: []
+    sub:
+      menu:
+        name: menu
+        aliases: []
+        description: "Otwórz menu zmęczenia"
+      status:
+        name: status
+        aliases: []
+        description: "Twoje zmęczenie, dług snu, etap i bonus wypoczęcia"
+      history:
+        name: history
+        aliases: []
+        description: "Twoje ostatnie próbki zmęczenia i zdarzenia snu"
+      triggers:
+        name: triggers
+        aliases: []
+        description: "Twoje ostatnie halucynacje i to, co je wywołało"
+      admin:
+        name: admin
+        aliases: []
+        description: "Administracja: wartości, sen, efekty, stwory, przegląd i przeładowanie"
+        sub:
+          get:
+            name: get
+            aliases: []
+            description: "Pokaż status zmęczenia gracza"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          setfatigue:
+            name: setfatigue
+            aliases: []
+            description: "Ustaw zmęczenie gracza (+n/-n zmienia je)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          setdebt:
+            name: setdebt
+            aliases: []
+            description: "Ustaw dług snu gracza (+n/-n zmienia go)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          sleep:
+            name: sleep
+            aliases: []
+            description: "Pozwól graczowi od razu odpocząć"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          effect:
+            name: effect
+            aliases: []
+            description: "Wywołaj halucynację u gracza (bez nazwy: lista efektów)"
+            usage: "PLAYER [EFFECT]"
+            args:
+              player: PLAYER
+              value: EFFECT
+          spawnmob:
+            name: spawnmob
+            aliases: []
+            description: "Wywołaj stwora Insomnii danego poziomu przy graczu"
+            usage: "PLAYER TIER"
+            args:
+              player: PLAYER
+              value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "Porównaj lokalne zapisy zmęczenia ze wspólną bazą danych"
+          reload:
+            name: reload
+            aliases: []
+            description: "Sprawdź i przeładuj konfigurację"
+          overview:
+            usage: "[PAGE] [NAME]"
+            name: overview
+            aliases: []
+            description: "Przegląd zmęczenia wszystkich graczy online"
+  dream:
+    description: "Wejdź do krainy snów z pobliskiego bezpiecznego łóżka"
+    aliases: []
+    sub:
+      quest:
+        name: "quest"
+        aliases: []
+        description: "Podążaj za swoją trwałą, rozgałęzioną historią snu"
+        args:
+          action: "CHOICE"
+      invite:
+        name: "invite"
+        aliases: []
+        description: "Zaproś innego śniącego do swojego snu"
+        args:
+          player: "PLAYER"
+      join:
+        name: "join"
+        aliases: []
+        description: "Dołącz do snu, do którego Cię zaproszono"
+        args:
+          player: "PLAYER"
+      leave:
+        name: "leave"
+        aliases: []
+        description: "Opuść wspólny sen"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "Ponów zablokowaną falę Twierdzy Koszmarów"
+      weekly:
+        name: "weekly"
+        aliases: []
+        description: "Cotygodniowe wyzwanie koszmaru i jego najszybsze przejścia"
+
+    values:
+      status: "status"
+      start: "start"
+      pause: "pauza"
+      mercy: "litość"
+      courage: "odwaga"
+      restore: "przywróć"
+      master: "opanuj"
+
+  wake:
+    description: "Bezpiecznie opuść krainę snów"
+    aliases: []
+  dreamloot:
+    description: "Odbierz zapisane nagrody ze snów"
+    aliases: []
+
+# Darmowa funkcja: zadanie
+quest:
+  unavailable: "Zadania snów są wyłączone lub nie masz uprawnień."
+  usage: "Użycie: /dream quest status|start|pause|mercy|courage|restore|master"
+  paused: "Roztrzaskany Sen czeka. /dream quest start rozpoczyna lub wznawia zapisaną historię; pause wstrzymuje postęp zadania."
+  chapter_0: "Rozdział I — Głos uwięziony w krysztale prosi Cię o odzyskanie jego pamięci. Ukończ Kryształowy Skarbiec."
+  chapter_1: "Wspomnienie ujawnia zaginionego strażnika. Wybierz mercy, aby ochronić jego lud, albo courage, aby stawić czoło jego pojmaniu: /dream quest mercy|courage."
+  chapter_2: "Rozdział II — Twój pierwszy wybór wyznacza ścieżkę. Ukończ oznaczone lochy, aby odzyskać serce snu."
+  chapter_3: "Serce może uleczyć sen albo stać się Twoim kompasem. Wybierz restore lub master: /dream quest restore|master."
+  chapter_4: "Rozdział III — Został jeden ostatni test. Ukończ ostatnie lochy, aby przypieczętować wybrane zakończenie."
+  objective: "Następny cel: {dungeon}. Twój postęp przetrwa przebudzenie, rozłączenia i restarty."
+  ending_guardian: "Zakończenie — Strażnik Świtu. Ochroniłeś zagubionych i przywróciłeś im dom. Sen pamięta Twoją dobroć."
+  ending_wanderer: "Zakończenie — Wędrowiec Gwiazd. Uratowałeś zagubionych, a potem poniosłeś serce poza znane niebo. Czekają nowe horyzonty."
+  ending_liberator: "Zakończenie — Wyzwoliciel Snów. Stawiłeś czoło koszmarowi i oddałeś mu skradzione serce. Strach już nie włada tą krainą."
+  ending_sovereign: "Zakończenie — Władca Zmierzchu. Pokonałeś koszmar i związałeś jego serce swoją wolą. Potężna, samotna korona należy do Ciebie."
+  reward: "To zakończenie jest trwałe. Odbierz jego jednorazową nagrodę poza snem przez /dreamloot."
+weekly:
+  disabled: 'Cotygodniowe wyzwanie koszmaru jest wyłączone.'
+  started: '&5Cotygodniowy koszmar: &d{modifiers}&5. Zegar tyka!'
+  cleared: '&dKoszmar pokonany w &f{time}&d (miejsce {rank} z {count} w tym tygodniu).'
+  record: '&6Nowy rekord tygodnia: &f{time}&6 – miejsce {rank} z {count}!'
+  reward: '&aPierwsze ukończenie w tym tygodniu: cotygodniowa nagroda czeka w Twojej sakiewce snów (/dreamloot).'
+  header: '&5Cotygodniowy koszmar: &d{modifiers} &7(kończy się za {days} d {hours} godz.)'
+  empty: '&7Nikt jeszcze go w tym tygodniu nie ukończył.'
+  row: '&7{rank}. &f{player} &7– {time}'
+  own: '&7Twój najlepszy: &f{time} &7(miejsce {rank})'
+  own-none: '&7Nie ukończyłeś jeszcze koszmaru z tego tygodnia.'
+  modifier:
+    swift: 'Szybcy strażnicy'
+    armored: 'Opancerzeni strażnicy'
+    ferocious: 'Dzicy strażnicy'
+    horde: 'Horda'
+    darkness: 'Ciemność'
+companion:
+  disabled: 'Wspólne sny są wyłączone na tym serwerze.'
+  not-dreaming: 'Musisz być w śnie, aby kogoś zaprosić.'
+  target-not-dreaming: '{player} nie jest teraz w śnie.'
+  invited: 'Zaprosiłeś {player} do swojego snu (ważne 60 sekund).'
+  invitation: '&d{player} zaprasza Cię do swojego snu – walczcie razem z jego koszmarem. &f[Kliknij, aby dołączyć]'
+  joined: 'Dzielisz teraz sen gracza {player}. Jego strażnicy są dla Ciebie widoczni; Twoje zabójstwa liczą się dla niego.'
+  joined-host: '{player} dołączył do Twojego snu.'
+  ended: 'Wspólny sen z graczem {player} się skończył.'
+  none: 'Nie dzielisz żadnego snu.'
+  error-self: 'Nie możesz zaprosić samego siebie.'
+  error-already: '{player} już dzieli Twój sen.'
+  error-host-busy: 'Jesteś towarzyszem w innym śnie; najpierw użyj /dream leave.'
+  error-target-busy: '{player} już dzieli inny sen.'
+  error-full: 'Jeden sen może dzielić najwyżej {max} towarzyszy.'
+  error-no-invite: 'Nie masz otwartego zaproszenia.'
+feature_off: "&eTa funkcja jest wyłączona na tym serwerze."
+feature_needs: "&eTo wymaga „{switch}” ({path}), co jest wyłączone na tym serwerze."
+placeholder:
+  fatigue: "Zmęczenie gracza, od 0 do 100 z jednym miejscem po przecinku; puste przy wyłączonym zmęczeniu"
+  fatigue_int: "Zmęczenie zaokrąglone do liczby całkowitej"
+  debt: "Dług snu, od 0 do 100 z jednym miejscem po przecinku"
+  stage: "Etap: RESTED, TIRED, EXHAUSTED, OVERMUEDET lub SLEEP_DEPRIVATION"
+  stage_name: "Etap w języku gracza"
+  sleeping: "true lub false: gracz śpi; puste przy wyłączonym śnie"
+  rested_minutes: "Pozostałe minuty bonusu wypoczęcia; puste przy wyłączonym bonusie"
+  rested: "true lub false: bonus wypoczęcia jest aktywny"
+  caffeine_seconds: "Pozostałe sekundy działania środka pobudzającego; puste przy wyłączonych środkach"
+  caffeine_doses: "Dawki środka pobudzającego od ostatniego pełnego odpoczynku"
+rankings:
+  nights:
+    label: "Ukończone odpoczynki w łóżku"
+    description: "Ukończone odpoczynki w łóżku"
+  dreams:
+    label: "Sny"
+    description: "Wizyty w Krainie Snów"
+
+# 0.33.0: spokojne efekty
+nodding_off:
+  warning: '&7Twoje oczy są ciężkie... &fporuszaj się&7, albo zaśniesz.'
+  averted: '&7Strząsasz to z siebie.'
+second_wind:
+  start: '&aDrugi oddech! Przez {minutes} minut jesteś szybszy i kopiesz szybciej. Potem Twoje zmęczenie wzrośnie o {fatigue}.'
+  end: '&7Twój drugi oddech minął. Zmęczenie +{fatigue}.'
+calm_visuals:
+  preference: 'Spokojny obraz'
+  preference_desc: 'Bez halucynacji zmieniających to, co widzę (przyciemnienie, duchy bloków, postacie); dźwięki i teksty zostają'
+effect:
+  yawn: 'ziewanie'
+  heavy_eyelids: 'ciężkie powieki'
+  whispers: 'szepty'
+  afterimage: 'powidoki'
+  watcher: 'Obserwator'
+  nodding_off: 'przysypianie'
+  nodding_off_averted: 'przysypianie (strząśnięte)'
+  door: 'zamykające się drzwi'
+  shadow: 'cień'
+  footsteps: 'kroki'
+  creeper: 'syk creepera'
+  darkness: 'ciemność'
+  blindness: 'oślepienie'
+  sight_loss: 'inni zniknęli'
+  second_wind: 'drugi oddech'
+
+area-flag:
+  fatigue: "Przyrost zmęczenia"
+  fatigue-desc: "Gracze nie zyskują tu biernego zmęczenia ani długu snu."
+  hallucinations: "Halucynacje"
+  hallucinations-desc: "Gracze nie doświadczają tu halucynacji ani powidoków."
+  insomnia-mobs: "Stwory Insomnii"
+  insomnia-mobs-desc: "Stwory Insomnii i Obserwatorzy nie mogą się tu pojawiać."
+  microsleep: "Mikrosen"
+  microsleep-desc: "Gracze nie mogą tu przysnąć."
+  day-naps: "Drzemki w dzień"
+  day-naps-desc: "Gracze nie mogą tu używać łóżek do drzemek w dzień."
+  dream-world: "Wejście do snu"
+  dream-world-desc: "Gracze nie mogą tu wejść do Krainy Snów z łóżek."
+  rest-bonus: "Bonusy odpoczynku"
+  rest-bonus-desc: "Odpoczynek przy ognisku, komfort sypialni i bonusy wypoczęcia nie działają tutaj."
+
+qol:
+  realm: "Kraina Snów"
+  quest: "Zadanie"
+  pouch: "Sakiewka Snów"
+  weekly: "Cotygodniowy koszmar"
+  companions: "Towarzysze"
+  claim: "Odbierz jedną nagrodę"
+  pending: "Oczekujące nagrody: {count}"
+  outside: "Obudź się, aby odebrać nagrody."
+  invite: "Zaproś gracza {player}"
+  join: "Dołącz do gracza {player}"
+  home: "Strona główna Core"
+  confirm: "Potwierdź"
+  previous: "Poprzednia strona"
+  next: "Następna strona"
+  search: "Szukaj po nazwie"
+  rest_confirm: "Pełny odpoczynek dla gracza {player}? Zmęczenie {fatigue} → 0, dług {debt} → 0. Środki pobudzające zostaną zresetowane i zacznie się bonus wypoczęcia."
+  debt_confirm: "Wyczyścić dług gracza {player}? {debt} → 0."
+  quest_confirm: "Wybrać na stałe {branch}?"
+  quest_invalid: "Ta akcja jest niedostępna. Obecne akcje: {actions}."
+
+wind_preview: "Podgląd: Szybkość I i Pośpiech I przez {minutes} min, potem +{fatigue} zmęczenia."
+dream_navigation: "Użyj /dream, aby poznać współrzędne lochów."
+bed_rest: "Pełna regeneracja za {seconds}s."
+dose_exhausted: "Tolerancja jest wyczerpana. Odpocznij w pełni, zanim weźmiesz kolejną dawkę."
+site_absent: "Ten świat snów nie ma miejsca dla tego wyzwania."
+banked: "Dostarczono wpisów sakiewki: {count}. Pozostało: {left}."
+resumed: "Śledzenie zmęczenia zostało wznowione."
+rest_until_full: "Obudź przy pełnym wypoczynku ({seconds}s)"
+dream_void: "Wypadłeś ze snu."
+dream_hit: "Śmiertelny cios Cię obudził."
+dream_return: "Zapisano wpisów sakiewki: {count}. Nieukończone zagadki i fale zostały zresetowane."
+personal_volume: "Głośność halucynacji (%)"
+personal_volume_desc: "Ustaw 0, aby wyciszyć osobiste dźwięki zmęczenia."
+entry_enabled: "Włącz ten wpis"
+entry_desc: "Użyj tego wpisu podczas wczytywania konfiguracji."
+day_clock: "Przyspieszaj światło dzienne podczas snu"
+day_clock_desc: "Pozwól śpiącym przyspieszać dzień tak samo jak noc."
+invite_pref: "Zaproszenia do snów"
+invite_desc: "Otrzymuj zaproszenia, by pomagać innemu śniącemu. Użyj /dream leave, aby odrzucić otwarte zaproszenie."
+invite_muted: "Ten gracz wyciszył zaproszenia do snów."
+declined: "Oczekujące zaproszenia odrzucone."
+wave_progress: "{player}: fala {wave}, zaliczonych zabójstw: {kills}/{total}."
+wake_bar: "Aktualizacje prędkości snu"
+wake_bar_desc: "Pokazuj bieżące aktualizacje zegara, gdy śpię."
+dream_wait: "Twoje oczekiwanie na sen jeszcze trwa. Odpocznij trochę dłużej."
+wave_stalled: "Brak bezpiecznego miejsca pojawienia dla tej fali. Twój zegar snu jest wstrzymany. Użyj /dream retry, aby ponowić falę."
+coffee_name: "Kawa"
+tired_night: "Czujesz zmęczenie. Prześpij się dziś w bezpiecznym łóżku."
+tired_fire: "Czujesz zmęczenie. Odpocznij przy pobliskim płonącym ognisku."
+tired_nap: "Jesteś dość zmęczony na drzemkę w dzień."
+bed_support: "Pełne bloki muszą podpierać obie połowy łóżka."
+bed_space: "Zwolnij dwa bloki nad obiema połowami łóżka."
+import_plan: "Brakuje: {missing}. Już obecne: {existing}. Wspólne dane mają pierwszeństwo."
+bed_bonus: "{seconds}s do pełnej regeneracji przy jakości {quality}×. Wypoczęcie: {minutes} min, {xp}× PD."
+wave_replacement: "Strażnik padł bez zabójstwa drużyny. Pojawi się zastępca."
+frozen_clock: "Zegar świata jest zatrzymany. Możesz odpoczywać w czasie rzeczywistym."
+# 0.37.0: wybory ustawienia sleep.messages
+sleep_messages_choice:
+  bar: 'Pasek akcji'
+  chat: 'Czat'
+  silent: 'Wył.'

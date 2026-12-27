@@ -14,7 +14,7 @@ softdepend:
   - VystormMobs
 permissions:
   insomnia.*:
-    description: Alle Insomnia-Rechte
+    description: All Insomnia permissions
     default: op
     children:
       insomnia.admin: true
@@ -22,10 +22,10 @@ permissions:
       insomnia.dream: true
       insomnia.dream.quest: true
   insomnia.use:
-    description: /insomnia (Menü, Status, Verlauf, Auslöser) und Müdigkeits-Anzeige
+    description: /insomnia (menu, status, history, triggers) and the tiredness display
     default: true
   insomnia.admin:
-    description: /insomnia admin (Werte setzen, Schlaf, Effekte, Mobs, Reload) und Insomnia-Servereinstellungen
+    description: /insomnia admin (set values, sleep, effects, mobs, reload) and Insomnia server settings
     default: op
     children:
       insomnia.use: true

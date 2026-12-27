@@ -1,0 +1,911 @@
+# VystormInsomnia – 한국어 텍스트(Vystorm Core 현지화, 최종 대체). 예전 색 코드(&7)와 MiniMessage 둘 다
+# 사용할 수 있습니다. 채팅 메시지 앞에는 "prefix"가 붙습니다. 자리 표시자는 {중괄호}로 씁니다.
+prefix: '&8[&5Insomnia&8] '
+
+status: '&7피로: &f{fatigue}% &8| &7수면 부채: &f{debt}% &8| &7단계: &f{stage} &8| &7휴식: &f{rested}'
+stage_tired: '&e피곤해지기 시작했습니다. 침대, 낮잠, 모닥불 옆 휴식이 도움이 됩니다.'
+stage_exhausted: '&6집중력이 눈에 띄게 떨어지고 있습니다. 커피로 시간을 벌 수 있지만, 정말 도움이 되는 건 침대뿐입니다.'
+stage_overmuedet: '&c몹시 지쳐서 감각이 속임수를 씁니다. 낮잠이나 모닥불이 조금 덜어 주니 곧 잠드세요.'
+stage_sleep_deprivation: '&4심각한 수면 부족: 선 채로 잠들 것입니다. 계속 움직이며 지금 침대를 찾으세요.'
+sleep_start: '&7잠들려고 애쓰는 중...'
+dream:
+  name_cloud_ruins: '구름 폐허'
+  name_crystal_vault: '수정 금고'
+  name_nightmare_keep: '악몽의 성채'
+  dungeon_direction: '&b{name} &7– 입구 &f{x}, {y}, {z}&7. 도착 지점에서 흙길이 이어집니다. &f/dream &7으로 이 장소를 다시 볼 수 있습니다.'
+  hint_cloud_ruins: '&a구름 폐허: 입구부터 바닥 표시를 순서대로 탐험하세요. 끝의 황금 보상석과 상호작용하세요.'
+  hint_crystal_vault: '&b수정 금고: 입구에서 마지막 방까지 수정 바닥돌 네 개를 순서대로 우클릭하세요. 틀린 돌을 누르면 순서가 초기화됩니다.'
+  hint_nightmare_keep: "&5투기장에 입장하세요. 파티의 처치 수는 내 웨이브와 주머니 보상에 반영됩니다."
+  tower_departing: '&d탑이 당신의 꿈을 뒤집는 중입니다. 잠시 가만히 계세요.'
+  tower_arrived: '&b거울 면 {side}에 도착했습니다. 꿈 타이머는 계속 흐릅니다.'
+  tower_failed: '&e이동에 실패했습니다. 이쪽 면에 머뭅니다.'
+  tower_unavailable: '&e탑이 준비되지 않았습니다. 전투를 끝내고 잠시 기다리세요.'
+  napping: '&7이제 낮에도 잘 수 있습니다. 침대를 떠나거나 /wake로 깨어나고, /dream으로 꿈의 세계에 들어갑니다.'
+  choice: '&7여기서 쉬거나 /dream으로 꿈의 세계에 들어가세요. /wake로 돌아옵니다.'
+  exit_tool: '&5꿈의 실 · /wake'
+  mob_name: '&5꿈의 파수꾼'
+  disabled: '&c꿈의 세계는 현재 이용할 수 없습니다.'
+  survival_only: '&c꿈 여행은 서바이벌 모드에서만 가능합니다.'
+  in_combat: '&c전투가 끝난 뒤에 꿈에 들어가세요.'
+  recovery_pending: '&c이전 관리 월드 방문이 아직 복구 중입니다.'
+  not_tired: '&7아직 꿈을 꿀 만큼 피곤하지 않습니다({fatigue}%).'
+  world_denied: '&c이 월드에서는 꿈 여행을 시작할 수 없습니다.'
+  clear_cursor: '&c먼저 커서에 든 아이템을 내려놓으세요.'
+  clear_crafting: '&c먼저 열린 제작 칸의 아이템을 빼세요.'
+  bed_required: '&7안전한 침대 근처에 선 뒤 &f/dream &7을 다시 시도하세요.'
+  storage_unavailable: '&c꿈 보상을 안전하게 읽을 수 없습니다. 여행이 시작되지 않았습니다.'
+  pouch_recovery: '&e이전 보상 전달을 복구해야 합니다. 먼저 &f/dreamloot &e을 사용하세요.'
+  entry_failed: '&c꿈 여행을 안전하게 시작할 수 없었습니다.'
+  entry_refused: '&cCore가 꿈 여행을 거부했습니다({reason}).'
+  entered: '&b꿈의 세계에 들어왔습니다. 약 {minutes}분이 주어집니다. &f/wake &b로 안전하게 돌아오세요.'
+  not_visiting: '&7지금 꿈의 세계에 있지 않습니다.'
+  waking: '&b깨어나 안전하게 돌아갑니다...'
+  time_warning: '&e꿈 시간이 {seconds}초 남았습니다.'
+  time_bar: '&f꿈 시간: {time}'
+  time_left: '&7남은 꿈 시간: 약 {minutes}분'
+  cloud_waypoint: '&a경유지 {step}/{total} 탐험 완료.'
+  cloud_ready: '&a구름 폐허를 모두 탐험했습니다. 황금 보상 표시를 찾으세요.'
+  cloud_need_waypoints: '&7먼저 표시된 경유지를 순서대로 탐험하세요.'
+  reward_marker: '&7황금 보상 표시와 상호작용하세요.'
+  crystal_progress: '&b수정 순서 {step}/{total}.'
+  crystal_reset: '&c수정이 조용해졌습니다. 순서가 처음부터 다시 시작됩니다.'
+  nightmare_wave: '&5악몽 웨이브 {wave}/{total}!'
+  reward_unconfigured: '&c이 꿈 장소에는 유효한 보상이 설정되어 있지 않습니다.'
+  dungeon_complete: '&a꿈 장소 완료: {dungeon}.'
+  loot_pouched: '&d{dungeon}의 전리품이 꿈 주머니에 안전하게 추가되었습니다.'
+  loot_delivered: '&a꿈 보상 하나가 인벤토리로 안전하게 전달되었습니다.'
+  loot_empty: '&7꿈 주머니가 비어 있습니다.'
+  loot_full: '&e인벤토리가 가득 찼습니다. 보상은 꿈 주머니에 남습니다.'
+  loot_busy: '&c방문 중이나 복구 중에는 보상을 받을 수 없습니다.'
+  loot_recovery: '&c보상 전달을 복구해야 합니다. 다시 접속한 뒤 시도하세요.'
+sleep_preview: '&7현재 수면 품질: &f{quality}배&7. 휴식을 마치면 휴식 {rested_minutes}분과 경험치 {xp_multiplier}배를 얻습니다.'
+fatigue:
+  paused_creative: '&e크리에이티브 모드에서는 피로 증가가 멈춥니다.'
+  paused_spectator: '&e관전 모드에서는 피로 증가가 멈춥니다.'
+  paused_local_afk: '&e플레이어 입력이 {seconds}초 없어 피로 증가가 멈췄습니다.'
+history:
+  page: '&7{page}/{pages}쪽'
+  invalid_page: '&c1부터 {pages} 사이의 쪽을 고르세요.'
+  title: '&7최근 피로 및 수면 부채 기록:'
+  triggers_title: '&7최근 환각과 관찰된 원인:'
+  entry: '&8{at} &7피로 {fatigue}% / 부채 {debt}% — {event}'
+  sample: '측정'
+  sleep_started: '수면 시작'
+  sleep_completed: '수면 완료'
+  rest_started: '모닥불 옆 휴식'
+  stimulant: '각성제 사용: {detail}'
+  hallucination: '환각: {effect}, 단계 {stage}, 피로 {fatigue}%, 수면 부채 {debt}%'
+  empty: '&7최근 기록이 없습니다.'
+  no_triggers: '&7이번 세션에는 기록된 환각이 없습니다.'
+  memory_only: "&8최근 사건은 세션 간에 저장됩니다."
+sleep_deep: '&b깊은 잠에 빠졌습니다.'
+sleep_rested: "&a충분히 쉬었습니다."
+sleep_summary: '&7{seconds}초 잤습니다: 피로 &f{fatigue_before}% → {fatigue_after}%&7, 수면 부채 &f{debt_before}% → {debt_after}%&7. 온전한 효과를 얻으려면 푹 쉴 때까지 자세요.'
+status_stimulant: '&e카페인: {minutes}분 {seconds}초 남음, 마지막 완전한 휴식 이후 {uses}회 복용. 현재 값 기준 효과가 끝난 뒤 피로: &f{fatigue}%&e (활동과 수면으로 달라질 수 있음).'
+stimulant: '&e카페인이 한동안 피로를 억누릅니다.'
+stimulant_weak: '&6내성 때문에 효과가 훨씬 약합니다.'
+stimulant_crash: '&c효과가 사라집니다 – 피로가 한꺼번에 몰려옵니다.'
+microsleep: '&4눈이 잠깐 감깁니다...'
+no_permission: '&c그 작업을 할 권한이 없습니다.'
+player_only: '&c이 명령은 플레이어만 쓸 수 있습니다.'
+data_loading: '&7피로 데이터를 아직 불러오는 중입니다. 잠시 후 다시 시도하세요.'
+player_not_found: '&c플레이어를 찾을 수 없거나 접속 중이 아닙니다.'
+invalid_number: '&c잘못된 숫자입니다.'
+reloaded: '&a설정을 다시 불러왔습니다.'
+config_invalid: '&c설정이 잘못되어 이전 값을 유지합니다: {errors}. 숫자 값은 유한해야 합니다(NaN이나 무한대 불가).'
+
+admin:
+  set_fatigue: '&7{player}의 피로 = {value}'
+  set_debt: '&7{player}의 수면 부채 = {value}'
+  rested: '&a{player}이(가) 이제 충분히 쉬었습니다.'
+  effect_unknown: '&c알 수 없는 효과: {effects}'
+  effect_done: '&a효과를 발동했습니다.'
+  effect_refused: '&c이 효과는 지금 여기서 보여 줄 수 없습니다(근처나 시야 안에 빈 자리가 필요합니다).'
+  mob_spawned: '&a불면 몹을 소환했습니다.'
+  mob_refused: '&c소환이 거부되었습니다.'
+
+stage_name:
+  rested: '휴식함'
+  tired: '피곤'
+  exhausted: '기진맥진'
+  overmuedet: '과로'
+  sleep_deprivation: '수면 부족'
+
+hint:
+  rested: '지붕 아래 어두운 곳의 침대에서 자는 것이 가장 잘 회복됩니다.'
+  exhausted: '집중력이 떨어지고 있습니다 – 곧 안전한 침대를 찾으세요.'
+  overmuedet: '감각이 속임수를 씁니다. 가능한 한 빨리 자세요!'
+  sleep_deprivation: '심각한 수면 부족: 미세 수면과 악몽이 다가옵니다.'
+
+rested_left:
+  none: '없음'
+  minutes: '{minutes}분'
+
+menu:
+  title: '피로'
+  description: '내 피로, 수면 부채, 휴식 보너스'
+  chat_button: '피로'
+
+dialog:
+  title: '피로'
+  state: '<gray>단계: </gray>{stage}'
+  fatigue: '피로: {bar} {value} %'
+  debt: '수면 부채: {bar} {value} %'
+  rested: '휴식 보너스: {rested}'
+  stimulant: '<yellow>각성제가 {minutes}분 더 유지됩니다 – 이후 피로가 몰려옵니다.</yellow>'
+  sleeping: '<aqua>자고 있습니다.</aqua>'
+  refresh: '↻ 새로고침'
+  close: '닫기'
+  web: '웹 페이지'
+
+settings:
+  title: '피로와 수면'
+  description: '피로, 수면, 환각, 미세 수면. 변경은 즉시 적용됩니다.'
+
+# 서버 설정(설정 → 서버 → 피로와 수면): setting.<설정 경로>.label|desc
+debt_reminder:
+  message: '&6수면 부채가 {debt}%입니다. 커피와 모닥불로는 줄일 수 없습니다. 침대에서 자서 회복하세요. 알림은 /vsettings → 수면에서 끌 수 있습니다.'
+  preference: '수면 부채 알림'
+  preference_desc: '수면 부채가 높으면 자라고 알려 주기'
+
+setting:
+  disabled_worlds:
+    label: 'Insomnia를 쓰지 않는 월드'
+    desc: '이 월드에서는 Insomnia가 아무것도 하지 않으며 침대는 바닐라처럼 동작합니다. *는 모든 텍스트와 일치'
+  enabled_worlds:
+    label: '이 월드에서만'
+    desc: '비어 있지 않으면 Insomnia는 이 월드에서만 동작합니다. *는 모든 텍스트와 일치'
+  debt_reminder:
+    enabled:
+      label: '수면 부채 알림'
+      desc: '수면 부채가 높은 깨어 있는 플레이어에게 채팅 알림(기본 꺼짐)'
+    threshold:
+      label: '수면 부채 기준'
+      desc: '알림을 보낼 최소 수면 부채 비율'
+    interval_minutes:
+      label: '알림 간격(분)'
+      desc: '이 세션에서 플레이어별 알림 사이의 최소 시간'
+  fatigue:
+    enabled:
+      label: '피로 증가'
+      desc: '끔 = 피로와 수면 부채가 더 이상 늘지 않음'
+    slowdown:
+      label: '피로 속도(감속)'
+      desc: '피곤해지는 데 몇 배 느려지는지: 1 = 예전 속도, 2.5 = 기본, 3 = 세 배 오래'
+    base_per_minute:
+      label: '분당 피로'
+      desc: '감속 전 보통 활동 시 증가량(0.125 / 2.5 ≈ 단계당 6시간 40분)'
+    debt_per_minute:
+      label: '분당 수면 부채'
+      desc: '수면 부채 증가량'
+    pause-afk:
+      enabled:
+        label: "자리 비움 시 정지"
+        desc: "입력이 없는 플레이어는 피로가 늘지 않습니다"
+    exclude_creative:
+      label: "크리에이티브에서 정지"
+      desc: "크리에이티브 모드에서는 피로가 늘지 않습니다"
+    exclude_spectator:
+      label: "관전에서 정지"
+      desc: "관전 모드에서는 피로가 늘지 않습니다"
+  sleep:
+    fatigue_recovery_per_second:
+      label: '수면 중 회복/초'
+      desc: '수면 1초당 피로 감소량'
+    debt_recovery_per_second:
+      label: '수면 중 부채 감소/초'
+      desc: '수면 1초당 수면 부채 감소량'
+    cancel_vanilla_night_skip:
+      label: '바닐라 밤 건너뛰기 방지'
+      desc: '자도 밤을 건너뛰지 않음'
+    dialog:
+      enabled:
+        label: '수면 대화상자'
+        desc: '잠드는 사람에게 묻기: 특정 시각까지 자기, 꿈의 세계, 일어나기'
+      day_naps:
+        label: '낮잠 대화상자'
+        desc: '낮잠에도 묻기(꿈의 세계가 열려 있을 때만)'
+      custom_time:
+        label: '직접 정한 기상 시각'
+        desc: '수면 대화상자에 시각 선택을 표시'
+    wake_summary:
+      label: '기상 요약'
+      desc: '일찍 일어나면 잔 시간과 줄어든 것을 보여 줌'
+    acceleration:
+      enabled:
+        label: '시간 가속'
+        desc: '밤을 건너뛰는 대신 잠든 플레이어가 많을수록 시간이 빨리 흐름'
+      min_speed:
+        label: '잠든 사람이 적을 때 속도'
+        desc: '여러 명 중 첫 번째가 잠들었을 때의 배속(1-100)'
+      max_speed:
+        label: '모두 잠들었을 때 속도'
+        desc: '모두 잠들었을 때의 배속(1-100). 10 ≈ 밤 하나에 1분'
+      curve:
+        label: '속도 곡선'
+        desc: '1 = 선형, 2 = 대부분이 잠들 때까지 느림, 0.5 = 초반에 빠름'
+      action_bar:
+        label: '액션바'
+        desc: '잠든 사람 수와 속도를 월드의 모두에게 표시'
+      ignore_afk:
+        label: 'AFK 플레이어 제외'
+        desc: 'AFK 시간 동안 입력이 없는 깨어 있는 플레이어는 밤을 막지 않음'
+    messages:
+      label: '수면 메시지'
+      desc: '짧은 수면 문구의 표시 위치: 액션바, 채팅, 끔'
+    enabled:
+      label: "수면"
+      desc: "침대에서의 실시간 수면. 끔 = 침대는 바닐라처럼 동작"
+    quality:
+      enabled:
+        label: "수면 품질"
+        desc: "지붕, 빛, 몬스터, 날씨가 수면의 질을 바꿈"
+      cozy:
+        enabled:
+          label: "아늑한 침실"
+          desc: "침대 주변 가구가 수면을 좋게 함"
+    daytime:
+      enabled:
+        label: "낮잠"
+        desc: "플레이어가 낮에 침대에서 낮잠을 잘 수 있음"
+  stimulants:
+    enabled:
+      label: '각성제'
+      desc: '카페인 등이 피로를 억누름'
+  hallucinations:
+    enabled:
+      label: '환각'
+      desc: '매우 피곤할 때의 소리와 시각 교란'
+    chance_tired:
+      label: '환각: 피곤'
+      desc: '확인당 확률'
+    chance_exhausted:
+      label: '환각: 기진맥진'
+      desc: '확인당 확률'
+    chance_overmuedet:
+      label: '환각: 과로'
+      desc: '확인당 확률'
+    chance_sleep_deprivation:
+      label: '환각: 수면 부족'
+      desc: '확인당 확률'
+    effects:
+      yawn:
+        label: "환각: 하품"
+        desc: "피곤한 플레이어만 듣는 하품 소리"
+      footsteps:
+        label: "환각: 발소리"
+        desc: "플레이어 뒤에서 들리는 발소리"
+      creeper:
+        label: "환각: 크리퍼"
+        desc: "크리퍼가 없는데 들리는 쉬익 소리"
+      door:
+        label: "환각: 문"
+        desc: "없는 곳에서 문이 닫히는 소리"
+      darkness:
+        label: "환각: 어둠"
+        desc: "잠깐 시야가 어두워짐"
+      blindness:
+        label: "환각: 실명"
+        desc: "짧은 실명"
+      shadow:
+        label: "환각: 그림자"
+        desc: "플레이어 옆의 그림자 연기"
+      sight_loss:
+        label: "환각: 시야 상실"
+        desc: "다른 플레이어가 잠깐 시야에서 사라짐"
+      heavy_eyelids:
+        label: '환각: 무거운 눈꺼풀'
+        desc: '가만히 있으면 시야가 부드럽게 어두워지고, 움직이면 맑아짐'
+      whispers:
+        label: '환각: 속삭임'
+        desc: '한쪽에서 들리는 조용한 속삭임. 그쪽을 향하면 멈춤'
+      afterimage:
+        label: '환각: 잔상'
+        desc: '시야 가장자리의 유령 블록. 쳐다보면 사라짐'
+      watcher:
+        label: '환각: 감시자'
+        desc: '멀리서 드물게 보이는 어두운 형체. 쳐다보면 사라짐'
+      nodding_off:
+        label: '꾸벅꾸벅 졸기'
+        desc: '먼저 경고. 움직이면 떨쳐내고, 가만히 있으면 짧게 눈을 감음'
+  microsleep_grace: "미세 수면 회복 유예: {seconds}초 남음."
+  microsleep_recovered: "미세 수면이 중단됨: 회복을 확인했습니다. 유예 {seconds}초, 피로와 수면 부채는 유지됩니다."
+  microsleep:
+    enabled:
+      label: '미세 수면'
+      desc: '피로가 높을 때 잠깐 졸기'
+    min_fatigue:
+      label: '미세 수면 시작 피로'
+      desc: '피로(%)'
+    chance_per_check:
+      label: '미세 수면 확률'
+      desc: '확인당 확률'
+    cooldown_seconds:
+      label: '미세 수면 간격(초)'
+      desc: '두 번의 미세 수면 사이 최소 시간'
+    unannounced:
+      label: '예고 없는 미세 수면'
+      desc: '0.32.0의 미세 수면: 예고 없이 오며 피할 수 없음'
+  rewards:
+    second_wind:
+      enabled:
+        label: '두 번째 숨'
+        desc: '깨어 있는 주기에서 처음 과로가 되면: 3분간 신속과 성급함, 이후 피로 +5'
+  insomnia_mobs:
+    enabled:
+      label: '불면 몹'
+      desc: '피로가 높을 때 악몽 몬스터 등장'
+    min_fatigue:
+      label: '불면 몹 시작 피로'
+      desc: '피로(%)'
+    base_spawn_chance:
+      label: '불면 몹 확률'
+      desc: '확인당 확률'
+  rested:
+    enabled:
+      label: '휴식 보너스'
+      desc: '푹 잔 뒤의 보너스'
+    duration_minutes:
+      label: '휴식 지속 시간(분)'
+      desc: '보너스 지속 시간'
+    xp_multiplier:
+      label: '휴식 경험치'
+      desc: '보너스의 경험치 배율'
+  integrations:
+    cityclaim:
+      label: '도시 연동'
+      desc: "도시의 수면 품질. 다시 불러오면 적용됩니다."
+    bloodmoon:
+      label: '피의 달 연동'
+      desc: "피의 달 수면 페널티. 다시 불러오면 적용됩니다."
+  rest:
+    campfire:
+      enabled:
+        label: '모닥불 휴식'
+        desc: '불 붙은 모닥불 옆에 가만히 서 있으면 피로가 천천히 줄어듦'
+      fatigue_per_second:
+        label: '초당 모닥불 휴식'
+        desc: '휴식 1초에 줄어드는 피로(침대는 1.0 회복)'
+      min_fatigue:
+        label: '모닥불 휴식 하한'
+        desc: '모닥불은 피로를 이 값 아래로 낮추지 않음'
+  player_menu:
+    enabled:
+      label: '플레이어 메뉴 항목'
+      desc: '플레이어를 웅크리고 우클릭할 때 나오는 피로 항목(Core 0.43+)'
+    show_stage_to_players:
+      label: '다른 사람에게 단계 표시'
+      desc: '다른 플레이어가 얼마나 피곤해 보이는지 알 수 있음(숫자 없음)'
+  activity:
+    enabled:
+      label: "활동 요인"
+      desc: "달리기, 수영, 채굴, 전투가 피로를 더 빨리 쌓음"
+  dream:
+    enabled:
+      label: "꿈의 세계"
+      desc: "/dream 꿈 방문, 제한 시간, 꿈 전리품"
+    quests:
+      enabled:
+        label: "꿈 캠페인"
+        desc: "엔딩 네 개의 캠페인 '부서진 꿈'"
+    companions:
+      enabled:
+        label: "공유 꿈"
+        desc: "꿈꾸는 사람은 최대 세 명의 동료를 초대할 수 있음"
+    weekly:
+      enabled:
+        label: "주간 악몽"
+        desc: "게시판과 보상이 있는 주간 도전"
+    world:
+      dungeons_enabled:
+        label: "꿈 던전"
+        desc: "꿈의 세계의 던전 세 개. 재시작 필요"
+      ambient_light:
+        label: "꿈 주변광"
+        desc: "꿈 식물을 위한 부드러운 빛. 재시작 필요"
+      sky_islands:
+        enabled:
+          label: "하늘 섬"
+          desc: "꿈의 세계의 떠 있는 섬. 재시작 필요"
+      natural_accents:
+        enabled:
+          label: "꿈 식물"
+          desc: "꿈의 세계의 식물과 바이옴 장식. 재시작 필요"
+      natural_objects:
+        enabled:
+          label: "꿈 오브젝트"
+          desc: "꿈의 세계의 통나무, 바위, 버섯, 수정. 재시작 필요"
+      decorations:
+        enabled:
+          label: "꿈 장식"
+          desc: "꿈의 세계의 장식. 재시작 필요"
+  menu:
+    enabled:
+      label: "피로 메뉴"
+      desc: "메뉴, /insomnia status, 기록, 원인"
+  admin_tools:
+    enabled:
+      label: "관리 도구"
+      desc: "/insomnia 관리 도구. reload는 항상 동작"
+  client_hud:
+    enabled:
+      label: "클라이언트 모드 바"
+      desc: "Vystorm 클라이언트 모드용 피로 바와 알림"
+  web_page:
+    enabled:
+      label: "웹 페이지"
+      desc: "Core 웹 UI의 피로 페이지. 재시작 필요"
+  tutorial:
+    enabled:
+      label: "튜토리얼"
+      desc: "Core 메인 메뉴의 튜토리얼. 재시작 필요"
+  rankings:
+    enabled:
+      label: "순위"
+      desc: "Vystorm Boards용 잠잔 밤 수와 꿈 순위(Core 0.67.0 이상)"
+
+# 클라이언트 모드(HUD 바와 기본 패널)
+hud:
+  rested: '휴식함'
+  fatigue: '피로 {value} % · {stage}'
+  debt: '수면 부채 {value} %'
+panel:
+  tab-hub: "허브"
+  tab-dreams: "꿈"
+  tab-visions: "환상"
+  loading: '피로 데이터를 아직 불러오는 중입니다.'
+  state: '단계'
+  rested: "휴식함"
+  fatigue: '피로 {value} %'
+  debt: '수면 부채 {value} %'
+  stimulant: '각성제가 {minutes}분 더 유지됩니다 – 이후 피로가 몰려옵니다.'
+  sleeping: '자고 있습니다.'
+  settings: '서버 설정'
+  settings-unavailable: '설정을 쓸 수 없습니다.'
+  tab-status: "상태"
+  tab-history: "기록"
+  tab-triggers: "환각"
+  history-entry: "{minutes}분 전 · 피로 {fatigue}% · 수면 부채 {debt}% · {event}"
+
+# Core 웹 UI의 웹 페이지(/app/insomnia). web.ui.*는 MiniMessage 없이(원문 그대로) 전송됩니다
+web:
+  module:
+    title: '피로'
+    description: '피로, 수면 부채, 기록'
+  ui:
+    loading: '불러오는 중…'
+    offline: '게임에 접속해 있지 않습니다. 접속하면 값이 표시됩니다.'
+    not-loaded: '피로 데이터를 아직 불러오는 중입니다.'
+    stage: '단계'
+    fatigue: '피로'
+    debt: '수면 부채'
+    rested: '휴식 보너스'
+    rested-none: '없음'
+    rested-minutes: '{minutes}분 남음'
+    stimulant: '각성제가 {minutes}분 더 유지됩니다 – 이후 피로가 몰려옵니다.'
+    sleeping: '자고 있습니다.'
+    history: '기록'
+    history-empty: '아직 기록이 없습니다 – 접속 중에는 1분마다 하나씩 기록됩니다.'
+    history-hint: "최근 사건은 세션 간에 저장됩니다. ({count})"
+    thresholds: '피로 {values} %부터의 단계'
+    legend-fatigue: '피로'
+    legend-debt: '수면 부채'
+admin_usage: '&7/insomnia admin <get|setfatigue|setdebt|sleep|effect|spawnmob|overview|reload>'
+sleep_cozy: '&7아늑함: &f{count}/{max} &7(수면 품질 +{bonus}%): &f{found}&7. 더 가능한 것: {missing}.'
+status_cozy: '&7침대 주변 아늑함: &f{count}/{max} &7(수면 품질 +{bonus}%): &f{found}&7. 더 가능한 것: {missing}.'
+status_next:
+  minutes: '&7다음 단계: &f{stage} &7까지 보통 플레이로 약 &f{minutes}분&7.'
+  hours: '&7다음 단계: &f{stage} &7까지 보통 플레이로 약 &f{hours}시간 {minutes}분&7.'
+cozy:
+  soft: 카펫 또는 양털
+  plant: 화분
+  books: 책장
+  light: 랜턴 또는 양초
+  art: 그림 또는 액자
+  storage: 상자 또는 통
+  none: 없음
+rest:
+  started: '&6모닥불 옆에 자리를 잡았습니다. 피로가 {floor}%까지 천천히 줄어듭니다. 움직이거나 싸우면 휴식이 끝납니다.'
+  bar: '&6불 옆에서 휴식 중 &8· &7피로 &f{fatigue}% &8→ &7{floor}%'
+  floor: '&7모닥불이 허락하는 만큼 쉬었습니다({floor}%). 더 쉬려면 침대에서 자세요.'
+  stopped: '&7휴식을 멈춥니다.'
+  status: '&6모닥불 옆에서 쉬고 있습니다.'
+overview:
+  button: '모든 플레이어'
+  title: '모든 플레이어의 피로'
+  intro: '접속 중 {count}명, 가장 피곤한 순. 플레이어를 클릭하면 값과 빠른 작업이 나옵니다.'
+  empty: '피로 데이터가 로드된 접속 중 플레이어가 없습니다.'
+  more: '…외 {count}명(가장 피곤한 40명만 표시).'
+  row: '{player} · {stage} · {fatigue} % {state}'
+  row_hover: '수면 부채 {debt} %'
+  sleeping: '(수면 중)'
+  resting: '(모닥불 옆)'
+  activity: '지금: {state}'
+  player_title: '피로: {player}'
+  back: '← 모든 플레이어'
+  back_menu: '← 피로'
+  chat_title: '&7모든 플레이어의 피로({count}명), 가장 피곤한 순:'
+  chat_line: '&f{player} &8· &7{stage} &8· &7피로 &f{fatigue}% &8· &7부채 &f{debt}% {state}'
+  action:
+    rest: '완전 휴식'
+    clear_debt: '수면 부채 지우기'
+    less: '피로 −20'
+    more: '피로 +20'
+player_menu:
+  admin_name: '&d피로: {player}'
+  admin_lore: "&7단계: &f{stage}\n&7피로: &f{fatigue} %\n&7수면 부채: &f{debt} %\n&e클릭: 값과 빠른 작업"
+  name: '&d{player} &8· &f{stage}'
+  lore:
+    rested: '&7말똥말똥하고 푹 쉬었습니다.'
+    tired: '&7가끔 하품을 합니다.'
+    exhausted: '&7눈 밑에 다크서클이 있습니다.'
+    overmuedet: '&7눈을 뜨고 있기도 힘듭니다.'
+    sleep_deprivation: '&7침대가 간절합니다 – 하나 내어줄까요?'
+
+# 수면 대화상자와 시간 가속(0.18.0)
+sleep_choice:
+  title: '수면'
+  nap_title: '낮잠'
+  now: '지금은 <white>{time}</white>입니다. 얼마나 자시겠습니까?'
+  nap_now: '지금은 <white>{time}</white>입니다. 낮잠에서는 시계가 빨라지지 않으며, 일어날 때까지 쉽니다.'
+  faster: '<gray>자는 플레이어가 많을수록 시간이 빨리 흐릅니다.</gray>'
+  no_acceleration: '<gray>밤은 아침에 끝납니다.</gray>'
+  dream_ready: '<light_purple>꿈의 세계: 입장 가능(피로 {fatigue} %).</light_purple>'
+  dream_not_tired: '<gray>꿈의 세계: 피로 {min} %부터(내 피로: {fatigue} %).</gray>'
+  hour_label: '직접 정한 기상 시각'
+  remember: "다시 묻지 않기(/vsettings에서 변경)"
+  keep_sleeping: '계속 자기'
+  keep_napping: '계속 낮잠 자기'
+  button:
+    morning: '아침까지({time})'
+    noon: '정오까지({time})'
+    evening: '저녁까지({time})'
+    night: '다음 밤까지({time})'
+    custom: '내가 정한 시각까지'
+    sleep: '자기'
+    dream: '꿈의 세계 입장'
+    get_up: '일어나기'
+  sleeping_until: '&7&f{time}&7까지 잡니다. 자는 플레이어가 많을수록 시간이 빨리 흐릅니다.'
+  sleeping: '&7아침까지 잡니다.'
+  auto: '&7&f{time}&7까지 잡니다(저장된 선택, /vsettings에서 변경).'
+  remembered: '&7저장했습니다. 다시 묻지 않습니다. /vsettings → 수면에서 바꿀 수 있습니다.'
+  woke: '&7일어났습니다. 지금은 &f{time}&7입니다.'
+  chat_night: '&7지금은 &f{time}&7입니다. 수면:'
+  chat_nap: '&7낮잠 중. 꿈의 세계에 들어갈까요, 일어날까요?'
+  chat_button: '&b[{label}]'
+  chat_hover: '클릭하여 선택'
+  chat_settings: '&8[설정]'
+  action_bar: '&7{sleeping}/{players}명 수면 중 &8– &f시간이 {speed}배 빠르게 흐름'
+  settings:
+    title: '수면'
+    description: '침대에 누웠을 때 일어나는 일'
+    mode: '누웠을 때'
+    mode_desc: '매번 묻기, 저장된 선택 사용하기, 채팅으로 묻기'
+    mode_ask: '대화상자로 묻기'
+    mode_auto: "저장된 선택을 쓰고 묻지 않기"
+    mode_chat: '채팅으로 묻기'
+    choice: '저장된 선택'
+    choice_desc: '묻지 않을 때 쓰입니다. 대화상자에서 고른 선택이 여기에 저장됩니다'
+    choice_morning: '아침까지'
+    choice_noon: '정오까지'
+    choice_evening: '저녁까지'
+    choice_night: '다음 밤까지'
+    choice_custom: '내가 정한 시각까지'
+    choice_dream: '꿈의 세계'
+    hour: '직접 정한 기상 시'
+    hour_desc: '"내가 정한 시각까지"의 시(0-23)'
+
+# Vystorm Core 0.45.0+를 통한 /insomnia, /dream, /wake, /dreamloot: 플레이어별 설명, 도움말, Tab 자동 완성.
+# commands.<명령> 아래의 "aliases"는 추가 루트 명령입니다(서버 전체, 언어는 관리자가 Core 설정
+# commands.localized-aliases로 고릅니다). 하위 명령의 "name"과 "aliases"는 모든 언어에서 받아들여지며 영어는 항상 동작합니다.
+commands:
+  insomnia:
+    description: "피로와 수면: 메뉴, 상태, 기록, 원인, 관리(/insomnia, /vinsomnia)"
+    aliases: []
+    sub:
+      menu:
+        name: menu
+        aliases: []
+        description: "피로 메뉴 열기"
+      status:
+        name: status
+        aliases: []
+        description: "내 피로, 수면 부채, 단계, 휴식 보너스"
+      history:
+        name: history
+        aliases: []
+        description: "내 최근 피로 측정과 수면 사건"
+      triggers:
+        name: triggers
+        aliases: []
+        description: "내 최근 환각과 그 원인"
+      admin:
+        name: admin
+        aliases: []
+        description: "관리: 값, 수면, 효과, 몹, 개요, 다시 불러오기"
+        sub:
+          get:
+            name: get
+            aliases: []
+            description: "플레이어의 피로 상태 표시"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          setfatigue:
+            name: setfatigue
+            aliases: []
+            description: "플레이어의 피로 설정(+n/-n으로 증감)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          setdebt:
+            name: setdebt
+            aliases: []
+            description: "플레이어의 수면 부채 설정(+n/-n으로 증감)"
+            usage: "PLAYER 0-100|+n|-n"
+            args:
+              player: PLAYER
+              value: "0-100|+n|-n"
+          sleep:
+            name: sleep
+            aliases: []
+            description: "플레이어를 즉시 휴식시키기"
+            usage: "PLAYER"
+            args:
+              player: PLAYER
+          effect:
+            name: effect
+            aliases: []
+            description: "플레이어에게 환각 일으키기(이름 없이 쓰면 효과 목록)"
+            usage: "PLAYER [EFFECT]"
+            args:
+              player: PLAYER
+              value: EFFECT
+          spawnmob:
+            name: spawnmob
+            aliases: []
+            description: "플레이어 근처에 단계별 불면 몹 소환"
+            usage: "PLAYER TIER"
+            args:
+              player: PLAYER
+              value: TIER
+          preflight:
+            name: preflight
+            aliases: []
+            description: "로컬 피로 기록과 공유 데이터베이스 비교"
+          reload:
+            name: reload
+            aliases: []
+            description: "설정을 확인하고 다시 불러오기"
+          overview:
+            usage: "[PAGE] [NAME]"
+            name: overview
+            aliases: []
+            description: "접속 중인 모든 플레이어의 피로 개요"
+  dream:
+    description: "근처의 안전한 침대에서 꿈의 세계로 들어가기"
+    aliases: []
+    sub:
+      quest:
+        name: "quest"
+        aliases: []
+        description: "저장되는 갈래형 꿈 이야기 진행하기"
+        args:
+          action: "CHOICE"
+      invite:
+        name: "invite"
+        aliases: []
+        description: "다른 꿈꾸는 사람을 내 꿈에 초대하기"
+        args:
+          player: "PLAYER"
+      join:
+        name: "join"
+        aliases: []
+        description: "초대받은 꿈에 참여하기"
+        args:
+          player: "PLAYER"
+      leave:
+        name: "leave"
+        aliases: []
+        description: "공유 꿈에서 나가기"
+      retry:
+        name: "retry"
+        aliases: []
+        description: "막힌 악몽의 성채 웨이브 다시 시도하기"
+      weekly:
+        name: "weekly"
+        aliases: []
+        description: "이번 주 악몽 도전과 최단 클리어 기록"
+
+    values:
+      status: "상태"
+      start: "시작"
+      pause: "일시정지"
+      mercy: "자비"
+      courage: "용기"
+      restore: "복구"
+      master: "지배"
+
+  wake:
+    description: "꿈의 세계에서 안전하게 나가기"
+    aliases: []
+  dreamloot:
+    description: "보관된 꿈 보상 받기"
+    aliases: []
+
+# 무료 기능 릴리스: 퀘스트
+quest:
+  unavailable: "꿈 퀘스트가 꺼져 있거나 권한이 없습니다."
+  usage: "사용법: /dream quest status|start|pause|mercy|courage|restore|master"
+  paused: "부서진 꿈이 기다립니다. /dream quest start는 저장된 이야기를 시작하거나 이어 가고, pause는 퀘스트 진행을 멈춥니다."
+  chapter_0: "1장 — 수정에 갇힌 목소리가 기억을 되찾아 달라고 부탁합니다. 수정 금고를 완료하세요."
+  chapter_1: "기억이 잃어버린 수호자를 드러냅니다. 그의 백성을 지키려면 mercy, 그를 붙잡은 자와 맞서려면 courage를 고르세요: /dream quest mercy|courage."
+  chapter_2: "2장 — 첫 선택이 길을 정합니다. 표시된 던전을 완료해 꿈의 심장을 되찾으세요."
+  chapter_3: "심장은 꿈을 치유할 수도, 당신의 나침반이 될 수도 있습니다. restore 또는 master를 고르세요: /dream quest restore|master."
+  chapter_4: "3장 — 마지막 시련이 남았습니다. 마지막 던전을 완료해 선택한 결말을 봉인하세요."
+  objective: "다음 목표: {dungeon}. 진행 상황은 깨어나도, 접속이 끊겨도, 재시작해도 유지됩니다."
+  ending_guardian: "결말 — 새벽의 수호자. 길 잃은 이들을 지키고 그들의 집을 되찾았습니다. 꿈은 당신의 친절을 기억합니다."
+  ending_wanderer: "결말 — 별의 방랑자. 길 잃은 이들을 구한 뒤 심장을 익숙한 하늘 너머로 가져갔습니다. 새로운 지평선이 기다립니다."
+  ending_liberator: "결말 — 꿈의 해방자. 악몽과 맞서 빼앗긴 심장을 돌려주었습니다. 이제 두려움이 이 세계를 지배하지 않습니다."
+  ending_sovereign: "결말 — 황혼의 군주. 악몽을 정복하고 그 심장을 당신의 뜻에 묶었습니다. 강력하고 외로운 왕관이 당신의 것입니다."
+  reward: "이 결말은 영구적입니다. 1회성 보상은 꿈 밖에서 /dreamloot으로 받으세요."
+weekly:
+  disabled: '주간 악몽 도전이 꺼져 있습니다.'
+  started: '&5주간 악몽: &d{modifiers}&5. 시계가 흐릅니다!'
+  cleared: '&d악몽을 &f{time}&d에 클리어했습니다(이번 주 {count}명 중 {rank}위).'
+  record: '&6새 주간 최고 기록: &f{time}&6 – {count}명 중 {rank}위!'
+  reward: '&a이번 주 첫 클리어: 주간 보상이 꿈 주머니에서 기다립니다(/dreamloot).'
+  header: '&5주간 악몽: &d{modifiers} &7({days}일 {hours}시간 후 종료)'
+  empty: '&7이번 주에는 아직 아무도 클리어하지 못했습니다.'
+  row: '&7{rank}위 &f{player} &7– {time}'
+  own: '&7내 최고 기록: &f{time} &7({rank}위)'
+  own-none: '&7이번 주 악몽을 아직 클리어하지 못했습니다.'
+  modifier:
+    swift: '재빠른 파수꾼'
+    armored: '중무장 파수꾼'
+    ferocious: '흉포한 파수꾼'
+    horde: '무리'
+    darkness: '어둠'
+companion:
+  disabled: '이 서버에서는 공유 꿈이 꺼져 있습니다.'
+  not-dreaming: '누군가를 초대하려면 꿈속에 있어야 합니다.'
+  target-not-dreaming: '{player}은(는) 지금 꿈속에 있지 않습니다.'
+  invited: '{player}을(를) 내 꿈에 초대했습니다(60초간 유효).'
+  invitation: '&d{player}이(가) 당신을 꿈에 초대합니다 – 함께 악몽과 싸우세요. &f[클릭하여 참여]'
+  joined: '이제 {player}의 꿈을 함께합니다. 그쪽 파수꾼이 보이고, 당신의 처치는 상대에게 집계됩니다.'
+  joined-host: '{player}이(가) 내 꿈에 참여했습니다.'
+  ended: '{player}와(과)의 공유 꿈이 끝났습니다.'
+  none: '공유 중인 꿈이 없습니다.'
+  error-self: '자기 자신은 초대할 수 없습니다.'
+  error-already: '{player}은(는) 이미 내 꿈을 공유 중입니다.'
+  error-host-busy: '다른 꿈의 동료입니다. 먼저 /dream leave를 쓰세요.'
+  error-target-busy: '{player}은(는) 이미 다른 꿈을 공유 중입니다.'
+  error-full: '하나의 꿈은 동료를 최대 {max}명까지 공유할 수 있습니다.'
+  error-no-invite: '받은 초대가 없습니다.'
+feature_off: "&e이 기능은 이 서버에서 꺼져 있습니다."
+feature_needs: "&e이 기능에는 “{switch}”({path})이(가) 필요하지만 이 서버에서 꺼져 있습니다."
+placeholder:
+  fatigue: "플레이어의 피로, 소수점 한 자리의 0~100. 피로가 꺼져 있으면 비어 있음"
+  fatigue_int: "정수로 반올림한 피로"
+  debt: "수면 부채, 소수점 한 자리의 0~100"
+  stage: "단계: RESTED, TIRED, EXHAUSTED, OVERMUEDET 또는 SLEEP_DEPRIVATION"
+  stage_name: "플레이어 언어의 단계"
+  sleeping: "true 또는 false: 플레이어가 자는 중인지. 수면이 꺼져 있으면 비어 있음"
+  rested_minutes: "휴식 보너스 남은 분. 보너스가 꺼져 있으면 비어 있음"
+  rested: "true 또는 false: 휴식 보너스가 활성인지"
+  caffeine_seconds: "각성제 효과 남은 초. 각성제가 꺼져 있으면 비어 있음"
+  caffeine_doses: "마지막 완전한 휴식 이후 각성제 복용 횟수"
+rankings:
+  nights:
+    label: "완료한 침대 휴식"
+    description: "완료한 침대 휴식"
+  dreams:
+    label: "꿈"
+    description: "꿈의 세계 방문"
+
+# 0.33.0: 차분한 효과
+nodding_off:
+  warning: '&7눈이 무겁습니다... &f움직이지&7 않으면 잠들어 버립니다.'
+  averted: '&7졸음을 떨쳐냈습니다.'
+second_wind:
+  start: '&a두 번째 숨! {minutes}분 동안 더 빠르게 움직이고 더 빨리 팝니다. 이후 피로가 {fatigue} 오릅니다.'
+  end: '&7두 번째 숨이 끝났습니다. 피로 +{fatigue}.'
+calm_visuals:
+  preference: '차분한 시각 효과'
+  preference_desc: '보이는 것을 바꾸는 환각(어두워짐, 유령 블록, 형체)을 끔. 소리와 텍스트는 유지'
+effect:
+  yawn: '하품'
+  heavy_eyelids: '무거운 눈꺼풀'
+  whispers: '속삭임'
+  afterimage: '잔상'
+  watcher: '감시자'
+  nodding_off: '꾸벅꾸벅 졸기'
+  nodding_off_averted: '꾸벅꾸벅 졸기(떨쳐냄)'
+  door: '닫히는 문'
+  shadow: '그림자'
+  footsteps: '발소리'
+  creeper: '크리퍼 쉬익 소리'
+  darkness: '어둠'
+  blindness: '실명'
+  sight_loss: '다른 사람이 사라짐'
+  second_wind: '두 번째 숨'
+
+area-flag:
+  fatigue: "피로 증가"
+  fatigue-desc: "여기서는 플레이어에게 수동적인 피로나 수면 부채가 쌓이지 않습니다."
+  hallucinations: "환각"
+  hallucinations-desc: "여기서는 플레이어가 환각이나 잔상을 겪지 않습니다."
+  insomnia-mobs: "불면 몹"
+  insomnia-mobs-desc: "여기서는 불면 몹과 감시자가 나타날 수 없습니다."
+  microsleep: "미세 수면"
+  microsleep-desc: "여기서는 플레이어가 꾸벅 졸 수 없습니다."
+  day-naps: "낮잠"
+  day-naps-desc: "여기서는 플레이어가 침대로 낮잠을 잘 수 없습니다."
+  dream-world: "꿈 입장"
+  dream-world-desc: "여기서는 플레이어가 침대에서 꿈의 세계로 들어갈 수 없습니다."
+  rest-bonus: "휴식 보너스"
+  rest-bonus-desc: "여기서는 모닥불 휴식, 침실 안락함, 휴식 보너스가 적용되지 않습니다."
+
+qol:
+  realm: "꿈의 세계"
+  quest: "퀘스트"
+  pouch: "꿈 주머니"
+  weekly: "주간 악몽"
+  companions: "동료"
+  claim: "보상 하나 받기"
+  pending: "대기 중인 보상: {count}"
+  outside: "보상을 받으려면 깨어나세요."
+  invite: "{player} 초대"
+  join: "{player} 참여"
+  home: "Core 홈"
+  confirm: "확인"
+  previous: "이전 페이지"
+  next: "다음 페이지"
+  search: "이름으로 검색"
+  rest_confirm: "{player}을(를) 완전히 쉬게 할까요? 피로 {fatigue} → 0, 부채 {debt} → 0. 각성제가 초기화되고 휴식 보너스가 시작됩니다."
+  debt_confirm: "{player}의 부채를 지울까요? {debt} → 0."
+  quest_confirm: "{branch}을(를) 영구적으로 선택할까요?"
+  quest_invalid: "그 작업은 사용할 수 없습니다. 현재 가능한 작업: {actions}."
+
+wind_preview: "미리보기: 신속 I과 성급함 I을 {minutes}분, 이후 피로 +{fatigue}."
+dream_navigation: "던전 좌표는 /dream으로 확인하세요."
+bed_rest: "{seconds}초 후 완전 회복."
+dose_exhausted: "내성이 바닥났습니다. 다음 복용 전에 완전히 쉬세요."
+site_absent: "이 꿈의 세계에는 이 도전을 위한 장소가 없습니다."
+banked: "주머니 항목 {count}개를 전달했습니다. 남음: {left}."
+resumed: "피로 추적을 다시 시작했습니다."
+rest_until_full: "완전히 쉬면 일어나기({seconds}초)"
+dream_void: "꿈에서 떨어졌습니다."
+dream_hit: "치명타에 잠이 깼습니다."
+dream_return: "주머니 항목 {count}개를 저장했습니다. 끝내지 못한 퍼즐과 웨이브는 초기화됩니다."
+personal_volume: "환각 음량(%)"
+personal_volume_desc: "0으로 하면 개인 피로 소리가 꺼집니다."
+entry_enabled: "이 항목 사용"
+entry_desc: "설정을 불러올 때 이 항목을 사용합니다."
+day_clock: "수면 중 낮 빛 가속"
+day_clock_desc: "자는 사람이 밤뿐 아니라 낮도 빠르게 할 수 있게 합니다."
+invite_pref: "꿈 초대"
+invite_desc: "다른 꿈꾸는 사람을 돕는 초대를 받습니다. 열려 있는 초대를 거절하려면 /dream leave를 쓰세요."
+invite_muted: "이 플레이어는 꿈 초대를 받지 않습니다."
+declined: "대기 중인 초대를 거절했습니다."
+wave_progress: "{player}: 웨이브 {wave}, 집계된 처치 {kills}/{total}."
+wake_bar: "수면 속도 갱신"
+wake_bar_desc: "자는 동안 진행 중인 시계 갱신을 표시합니다."
+dream_wait: "꿈 재사용 대기 시간이 아직 남았습니다. 조금 더 쉬세요."
+wave_stalled: "이 웨이브를 위한 안전한 생성 위치가 없습니다. 꿈 타이머가 일시 정지되었습니다. /dream retry로 웨이브를 다시 시도하세요."
+coffee_name: "커피"
+tired_night: "피곤합니다. 오늘 밤은 안전한 침대에서 주무세요."
+tired_fire: "피곤합니다. 근처의 불 붙은 모닥불 옆에서 쉬세요."
+tired_nap: "낮잠을 잘 만큼 피곤합니다."
+bed_support: "단단한 블록이 침대의 양쪽 절반을 받쳐야 합니다."
+bed_space: "침대 양쪽 절반 위 두 블록을 비우세요."
+import_plan: "부족: {missing}. 이미 있음: {existing}. 공유 데이터가 우선합니다."
+bed_bonus: "품질 {quality}배로 완전 회복까지 {seconds}초. 휴식: {minutes}분, 경험치 {xp}배."
+wave_replacement: "파티의 처치 없이 파수꾼이 쓰러졌습니다. 대체 파수꾼이 나타납니다."
+frozen_clock: "월드 시계가 멈췄습니다. 실시간으로 쉴 수 있습니다."
+# 0.37.0: sleep.messages 설정의 선택지
+sleep_messages_choice:
+  bar: '액션바'
+  chat: '채팅'
+  silent: '끔'

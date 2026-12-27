@@ -1,0 +1,40 @@
+title: 'Kelelahan & tidur'
+permission: insomnia.use
+pages:
+  - title: 'Kelelahan dan utang tidur'
+    text: |
+      1. Selama kamu terjaga, kelelahan dan utang tidur naik perlahan; aktivitas berat mempercepatnya.
+      2. Di menu Vystorm (/vmenu) di "Karakter" → "Kelelahan" (juga /insomnia) kamu melihat tahap, kelelahan, utang tidur, dan bonus segarmu.
+      3. Tahapnya: Segar, Lelah, Kehabisan tenaga, Kelelahan berat, Kurang tidur. Setiap perubahan tahap mengirim pesan dengan tombol ke status.
+
+  - title: 'Tidur nyenyak'
+    text: |
+      1. Istirahat mengurangi kelelahan dan utang secara terus-menerus. Istirahat penuh menghapus keduanya.
+      2. Tempat tidur di bawah atap dan dalam gelap memulihkan paling baik; di kota dan petak sewaan kamu tidur lebih nyenyak.
+      3. Jika bangun dalam keadaan segar sepenuhnya, kamu mendapat bonus segar untuk sementara.
+
+  - title: 'Stimulan'
+    text: |
+      1. Kafein dan sejenisnya menahan kelelahan untuk sementara.
+      2. Setiap pemakaian sebelum tidur berikutnya menaikkan toleransimu dan melemahkan efeknya.
+      3. Saat efeknya hilang, kelelahan datang menghantam.
+
+  - title: 'Istirahat di api unggun'
+    text: |
+      1. Sedang di luar tanpa tempat tidur? Berdirilah diam di dekat api unggun atau api unggun jiwa yang menyala selama beberapa detik.
+      2. Kelelahanmu lalu turun perlahan, tetapi hanya sampai batas tertentu (default 30 %). Action bar menampilkan kemajuannya.
+      3. Bergerak atau bertarung mengakhiri istirahat. Utang tidur dan bonus segar tetap butuh tempat tidur.
+
+  - title: 'Terjaga terlalu lama'
+    text: |
+      1. Mulai "Kehabisan tenaga", suara dan gangguan visual mengerjaimu.
+      2. Saat sangat lelah kamu berisiko tidur mikro: kamu terkantuk sesaat dan tubuhmu tertinggal, rentan.
+      3. Monster mimpi buruk muncul hanya untukmu dan hanya menyerangmu. Tidurlah sebelum sampai ke tahap itu.
+
+  - title: 'Administrasi'
+    permission: insomnia.admin
+    text: |
+      1. Pengaturan server: Pengaturan → Server → Kelelahan & tidur; menyimpan langsung memuat ulang.
+      2. /insomnia admin overview (atau tombol "Semua pemain" di menu kelelahan, atau menunduk + klik kanan pemain) mencantumkan setiap pemain dengan aksi cepat.
+      3. Perintah: /insomnia admin get|setfatigue|setdebt|sleep|effect|spawnmob <player> dan /insomnia admin reload.
+      4. Teks ada di plugins/VystormInsomnia/lang/de.yml dan en.yml.

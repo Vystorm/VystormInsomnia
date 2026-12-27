@@ -1,0 +1,40 @@
+title: 'Vermoeidheid & slaap'
+permission: insomnia.use
+pages:
+  - title: 'Vermoeidheid en slaapschuld'
+    text: |
+      1. Zolang je wakker bent, stijgen vermoeidheid en slaapschuld langzaam; zware activiteiten versnellen dit.
+      2. In het Vystorm-menu (/vmenu) onder "Personage" → "Vermoeidheid" (ook /insomnia) zie je je fase, vermoeidheid, slaapschuld en uitgerust-bonus.
+      3. De fasen: Uitgerust, Moe, Uitgeput, Oververmoeid, Slaaptekort. Elke fasewissel stuurt een bericht met een knop naar de status.
+
+  - title: 'Goed slapen'
+    text: |
+      1. Rust verlaagt vermoeidheid en schuld continu. Een volledige rust wist beide.
+      2. Een bed onder een dak en in het donker herstelt het best; in steden en gehuurde percelen slaap je beter.
+      3. Als je volledig uitgerust wakker wordt, krijg je een tijdje de uitgerust-bonus.
+
+  - title: 'Stimulerende middelen'
+    text: |
+      1. Cafeïne en dergelijke onderdrukken vermoeidheid een tijdje.
+      2. Elk gebruik vóór je volgende slaap verhoogt je tolerantie en verzwakt het effect.
+      3. Als het effect verdwijnt, volgt een vermoeidheidscrash.
+
+  - title: 'Rusten bij een kampvuur'
+    text: |
+      1. Onderweg zonder bed? Ga een paar seconden stilstaan naast een brandend kampvuur of zielenkampvuur.
+      2. Je vermoeidheid daalt dan langzaam, maar slechts tot een grens (standaard 30 %). De actiebalk toont de voortgang.
+      3. Bewegen of vechten beëindigt de rust. Slaapschuld en de uitgerust-bonus hebben nog steeds een bed nodig.
+
+  - title: 'Te lang wakker blijven'
+    text: |
+      1. Vanaf "Uitgeput" bedriegen geluiden en visuele storingen je.
+      2. Bij grote vermoeidheid riskeer je microslaap: je dommelt kort in en je lichaam blijft kwetsbaar achter.
+      3. Nachtmerriemonsters verschijnen alleen voor jou en vallen alleen jou aan. Slaap voordat het zover komt.
+
+  - title: 'Beheer'
+    permission: insomnia.admin
+    text: |
+      1. Serverinstellingen: Instellingen → Server → Vermoeidheid & slaap; opslaan herlaadt direct.
+      2. /insomnia admin overview (of de knop "Alle spelers" in het vermoeidheidsmenu, of sluipend rechtsklikken op een speler) toont elke speler met snelle acties.
+      3. Commando's: /insomnia admin get|setfatigue|setdebt|sleep|effect|spawnmob <player> en /insomnia admin reload.
+      4. Teksten staan in plugins/VystormInsomnia/lang/de.yml en en.yml.
